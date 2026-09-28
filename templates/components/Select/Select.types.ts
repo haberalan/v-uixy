@@ -20,6 +20,8 @@ export interface UixySelectEmits {
   (event: "openChange", isOpen: boolean): void;
 }
 
+export type UixySelectMaxBehavior = "block" | "replace";
+
 export type UixySelectProps = {
   options: UixySelectOptionType[];
   status: "valid" | "error" | "default";
@@ -31,7 +33,9 @@ export type UixySelectProps = {
   helperText?: string;
   errorText?: string;
   autoFocus?: boolean;
+  min?: number;
   max?: number;
+  maxBehavior?: UixySelectMaxBehavior;
   tree?: boolean;
   leafOnly?: boolean;
   autoOpen?: boolean;

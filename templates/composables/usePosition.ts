@@ -118,7 +118,7 @@ export function usePosition({
     [active, () => direction, () => align],
     ([isActive]) => {
       if (isActive) {
-        acquire();
+        acquire(target.value);
         updatePosition();
         observeResize();
         window.addEventListener("resize", updatePosition);

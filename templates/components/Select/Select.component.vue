@@ -10,37 +10,49 @@
         @keydown="handleKeydownSelect"
         v-bind="filteredAttrs"
       >
-        <p
-          v-if="props.placeholder && (!model || model.length === 0)"
-          class="pointer-events-none select-none text-gray-500 dark:text-gray-700"
-        >
-          {{ props.placeholder }}
-        </p>
-        <div
-          v-if="props.multiple"
-          :class="badgesWrapperStyles({ disabled: props.disabled })"
-        >
-          <uixy-badge
-            v-for="(item, index) in model as string[]"
-            data-badge
-            variant="tertiary"
-            size="xs"
-            shape="pill"
-            :key="`${item}--${index}`"
-            @click.stop="handleClickSelectedOption(item)"
+        <div :class="valueWrapperStyles()">
+          <p
+            v-if="props.placeholder && (!model || model.length === 0)"
+            class="pointer-events-none select-none truncate text-gray-500 dark:text-gray-700"
           >
-            {{ getLabel(item) }}
-          </uixy-badge>
+            {{ props.placeholder }}
+          </p>
+          <div
+            v-if="props.multiple"
+            :class="badgesWrapperStyles({ disabled: props.disabled })"
+          >
+            <uixy-badge
+              v-for="(item, index) in model as string[]"
+              data-badge
+              variant="tertiary"
+              size="xs"
+              shape="pill"
+              class="max-w-full"
+              :key="`${item}--${index}`"
+              @click.stop="handleClickSelectedOption(item)"
+            >
+              <span class="min-w-0 truncate">{{ getLabel(item) }}</span>
+            </uixy-badge>
+          </div>
+          <p v-else class="truncate">{{ getLabel(model as string) }}</p>
         </div>
-        <p v-else>{{ getLabel(model as string) }}</p>
 
-        <uixy-icon
-          v-if="props.deselectable && !props.multiple && model"
-          name="close"
-          :class="deselectIconStyles({ size })"
-          @click.stop="handleDeselect"
-        />
-        <uixy-icon name="chevron-down" :class="iconStyles({ open, size })" />
+        <div :class="trailingStyles()">
+          <span
+            v-if="hasMax"
+            :class="counterStyles({ full: isAtMax, size })"
+            aria-live="polite"
+          >
+            {{ selectedValues.length }}/{{ props.max }}
+          </span>
+          <uixy-icon
+            v-if="!props.multiple && model && minSelected === 0"
+            name="close"
+            :class="deselectIconStyles({ size })"
+            @click.stop="handleDeselect"
+          />
+          <uixy-icon name="chevron-down" :class="iconStyles({ open, size })" />
+        </div>
       </div>
 
       <teleport to="body">
@@ -78,6 +90,7 @@
                     :depth="0"
                     :is-selected="isSelected"
                     :is-partially-selected="isPartiallySelected"
+                    :is-blocked="isBlocked"
                     :expanded-items="effectiveExpandedItems"
                     :leaf-only="props.leafOnly"
                     :multiple="props.multiple"
@@ -105,12 +118,14 @@
               <ul v-else class="flex flex-col gap-1 py-1">
                 <li
                   v-for="option in filteredOptions"
-                  :tabIndex="option.disabled ? -1 : 0"
+                  :tabIndex="option.disabled || isBlocked(option) ? -1 : 0"
+                  :aria-disabled="isBlocked(option) || undefined"
                   :key="option.value ?? option.label"
                   :class="
                     itemStyles({
                       selected: isSelected(option),
                       disabled: !!option.disabled,
+                      blocked: isBlocked(option),
                       size,
                     })
                   "
@@ -197,6 +212,9 @@
     dropdownPanelStyles,
     listItemPaddingStyles,
     checkIconStyles,
+    valueWrapperStyles,
+    trailingStyles,
+    counterStyles,
   } from "./Select.styles";
   import type { UixySelectEmits, UixySelectProps } from "./Select.types";
   import { UixyBadge } from "../Badge";
@@ -207,7 +225,10 @@
   import { useOverlayLayer } from "~/composables";
   import SelectTreeItem from "./SelectTreeItem.vue";
 
-  const props = defineProps<UixySelectProps>();
+  const props = withDefaults(defineProps<UixySelectProps>(), {
+    deselectable: true,
+    maxBehavior: "block",
+  });
 
   const emits = defineEmits<UixySelectEmits>();
 
@@ -249,8 +270,13 @@
     filteredOptions,
     effectiveExpandedItems,
     customAddVisible,
+    selectedValues,
+    hasMax,
+    isAtMax,
+    minSelected,
     isSelected,
     isPartiallySelected,
+    isBlocked,
     getLabel,
     toggleExpand,
     handleOpen,
@@ -340,7 +366,7 @@
 
       if (!isOpen) return;
 
-      acquireLayer();
+      acquireLayer(refTrigger.value);
 
       void updateDropdownPosition();
 

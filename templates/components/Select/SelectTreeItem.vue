@@ -1,17 +1,19 @@
 <template>
   <li class="flex flex-col">
     <div
-      :tabIndex="option.disabled ? -1 : 0"
+      :tabIndex="option.disabled || isOptionBlocked ? -1 : 0"
+      :aria-disabled="isOptionBlocked || undefined"
       :class="
         itemStyles({
           selected: isSelected(option),
           disabled: !!option.disabled,
+          blocked: isOptionBlocked,
           size: props.size ?? 'md',
         })
       "
       :style="{
         paddingLeft: `${depth * 28 + 12}px`,
-        cursor: option.disabled ? 'not-allowed' : 'pointer',
+        cursor: option.disabled || isOptionBlocked ? 'not-allowed' : 'pointer',
       }"
       @click.stop="handleItemClick"
     >
@@ -65,6 +67,7 @@
           :depth="depth + 1"
           :is-selected="isSelected"
           :is-partially-selected="isPartiallySelected"
+          :is-blocked="isBlocked"
           :expanded-items="expandedItems"
           :leaf-only="leafOnly"
           :multiple="multiple"
@@ -91,6 +94,7 @@
     depth: number;
     isSelected: (option: UixySelectOptionType) => boolean;
     isPartiallySelected?: (option: UixySelectOptionType) => boolean;
+    isBlocked?: (option: UixySelectOptionType) => boolean;
     expandedItems: string[];
     leafOnly?: boolean;
     multiple?: boolean;
@@ -139,6 +143,10 @@
     props.expandedItems.includes(getValue(props.option)),
   );
 
+  const isOptionBlocked = computed(
+    () => !!props.isBlocked?.(props.option),
+  );
+
   const isNotSelectable = computed(
     () =>
       props.option.disabled ||
@@ -146,7 +154,7 @@
   );
 
   const handleItemClick = () => {
-    if (props.option.disabled) return;
+    if (props.option.disabled || isOptionBlocked.value) return;
 
     if (props.leafOnly && hasChildrenInOriginal.value && !props.multiple) {
       emit("toggle-expand", getValue(props.option));

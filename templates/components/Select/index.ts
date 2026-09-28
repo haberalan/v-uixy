@@ -4,6 +4,7 @@ import {
   type UixySelectOptionType,
   type UixySingleSelectProps,
   type UixyMultipleSelectProps,
+  type UixySelectMaxBehavior,
 } from "./Select.types";
 
 export {
@@ -12,4 +13,5 @@ export {
   type UixySelectOptionType,
   type UixySingleSelectProps,
   type UixyMultipleSelectProps,
+  type UixySelectMaxBehavior,
 };

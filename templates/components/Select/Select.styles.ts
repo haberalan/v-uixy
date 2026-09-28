@@ -1,7 +1,7 @@
 import styles from "~/utils/styles";
 
 export const selectStyles = styles(
-  "relative select-none peer transition-colors ease-in-out duration-150 border border-gray-300 dark:border-gray-900 rounded-1 placeholder:text-gray-500 dark:placeholder:text-gray-700 dark:outline-gray-800 outline-offset-1 outline-gray-300",
+  "relative flex items-center gap-2 select-none peer transition-colors ease-in-out duration-150 border border-gray-300 dark:border-gray-900 rounded-1 placeholder:text-gray-500 dark:placeholder:text-gray-700 dark:outline-gray-800 outline-offset-1 outline-gray-300",
   {
     status: {
       default:
@@ -14,35 +14,56 @@ export const selectStyles = styles(
         "bg-white dark:bg-gray-1000 focus-visible:border-gray-500 dark:focus-visible:border-gray-600 cursor-pointer",
     },
     size: {
-      sm: "pl-2.5 pr-5 py-1.5 text-xs min-h-[32px]",
-      md: "pl-3 pr-6 py-2 text-sm min-h-[38px]",
-      xl: "pl-3.5 pr-7 py-2.5 text-base min-h-[42px]",
+      sm: "pl-2.5 pr-1.5 py-1.5 text-xs min-h-[32px]",
+      md: "pl-3 pr-2 py-2 text-sm min-h-[38px]",
+      xl: "pl-3.5 pr-2.5 py-2.5 text-base min-h-[42px]",
+    },
+  },
+);
+
+export const valueWrapperStyles = styles("min-w-0 flex-1");
+
+export const trailingStyles = styles(
+  "ml-auto flex shrink-0 items-center gap-1.5",
+);
+
+export const counterStyles = styles(
+  "pointer-events-none shrink-0 select-none tabular-nums transition-colors duration-150 ease-in-out",
+  {
+    full: {
+      true: "text-gray-900 dark:text-gray-300",
+      false: "text-gray-500 dark:text-gray-600",
+    },
+    size: {
+      sm: "text-[10px]",
+      md: "text-xs",
+      xl: "text-sm",
     },
   },
 );
 
 export const iconStyles = styles(
-  "pointer-events-none absolute top-1/2 -translate-y-1/2 select-none transition-transform duration-200 ease-in-out",
+  "pointer-events-none shrink-0 select-none transition-transform duration-200 ease-in-out",
   {
     open: {
       true: "rotate-180",
       false: "",
     },
     size: {
-      sm: "h-3.5 w-3.5 right-1.5",
-      md: "h-4 w-4 right-2",
-      xl: "h-4 w-4 right-2.5",
+      sm: "h-3.5 w-3.5",
+      md: "h-4 w-4",
+      xl: "h-4 w-4",
     },
   },
 );
 
 export const deselectIconStyles = styles(
-  "absolute top-1/2 -translate-y-1/2 cursor-pointer z-10 text-gray-500 dark:text-gray-600 hover:text-black dark:hover:text-gray-400",
+  "shrink-0 cursor-pointer text-gray-500 dark:text-gray-600 hover:text-black dark:hover:text-gray-400",
   {
     size: {
-      sm: "h-3.5 w-3.5 right-6",
-      md: "h-4 w-4 right-7",
-      xl: "h-4 w-4 right-8",
+      sm: "h-3.5 w-3.5",
+      md: "h-4 w-4",
+      xl: "h-4 w-4",
     },
   },
 );
@@ -69,6 +90,10 @@ export const itemStyles = styles(
     },
     disabled: {
       true: "pointer-events-none text-gray-500 dark:text-gray-700",
+      false: "",
+    },
+    blocked: {
+      true: "cursor-not-allowed text-gray-400 dark:text-gray-700 hover:bg-transparent dark:hover:bg-transparent focus-visible:bg-transparent dark:focus-visible:bg-transparent",
       false: "",
     },
     size: {
