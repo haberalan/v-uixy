@@ -52,7 +52,6 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import { v4 as uuidv4 } from "uuid";
   import { UixyIcon } from "../Icon";
   import type {
     UixySegmentedControlProps,
@@ -70,7 +69,7 @@
 
   const model = defineModel<string | number>();
 
-  const pillLayoutId = computed(() => `uixy-segmented-${uuidv4()}`);
+  const pillLayoutId = `uixy-segmented-${useId()}`;
 
   const select = (option: UixySegmentedOption) => {
     if (props.disabled || option.disabled) return;

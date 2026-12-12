@@ -30,20 +30,28 @@ const filesToCopy = [
 
 const dirsToCopy = [{ src: "assets/icons", dest: "app/assets/icons" }];
 
-async function installPackages() {
-  const packages = [
-    "tailwindcss",
-    "postcss",
-    "autoprefixer",
-    "vite-svg-loader",
-    "tailwind-merge",
-    "@tailwindcss/vite",
-    "typescript",
-  ];
+const dependencies = ["motion-v"];
 
+const devDependencies = [
+  "tailwindcss",
+  "postcss",
+  "autoprefixer",
+  "vite-svg-loader",
+  "tailwind-merge",
+  "@tailwindcss/vite",
+  "typescript",
+];
+
+async function npmInstall(packages, { dev }) {
+  const args = ["install", ...(dev ? ["-D"] : []), ...packages];
+  await execa("npm", args, { stdio: "inherit" });
+}
+
+async function installPackages() {
   console.log(chalk.blue("\n📦 Installing dependencies..."));
   try {
-    await execa("npm", ["install", "-D", ...packages], { stdio: "inherit" });
+    await npmInstall(dependencies, { dev: false });
+    await npmInstall(devDependencies, { dev: true });
     console.log(chalk.green("✔ Dependencies installed successfully!"));
   } catch (err) {
     console.log(chalk.red("✖ Failed to install packages"));

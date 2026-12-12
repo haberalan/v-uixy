@@ -28,7 +28,6 @@
 
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
-  import { v4 as uuidv4 } from "uuid";
   import { usePosition } from "~/composables";
   import { onWatcherCleanup } from "vue";
   import type { UixyPopoverProps } from "./Popover.types";
@@ -36,7 +35,7 @@
   const props = defineProps<UixyPopoverProps>();
 
   const POPOVER_GROUP_EVENT = "uixy:popover-group-open";
-  const instanceId = uuidv4();
+  const instanceId = useId();
 
   const { active, handleOpen, handleLeave, styles, refElement } = usePosition({
     direction: props.direction ?? "bottom",

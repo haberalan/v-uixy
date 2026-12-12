@@ -1,4 +1,4 @@
-import UixyIcon from "./Icon.component.vue";
+import UixyIcon, { preloadIcons } from "./Icon.component.vue";
 import { type UixyIconProps } from "./Icon.types";
 
-export { UixyIcon, type UixyIconProps };
+export { UixyIcon, preloadIcons, type UixyIconProps };

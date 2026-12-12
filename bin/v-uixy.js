@@ -22,7 +22,14 @@ program
   .description("A UI components CLI for Nuxt + Tailwind")
   .version(pkgVersion);
 
-program.command("add <component>").description("Add a component").action(add);
+program
+  .command("add <component>")
+  .description("Add a component")
+  .option(
+    "-o, --overwrite",
+    "Overwrite local files that differ from the templates without asking"
+  )
+  .action(add);
 
 program
   .command("remove <component>")

@@ -141,7 +141,7 @@
     {
       "name": "Popover",
       "related-components": [],
-      "packages": ["motion-v", "uuid"],
+      "packages": ["motion-v"],
       "composables": ["usePosition", "useOverlayLayer"]
     },
     {
@@ -159,7 +159,7 @@
     {
       "name": "SegmentedControl",
       "related-components": ["Icon"],
-      "packages": ["motion-v", "uuid"],
+      "packages": ["motion-v"],
       "composables": []
     },
     {
@@ -213,7 +213,7 @@
     {
       "name": "Tabs",
       "related-components": [],
-      "packages": ["motion-v", "uuid"],
+      "packages": ["motion-v"],
       "composables": []
     },
     {

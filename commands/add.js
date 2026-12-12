@@ -3,6 +3,7 @@ import path from "path";
 import chalk from "chalk";
 import { execa } from "execa";
 import { fileURLToPath } from "url";
+import { createConflictResolver, safeCopy } from "./lib/safeCopy.js";
 
 const projectRoot = process.cwd();
 const templatesRoot = path.resolve(
@@ -58,7 +59,22 @@ async function resolveDeps(name, registry, resolved = new Set()) {
   }
 }
 
-async function copyComponent(name) {
+const GENERATED_TYPES = new Set(["icons.ts"]);
+
+const STATUS_MESSAGES = {
+  created: (l) => chalk.green(`✔ Added ${l}`),
+  updated: (l) => chalk.green(`✔ Overwrote ${l}`),
+  unchanged: (l) => chalk.gray(`• ${l} is up to date`),
+  skipped: (l) => chalk.gray(`→ Kept local ${l}`),
+  partial: (l) =>
+    chalk.gray(`→ Kept local changes in ${l}, added missing files`),
+};
+
+function report(status, label) {
+  console.log(STATUS_MESSAGES[status](label));
+}
+
+async function copyComponent(name, resolver) {
   const src = path.join(templatesRoot, `components/${name}`);
   const { componentsDir } = await getProjectPaths();
   const dest = path.join(componentsDir, name);
@@ -68,11 +84,11 @@ async function copyComponent(name) {
     return;
   }
   await fs.ensureDir(componentsDir);
-  await fs.copy(src, dest, { overwrite: true });
-  console.log(chalk.green(`✔ Copied ${name} to app/components/ui/${name}`));
+  const label = `app/components/ui/${name}`;
+  report(await safeCopy(src, dest, label, resolver), label);
 }
 
-async function resolveComposableDeps(src, seen) {
+async function resolveComposableDeps(src, resolver, seen) {
   const content = await fs.readFile(src, "utf8");
   const deps = new Set();
 
@@ -83,11 +99,11 @@ async function resolveComposableDeps(src, seen) {
   }
 
   for (const dep of deps) {
-    if (!seen.has(dep)) await copyComposable(dep, seen);
+    if (!seen.has(dep)) await copyComposable(dep, resolver, seen);
   }
 }
 
-async function copyComposable(name, seen = new Set()) {
+async function copyComposable(name, resolver, seen = new Set()) {
   if (seen.has(name)) return;
   seen.add(name);
 
@@ -101,12 +117,12 @@ async function copyComposable(name, seen = new Set()) {
   }
 
   await fs.ensureDir(composablesDir);
-  await fs.copy(src, dest, { overwrite: true });
-  console.log(chalk.green(`✔ Copied composable: ${name}.ts`));
+  const label = `app/composables/${name}.ts`;
+  report(await safeCopy(src, dest, label, resolver), label);
 
   await updateComposablesIndex(name);
 
-  await resolveComposableDeps(src, seen);
+  await resolveComposableDeps(src, resolver, seen);
 }
 
 async function getExistingIndexComponents() {
@@ -232,7 +248,33 @@ async function ensureTsconfig() {
   }
 }
 
-async function copyTypes() {
+const ICON_MANIFEST_HOOK = `  hooks: {
+    "build:manifest": (manifest) => {
+      for (const [key, entry] of Object.entries(manifest)) {
+        if (key.includes("assets/icons/")) {
+          entry.prefetch = false;
+          entry.preload = false;
+        }
+      }
+    },
+  },`;
+
+async function warnMissingIconManifestHook() {
+  const configPath = path.join(projectRoot, "nuxt.config.ts");
+  if (!(await fs.pathExists(configPath))) return;
+
+  const config = await fs.readFile(configPath, "utf8");
+  if (config.includes("build:manifest")) return;
+
+  console.log(
+    chalk.yellow(
+      "\n⚠️  Icons are lazy-loaded. Without this hook in nuxt.config.ts every page gets prefetch links for all icons:"
+    )
+  );
+  console.log(chalk.gray(ICON_MANIFEST_HOOK));
+}
+
+async function copyTypes(resolver) {
   const typesSrcDir = path.join(templatesRoot, "types");
   if (!(await fs.pathExists(typesSrcDir))) return;
 
@@ -241,25 +283,41 @@ async function copyTypes() {
 
   const files = await fs.readdir(typesSrcDir);
   for (const file of files) {
-    await fs.copy(
-      path.join(typesSrcDir, file),
-      path.join(typesDestDir, file),
-      { overwrite: true }
-    );
-  }
+    const dest = path.join(typesDestDir, file);
+    const label = `app/types/${file}`;
 
-  console.log(chalk.green("✔ Synced type definitions to app/types"));
+    if (GENERATED_TYPES.has(file) && (await fs.pathExists(dest))) {
+      console.log(
+        chalk.gray(
+          `• ${label} is generated, left untouched (regenerate: node scripts/generateIconTypes.script.js)`
+        )
+      );
+      continue;
+    }
+
+    report(await safeCopy(path.join(typesSrcDir, file), dest, label, resolver), label);
+  }
 }
 
-export default async function add(componentName) {
+export default async function add(componentName, options = {}) {
   const registry = await loadRegistry();
+  const resolver = createConflictResolver({ force: Boolean(options.overwrite) });
   let componentsToAdd = new Set();
+
+  const isAll = componentName.toLowerCase() === "all";
+  if (!isAll && !registry.some((c) => c.name === componentName)) {
+    console.error(
+      chalk.red(`❌ Component "${componentName}" not found in registry.`)
+    );
+    process.exitCode = 1;
+    return;
+  }
 
   await ensureTypeScriptInstalled();
   await ensureTsconfig();
-  await copyTypes();
+  await copyTypes(resolver);
 
-  if (componentName.toLowerCase() === "all") {
+  if (isAll) {
     componentsToAdd = new Set(registry.map((c) => c.name));
   } else {
     await resolveDeps(componentName, registry, componentsToAdd);
@@ -269,15 +327,17 @@ export default async function add(componentName) {
   const copiedComposables = new Set();
 
   for (const name of componentsToAdd) {
-    await copyComponent(name);
+    await copyComponent(name, resolver);
     copied.push(name);
 
     const def = registry.find((c) => c.name === name);
     for (const composable of def?.composables || []) {
-      await copyComposable(composable, copiedComposables);
+      await copyComposable(composable, resolver, copiedComposables);
     }
   }
 
   await updateIndex(copied);
   await installPackages(componentsToAdd, registry);
+
+  if (componentsToAdd.has("Icon")) await warnMissingIconManifestHook();
 }
