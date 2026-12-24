@@ -24,7 +24,8 @@ jobs:
         run: |
           version=$(node -p 'require("./package.json").version')
           tag=$(git ls-remote origin "refs/tags/v$version")
-          if [ -z "$tag" ]; then unreleased=true; else unreleased=false; fi
+          unreleased=true
+          if [ -n "$tag" ] || [[ "$version" == *-* ]]; then unreleased=false; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "unreleased=$unreleased" >> "$GITHUB_OUTPUT"
           echo "v$version unreleased: $unreleased" >> "$GITHUB_STEP_SUMMARY"
