@@ -1,4 +1,4 @@
-import UixyToggle from "./Toggle.component.vue";
-import { type UixyToggleProps } from "./Toggle.types";
+import MtToggle from "./Toggle.component.vue";
+import { type MtToggleProps } from "./Toggle.types";
 
-export { UixyToggle, type UixyToggleProps };
+export { MtToggle, type MtToggleProps };

@@ -18,7 +18,7 @@ try {
 const program = new Command();
 
 program
-  .name("v-uixy")
+  .name("matcha")
   .description("A UI components CLI for Nuxt + Tailwind")
   .version(pkgVersion);
 
@@ -40,7 +40,7 @@ program.command("list").description("List available components").action(list);
 
 program
   .command("init")
-  .description("Initialize v-uixy in your project")
+  .description("Initialize Matcha in your project")
   .action(init);
 
 program.parse(process.argv);

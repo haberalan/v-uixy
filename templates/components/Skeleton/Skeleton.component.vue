@@ -3,10 +3,10 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixySkeletonProps } from "./Skeleton.types";
+  import type { MtSkeletonProps } from "./Skeleton.types";
   import { skeletonStyles } from "./Skeleton.styles";
 
-  defineProps<UixySkeletonProps>();
+  defineProps<MtSkeletonProps>();
 
   defineOptions({
     inheritAttrs: false,

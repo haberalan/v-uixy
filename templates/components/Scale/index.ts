@@ -1,4 +1,4 @@
-import UixyScale from "./Scale.component.vue";
+import MtScale from "./Scale.component.vue";
 
 export * from "./composables";
-export { UixyScale };
+export { MtScale };

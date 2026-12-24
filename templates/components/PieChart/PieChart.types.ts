@@ -1,11 +1,11 @@
-export type UixyPieChartData = {
+export type MtPieChartData = {
   label: string;
   value: number;
   color?: string;
 };
 
-export interface UixyPieChartProps {
-  data: UixyPieChartData[];
+export interface MtPieChartProps {
+  data: MtPieChartData[];
   resolution?: number;
   thickness?: number;
   total?: string;

@@ -1,13 +1,13 @@
 import type { IconName } from "~/types/icons";
 
-export type UixyFileRejectionReason = "type" | "size" | "count";
+export type MtFileRejectionReason = "type" | "size" | "count";
 
-export interface UixyFileRejection {
+export interface MtFileRejection {
   file: File;
-  reason: UixyFileRejectionReason;
+  reason: MtFileRejectionReason;
 }
 
-export interface UixyFileUploadProps {
+export interface MtFileUploadProps {
   variant?: "dropzone" | "button";
   buttonVariant?: "primary" | "secondary" | "tertiary" | "quaternary";
   buttonSize?: "sm" | "md" | "lg";
@@ -25,7 +25,7 @@ export interface UixyFileUploadProps {
   hideList?: boolean;
 }
 
-export interface UixyFileUploadEmits {
+export interface MtFileUploadEmits {
   (event: "change", files: File[]): void;
-  (event: "reject", rejections: UixyFileRejection[]): void;
+  (event: "reject", rejections: MtFileRejection[]): void;
 }

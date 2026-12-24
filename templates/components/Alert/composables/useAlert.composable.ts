@@ -1,8 +1,8 @@
-import type { UixyAlertItemProps } from "../Alert.types";
+import type { MtAlertItemProps } from "../Alert.types";
 
 export const useAlert = () => {
   const push = inject("push-alert") as (
-    alert: Omit<UixyAlertItemProps, "id">
+    alert: Omit<MtAlertItemProps, "id">
   ) => void;
 
   const close = inject("close-alert") as (id: string) => void;

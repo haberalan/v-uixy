@@ -1,7 +1,10 @@
 {
-  "name": "v-uixy",
-  "version": "1.10.0",
+  "name": "@haberalan/matcha",
+  "version": "1.0.0-0",
   "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "author": {
     "name": "Alan Haber",
     "email": "contact@alanhaber.me"
@@ -9,7 +12,7 @@
   "type": "module",
   "description": "Add UI components to your project.",
   "bin": {
-    "v-uixy": "bin/v-uixy.js"
+    "matcha": "bin/matcha.js"
   },
   "keywords": [
     "cli",
@@ -20,7 +23,7 @@
     "nuxt",
     "vue",
     "typescript",
-    "v-motion",
+    "motion-v",
     "tailwindcss"
   ],
   "engines": {

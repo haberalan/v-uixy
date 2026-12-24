@@ -1,5 +1,5 @@
 <template>
-  <uixy-link
+  <mt-link
     v-if="props.link"
     :class="[
       buttonStyles({ variant, size, rounded: !!props.rounded }, $attrs.class as string),
@@ -17,7 +17,7 @@
         :exit="{ opacity: 0 }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-loader size="sm" />
+        <mt-loader size="sm" />
       </motion.div>
     </animate-presence>
 
@@ -28,7 +28,7 @@
         :animate="{ opacity: props.loading ? 0 : 1 }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-icon
+        <mt-icon
           v-if="props.icon"
           :name="props.icon"
           :class="iconStyles({ position: props.iconPosition ?? 'left' })"
@@ -36,7 +36,7 @@
         <slot />
       </motion.div>
     </animate-presence>
-  </uixy-link>
+  </mt-link>
 
   <button
     v-else
@@ -55,7 +55,7 @@
         :exit="{ opacity: 0 }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-loader size="sm" />
+        <mt-loader size="sm" />
       </motion.div>
     </animate-presence>
 
@@ -66,7 +66,7 @@
         :animate="{ opacity: props.loading ? 0 : 1 }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-icon
+        <mt-icon
           v-if="props.icon"
           :name="props.icon"
           :class="iconStyles({ position: props.iconPosition ?? 'left' })"
@@ -79,13 +79,13 @@
 
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
-  import { UixyLink } from "../Link";
-  import { UixyLoader } from "../Loader";
-  import { UixyIcon } from "../Icon";
-  import type { UixyButtonProps } from "./Button.types";
+  import { MtLink } from "../Link";
+  import { MtLoader } from "../Loader";
+  import { MtIcon } from "../Icon";
+  import type { MtButtonProps } from "./Button.types";
   import { buttonStyles, linkStyles, iconStyles } from "./Button.styles";
 
-  const props = defineProps<UixyButtonProps>();
+  const props = defineProps<MtButtonProps>();
 
   defineOptions({
     inheritAttrs: false,

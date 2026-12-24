@@ -6,24 +6,24 @@ import {
   onUnmounted,
   type Ref,
 } from "vue";
-import type { UixySelectOptionType, UixySelectProps } from "../Select.types";
+import type { MtSelectOptionType, MtSelectProps } from "../Select.types";
 
 const normalizeForSearch = (str: string): string =>
   str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-const getValue = (option: UixySelectOptionType): string =>
+const getValue = (option: MtSelectOptionType): string =>
   option.value ?? option.label;
 
-const collectLeafValues = (option: UixySelectOptionType): string[] => {
+const collectLeafValues = (option: MtSelectOptionType): string[] => {
   if (!option.children?.length) return [getValue(option)];
 
   return option.children.flatMap(collectLeafValues);
 };
 
 const findInTree = (
-  options: UixySelectOptionType[],
+  options: MtSelectOptionType[],
   value: string,
-): UixySelectOptionType | null => {
+): MtSelectOptionType | null => {
   for (const option of options) {
     if (getValue(option) === value) return option;
 
@@ -38,11 +38,11 @@ const findInTree = (
 };
 
 const isNotNull = (
-  option: UixySelectOptionType | null,
-): option is UixySelectOptionType => option !== null;
+  option: MtSelectOptionType | null,
+): option is MtSelectOptionType => option !== null;
 
 export const useSelect = <T extends string | string[]>(
-  props: UixySelectProps,
+  props: MtSelectProps,
   model: Ref<T>,
   emit: (event: "change", v: string) => void,
   dropdownRef?: Ref<HTMLElement | undefined>,
@@ -58,16 +58,16 @@ export const useSelect = <T extends string | string[]>(
   );
 
   const filterTreeOptions = (
-    items: UixySelectOptionType[],
+    items: MtSelectOptionType[],
     searchTerm: string,
-  ): UixySelectOptionType[] => {
+  ): MtSelectOptionType[] => {
     if (!searchTerm) return items;
 
     const normalizedSearch = normalizeForSearch(searchTerm);
 
     const filterNode = (
-      node: UixySelectOptionType,
-    ): UixySelectOptionType | null => {
+      node: MtSelectOptionType,
+    ): MtSelectOptionType | null => {
       const matches = normalizeForSearch(node.label).includes(normalizedSearch);
       const filteredChildren = (node.children ?? [])
         .map(filterNode)
@@ -94,7 +94,7 @@ export const useSelect = <T extends string | string[]>(
   });
 
   const collectParentsWithMatchingDescendants = (
-    items: UixySelectOptionType[],
+    items: MtSelectOptionType[],
     searchTerm: string,
   ): string[] => {
     if (!searchTerm) return [];
@@ -102,7 +102,7 @@ export const useSelect = <T extends string | string[]>(
     const lowerSearch = searchTerm.toLowerCase();
     const parentsToExpand: string[] = [];
 
-    const checkNode = (node: UixySelectOptionType): boolean => {
+    const checkNode = (node: MtSelectOptionType): boolean => {
       const nodeMatches = node.label.toLowerCase().includes(lowerSearch);
       let hasMatchingDescendant = false;
 
@@ -141,7 +141,7 @@ export const useSelect = <T extends string | string[]>(
     }
   };
 
-  const isSelected = (option: UixySelectOptionType): boolean => {
+  const isSelected = (option: MtSelectOptionType): boolean => {
     if (props.tree && props.multiple && option.children?.length) {
       const leaves = collectLeafValues(option);
 
@@ -158,7 +158,7 @@ export const useSelect = <T extends string | string[]>(
     return (model.value as string) === value;
   };
 
-  const isPartiallySelected = (option: UixySelectOptionType): boolean => {
+  const isPartiallySelected = (option: MtSelectOptionType): boolean => {
     if (!props.tree || !props.multiple || !option.children?.length) {
       return false;
     }
@@ -191,7 +191,7 @@ export const useSelect = <T extends string | string[]>(
     () => props.maxBehavior === "replace" && props.max !== 0,
   );
 
-  const isBlocked = (option: UixySelectOptionType): boolean => {
+  const isBlocked = (option: MtSelectOptionType): boolean => {
     if (!hasMax.value || canReplace.value || isSelected(option)) return false;
 
     const prev = selectedValues.value;
@@ -232,7 +232,7 @@ export const useSelect = <T extends string | string[]>(
     return true;
   };
 
-  const cascadeMultiTree = (option: UixySelectOptionType): boolean => {
+  const cascadeMultiTree = (option: MtSelectOptionType): boolean => {
     const leaves = collectLeafValues(option);
     const prev = selectedValues.value;
     const allSelected = leaves.every((leaf) => prev.includes(leaf));
@@ -358,7 +358,7 @@ export const useSelect = <T extends string | string[]>(
 
   const handleKeydownOption = (
     e: KeyboardEvent,
-    option: UixySelectOptionType,
+    option: MtSelectOptionType,
   ) => {
     const isSelectKey = e.key === "Enter" || e.key === " ";
 

@@ -1,33 +1,33 @@
-export type UixyTableAlign = "left" | "center" | "right";
-export type UixyTableDensity = "compact" | "comfortable";
-export type UixyTableSortDirection = "asc" | "desc";
+export type MtTableAlign = "left" | "center" | "right";
+export type MtTableDensity = "compact" | "comfortable";
+export type MtTableSortDirection = "asc" | "desc";
 
-export type UixyTableColumnKey<TRow> =
+export type MtTableColumnKey<TRow> =
   | Extract<keyof TRow, string>
   | (string & {});
 
-export interface UixyTableColumn<TRow = Record<string, unknown>> {
-  key: UixyTableColumnKey<TRow>;
+export interface MtTableColumn<TRow = Record<string, unknown>> {
+  key: MtTableColumnKey<TRow>;
   header: string;
   accessor?: (row: TRow) => unknown;
   sortable?: boolean;
-  align?: UixyTableAlign;
+  align?: MtTableAlign;
   width?: string;
   minWidth?: string;
 }
 
-export interface UixyTableSort<TRow = Record<string, unknown>> {
-  key: UixyTableColumnKey<TRow>;
-  direction: UixyTableSortDirection;
+export interface MtTableSort<TRow = Record<string, unknown>> {
+  key: MtTableColumnKey<TRow>;
+  direction: MtTableSortDirection;
 }
 
-export interface UixyTablePagination {
+export interface MtTablePagination {
   page: number;
   pageSize: number;
   total: number;
 }
 
-export interface UixyTableFilter {
+export interface MtTableFilter {
   key: string;
   type: string;
   label?: string;
@@ -35,64 +35,64 @@ export interface UixyTableFilter {
   [key: string]: unknown;
 }
 
-export type UixyTableRowKey<TRow> =
-  | UixyTableColumnKey<TRow>
+export type MtTableRowKey<TRow> =
+  | MtTableColumnKey<TRow>
   | ((row: TRow) => string | number);
 
-export interface UixyTableProps<TRow = Record<string, unknown>> {
-  columns: UixyTableColumn<TRow>[];
+export interface MtTableProps<TRow = Record<string, unknown>> {
+  columns: MtTableColumn<TRow>[];
   rows: TRow[];
-  rowKey?: UixyTableRowKey<TRow>;
-  sort?: UixyTableSort<TRow> | null;
-  pagination?: UixyTablePagination;
-  filters?: UixyTableFilter[];
+  rowKey?: MtTableRowKey<TRow>;
+  sort?: MtTableSort<TRow> | null;
+  pagination?: MtTablePagination;
+  filters?: MtTableFilter[];
   selectable?: boolean;
   selectedRowKeys?: Array<string | number>;
-  summary?: Partial<Record<UixyTableColumnKey<TRow>, unknown>>;
+  summary?: Partial<Record<MtTableColumnKey<TRow>, unknown>>;
   loading?: boolean;
-  density?: UixyTableDensity;
+  density?: MtTableDensity;
   stickyHeader?: boolean;
   maxHeight?: string;
   caption?: string;
   emptyText?: string;
 }
 
-export interface UixyTableEmits<TRow = Record<string, unknown>> {
-  (event: "sortChange", sort: UixyTableSort<TRow> | null): void;
+export interface MtTableEmits<TRow = Record<string, unknown>> {
+  (event: "sortChange", sort: MtTableSort<TRow> | null): void;
   (event: "pageChange", page: number): void;
   (event: "selectionChange", keys: Array<string | number>): void;
 }
 
-export interface UixyTableCellSlotProps<TRow = Record<string, unknown>> {
+export interface MtTableCellSlotProps<TRow = Record<string, unknown>> {
   row: TRow;
   value: unknown;
-  column: UixyTableColumn<TRow>;
+  column: MtTableColumn<TRow>;
   index: number;
 }
 
-export interface UixyTableSummarySlotProps<TRow = Record<string, unknown>> {
-  column: UixyTableColumn<TRow>;
+export interface MtTableSummarySlotProps<TRow = Record<string, unknown>> {
+  column: MtTableColumn<TRow>;
   value: unknown;
 }
 
-export interface UixyTableFilterSlotProps<TRow = Record<string, unknown>> {
-  column: UixyTableColumn<TRow>;
-  filter?: UixyTableFilter;
+export interface MtTableFilterSlotProps<TRow = Record<string, unknown>> {
+  column: MtTableColumn<TRow>;
+  filter?: MtTableFilter;
   close: () => void;
 }
 
-export interface UixyTablePaginationSlotProps {
-  pagination: UixyTablePagination;
+export interface MtTablePaginationSlotProps {
+  pagination: MtTablePagination;
   pageCount: number;
   goToPage: (page: number) => void;
 }
 
-export interface UixyTableSlots<TRow = Record<string, unknown>> {
+export interface MtTableSlots<TRow = Record<string, unknown>> {
   empty?: (props: Record<string, never>) => unknown;
-  pagination?: (props: UixyTablePaginationSlotProps) => unknown;
-  [key: `cell-${string}`]: (props: UixyTableCellSlotProps<TRow>) => unknown;
+  pagination?: (props: MtTablePaginationSlotProps) => unknown;
+  [key: `cell-${string}`]: (props: MtTableCellSlotProps<TRow>) => unknown;
   [key: `summary-${string}`]: (
-    props: UixyTableSummarySlotProps<TRow>,
+    props: MtTableSummarySlotProps<TRow>,
   ) => unknown;
-  [key: `filter-${string}`]: (props: UixyTableFilterSlotProps<TRow>) => unknown;
+  [key: `filter-${string}`]: (props: MtTableFilterSlotProps<TRow>) => unknown;
 }

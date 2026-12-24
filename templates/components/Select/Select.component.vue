@@ -21,7 +21,7 @@
             v-if="props.multiple"
             :class="badgesWrapperStyles({ disabled: props.disabled })"
           >
-            <uixy-badge
+            <mt-badge
               v-for="(item, index) in model as string[]"
               data-badge
               variant="tertiary"
@@ -32,7 +32,7 @@
               @click.stop="handleClickSelectedOption(item)"
             >
               <span class="min-w-0 truncate">{{ getLabel(item) }}</span>
-            </uixy-badge>
+            </mt-badge>
           </div>
           <p v-else class="truncate">{{ getLabel(model as string) }}</p>
         </div>
@@ -45,13 +45,13 @@
           >
             {{ selectedValues.length }}/{{ props.max }}
           </span>
-          <uixy-icon
+          <mt-icon
             v-if="!props.multiple && model && minSelected === 0"
             name="close"
             :class="deselectIconStyles({ size })"
             @click.stop="handleDeselect"
           />
-          <uixy-icon name="chevron-down" :class="iconStyles({ open, size })" />
+          <mt-icon name="chevron-down" :class="iconStyles({ open, size })" />
         </div>
       </div>
 
@@ -59,7 +59,7 @@
         <animate-presence>
           <motion.div
             v-if="open && !props.disabled"
-            data-uixy-overlay
+            data-matcha-overlay
             :class="dropdownPanelStyles({ size })"
             :style="[dropdownStyles, { zIndex: dropdownZIndex }]"
             :initial="{ opacity: 0, y: -4, scale: 0.98 }"
@@ -69,7 +69,7 @@
           >
             <div ref="refDropdownEl" select-dropdown>
               <div v-if="props.search" class="mb-2" @click.stop>
-                <uixy-input
+                <mt-input
                   ref="refSearchInput"
                   v-model="search"
                   status="default"
@@ -133,7 +133,7 @@
                   @click="handleClick(option.value ?? option.label)"
                 >
                   {{ option.label }}
-                  <uixy-icon
+                  <mt-icon
                     v-if="isSelected(option)"
                     name="check"
                     :class="checkIconStyles({ size })"
@@ -216,21 +216,21 @@
     trailingStyles,
     counterStyles,
   } from "./Select.styles";
-  import type { UixySelectEmits, UixySelectProps } from "./Select.types";
-  import { UixyBadge } from "../Badge";
-  import { UixyIcon } from "../Icon";
-  import { UixyInput } from "../Input";
+  import type { MtSelectEmits, MtSelectProps } from "./Select.types";
+  import { MtBadge } from "../Badge";
+  import { MtIcon } from "../Icon";
+  import { MtInput } from "../Input";
   import { motion, AnimatePresence } from "motion-v";
   import { useSelect } from "./composables";
   import { useOverlayLayer } from "~/composables";
   import SelectTreeItem from "./SelectTreeItem.vue";
 
-  const props = withDefaults(defineProps<UixySelectProps>(), {
+  const props = withDefaults(defineProps<MtSelectProps>(), {
     deselectable: true,
     maxBehavior: "block",
   });
 
-  const emits = defineEmits<UixySelectEmits>();
+  const emits = defineEmits<MtSelectEmits>();
 
   const model = defineModel<T>({ required: true });
 

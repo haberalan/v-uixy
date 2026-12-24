@@ -1,4 +1,4 @@
-import UixySheet from "./Sheet.component.vue";
-import { type UixySheetProps } from "./Sheet.types";
+import MtSheet from "./Sheet.component.vue";
+import { type MtSheetProps } from "./Sheet.types";
 
-export { UixySheet, type UixySheetProps };
+export { MtSheet, type MtSheetProps };

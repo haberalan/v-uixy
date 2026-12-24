@@ -10,31 +10,31 @@
             aria-label="Show hidden breadcrumbs"
             @click="expanded = true"
           >
-            <uixy-icon
+            <mt-icon
               name="more-horizontal"
               :class="breadcrumbIconStyles({ size: props.size })"
             />
           </button>
 
-          <uixy-link
+          <mt-link
             v-else-if="node.item?.link && !node.current"
             v-bind="node.item.link"
             :class="breadcrumbLinkStyles()"
           >
-            <uixy-icon
+            <mt-icon
               v-if="node.item.icon"
               :name="node.item.icon"
               :class="breadcrumbIconStyles({ size: props.size })"
             />
             {{ node.item.label }}
-          </uixy-link>
+          </mt-link>
 
           <span
             v-else
             :class="breadcrumbCurrentStyles()"
             :aria-current="node.current ? 'page' : undefined"
           >
-            <uixy-icon
+            <mt-icon
               v-if="node.item?.icon"
               :name="node.item.icon"
               :class="breadcrumbIconStyles({ size: props.size })"
@@ -48,7 +48,7 @@
           :class="breadcrumbSeparatorStyles()"
           aria-hidden="true"
         >
-          <uixy-icon
+          <mt-icon
             :name="props.separator"
             :class="breadcrumbSeparatorIconStyles({ size: props.size })"
           />
@@ -59,13 +59,13 @@
 </template>
 
 <script setup lang="ts">
-  import { UixyLink } from "../Link";
-  import { UixyIcon } from "../Icon";
+  import { MtLink } from "../Link";
+  import { MtIcon } from "../Icon";
   import type {
     BreadcrumbNode,
     ItemNode,
-    UixyBreadcrumbItem,
-    UixyBreadcrumbProps,
+    MtBreadcrumbItem,
+    MtBreadcrumbProps,
   } from "./Breadcrumb.types";
   import {
     breadcrumbListStyles,
@@ -78,7 +78,7 @@
     breadcrumbSeparatorIconStyles,
   } from "./Breadcrumb.styles";
 
-  const props = withDefaults(defineProps<UixyBreadcrumbProps>(), {
+  const props = withDefaults(defineProps<MtBreadcrumbProps>(), {
     separator: "chevron-right",
     size: "md",
   });
@@ -89,7 +89,7 @@
     const items = props.items ?? [];
     const total = items.length;
 
-    const toItemNode = (item: UixyBreadcrumbItem, index: number): ItemNode => ({
+    const toItemNode = (item: MtBreadcrumbItem, index: number): ItemNode => ({
       kind: "item",
       item,
       current: item.current ?? index === total - 1,

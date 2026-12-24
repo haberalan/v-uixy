@@ -12,8 +12,8 @@
           :class="modalStyles($attrs.class as string)"
           :style="{ zIndex }"
           :[modalAttr]="''"
-          :data-uixy-modal-id="id"
-          data-uixy-overlay
+          :data-matcha-modal-id="id"
+          data-matcha-overlay
           @click.self="handleClick"
         >
           <motion.div
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixyModalProps } from "./Modal.types";
+  import type { MtModalProps } from "./Modal.types";
   import { modalStyles } from "./Modal.styles";
   import { AnimatePresence, motion } from "motion-v";
   import {
@@ -43,7 +43,7 @@
     getTopModalEl,
   } from "~/composables";
 
-  const props = defineProps<UixyModalProps>();
+  const props = defineProps<MtModalProps>();
 
   defineOptions({
     inheritAttrs: false,
@@ -91,6 +91,8 @@
   watch(
     open,
     (isOpen) => {
+      if (import.meta.server) return;
+
       if (isOpen) {
         openLayer();
         window.addEventListener("keydown", handleKeyDown);

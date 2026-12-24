@@ -1,4 +1,4 @@
-import UixySkeleton from "./Skeleton.component.vue";
-import { type UixySkeletonProps } from "./Skeleton.types";
+import MtSkeleton from "./Skeleton.component.vue";
+import { type MtSkeletonProps } from "./Skeleton.types";
 
-export { UixySkeleton, type UixySkeletonProps };
+export { MtSkeleton, type MtSkeletonProps };

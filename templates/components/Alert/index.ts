@@ -1,16 +1,16 @@
-import UixyAlert from "./Alert.component.vue";
-import UixyAlertItem from "./AlertItem.component.vue";
+import MtAlert from "./Alert.component.vue";
+import MtAlertItem from "./AlertItem.component.vue";
 import {
-  type UixyAlertProps,
-  type UixyAlertItemProps,
-  type UixyAlertItemEmits,
+  type MtAlertProps,
+  type MtAlertItemProps,
+  type MtAlertItemEmits,
 } from "./Alert.types";
 
 export * from "./composables";
 export {
-  UixyAlert,
-  UixyAlertItem,
-  type UixyAlertProps,
-  type UixyAlertItemProps,
-  type UixyAlertItemEmits,
+  MtAlert,
+  MtAlertItem,
+  type MtAlertProps,
+  type MtAlertItemProps,
+  type MtAlertItemEmits,
 };

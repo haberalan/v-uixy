@@ -42,7 +42,7 @@ try {
 
   fs.writeFileSync(outputFile, `${exportObject}${typeDefinition}\n`);
 
-  console.log("✅ icons.ts generated successfully!");
+  console.log("✔ Generated icons.ts");
 } catch (error) {
-  console.error("❌ Error generating icons.ts:", error);
+  console.error("✖ Failed to generate icons.ts:", error);
 }

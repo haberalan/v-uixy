@@ -17,10 +17,10 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixySliderProps } from "./Slider.types";
+  import type { MtSliderProps } from "./Slider.types";
   import { sliderStyles, sliderWrapperStyles } from "./Slider.styles";
 
-  const props = defineProps<UixySliderProps>();
+  const props = defineProps<MtSliderProps>();
 
   const sliderValue = defineModel<number>("sliderValue", {
     default: 0,

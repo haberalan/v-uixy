@@ -18,7 +18,7 @@
             :exit="{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }"
             role="alert"
           >
-            <uixy-alert-item
+            <mt-alert-item
               v-bind="alert"
               :key="alert.id"
               @close-alert="close(alert.id)"
@@ -35,13 +35,13 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import UixyAlertItem from "./AlertItem.component.vue";
-  import type { UixyAlertItemProps, UixyAlertProps } from "./Alert.types";
+  import MtAlertItem from "./AlertItem.component.vue";
+  import type { MtAlertItemProps, MtAlertProps } from "./Alert.types";
   import { v4 as uuidv4 } from "uuid";
 
-  defineProps<UixyAlertProps>();
+  defineProps<MtAlertProps>();
 
-  const alerts = ref<UixyAlertItemProps[]>([]);
+  const alerts = ref<MtAlertItemProps[]>([]);
 
   const ALERT_DURATION = 8000;
 
@@ -63,7 +63,7 @@
     }, entry.remaining);
   };
 
-  const push = (alert: Omit<UixyAlertItemProps, "id">) => {
+  const push = (alert: Omit<MtAlertItemProps, "id">) => {
     const id = uuidv4();
 
     alerts.value = [

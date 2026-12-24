@@ -1,5 +1,5 @@
 import { type IconName } from "~/types/icons";
 
-export interface UixyIconProps {
+export interface MtIconProps {
   name: IconName;
 }

@@ -1,7 +1,7 @@
 import type { IconName } from "~/types/icons";
-import type { UixyFieldSize } from "~/types/field";
+import type { MtFieldSize } from "~/types/field";
 
-export interface UixyInputProps {
+export interface MtInputProps {
   status?: "valid" | "error" | "default";
   icon?: IconName;
   iconPositon?: "left" | "right";
@@ -12,9 +12,9 @@ export interface UixyInputProps {
   helperText?: string;
   errorText?: string;
   autoFocus?: boolean;
-  size?: UixyFieldSize;
+  size?: MtFieldSize;
 }
 
-export interface UixyInputEmits {
+export interface MtInputEmits {
   (event: "icon-click"): void;
 }

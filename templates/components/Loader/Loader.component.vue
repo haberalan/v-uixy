@@ -5,8 +5,8 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixyLoaderProps } from "./Loader.types";
+  import type { MtLoaderProps } from "./Loader.types";
   import { loaderStyles } from "./Loader.styles";
 
-  const props = defineProps<UixyLoaderProps>();
+  const props = defineProps<MtLoaderProps>();
 </script>

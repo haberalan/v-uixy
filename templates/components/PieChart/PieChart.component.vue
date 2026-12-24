@@ -108,7 +108,7 @@
 
 <script setup lang="ts">
   import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-  import type { UixyPieChartProps } from "./PieChart.types";
+  import type { MtPieChartProps } from "./PieChart.types";
 
   type Paint = { fill?: string; className?: string };
 
@@ -179,7 +179,7 @@
     },
   ];
 
-  const props = withDefaults(defineProps<UixyPieChartProps>(), {
+  const props = withDefaults(defineProps<MtPieChartProps>(), {
     resolution: 27,
     thickness: 5,
     total: "Total",

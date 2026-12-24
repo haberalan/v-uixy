@@ -1,4 +1,4 @@
-import UixyTimePicker from "./TimePicker.component.vue";
-import { type UixyTimePickerProps } from "./TimePicker.types";
+import MtTimePicker from "./TimePicker.component.vue";
+import { type MtTimePickerProps } from "./TimePicker.types";
 
-export { UixyTimePicker, type UixyTimePickerProps };
+export { MtTimePicker, type MtTimePickerProps };

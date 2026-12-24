@@ -1,6 +1,6 @@
 <template>
   <div :class="timePickerStyles($attrs.class as string)">
-    <uixy-icon name="clock" class="size-6 text-gray-400 dark:text-gray-700" />
+    <mt-icon name="clock" class="size-6 text-gray-400 dark:text-gray-700" />
     <div class="flex items-center gap-1">
       <input
         v-if="model && model.hasOwnProperty('hour')"
@@ -43,11 +43,11 @@
 </template>
 
 <script setup lang="ts">
-  import { type UixyTimePickerProps } from "./TimePicker.types";
-  import { UixyIcon } from "../Icon";
+  import { type MtTimePickerProps } from "./TimePicker.types";
+  import { MtIcon } from "../Icon";
   import { timePickerStyles } from "./TimePicker.styles";
 
-  const props = defineProps<UixyTimePickerProps>();
+  const props = defineProps<MtTimePickerProps>();
 
   const model = defineModel<{
     hour?: number;

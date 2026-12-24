@@ -203,7 +203,7 @@
 
 <script setup lang="ts">
   import { computed, onMounted, onUnmounted, ref, useId, watch } from "vue";
-  import type { UixyChartProps, UixyChartSeries } from "./Chart.types";
+  import type { MtChartProps, MtChartSeries } from "./Chart.types";
 
   type Point = { x: number; y: number };
 
@@ -275,14 +275,14 @@
     },
   ];
 
-  const props = withDefaults(defineProps<UixyChartProps>(), {
+  const props = withDefaults(defineProps<MtChartProps>(), {
     rows: 8,
     animate: true,
     axis: true,
     interactive: true,
   });
 
-  const patternId = `uixy-chart-grid-${useId()}`;
+  const patternId = `matcha-chart-grid-${useId()}`;
 
   const wrapperRef = ref<HTMLElement | null>(null);
   const tooltipRef = ref<HTMLElement | null>(null);
@@ -304,10 +304,10 @@
   const clamp = (value: number, min: number, max: number) =>
     Math.max(min, Math.min(max, value));
 
-  const valueAt = (entry: UixyChartSeries, col: number) =>
+  const valueAt = (entry: MtChartSeries, col: number) =>
     Math.max(0, entry.values[col] ?? 0);
 
-  const series = computed<UixyChartSeries[]>(() => {
+  const series = computed<MtChartSeries[]>(() => {
     if (props.series?.length) return props.series;
     if (props.data?.length)
       return [{ label: "Value", values: props.data.map((d) => d.value) }];

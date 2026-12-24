@@ -67,7 +67,7 @@
 
 <script setup lang="ts">
   import TimeWheelColumn from "./TimeWheelColumn.vue";
-  import { pad2, type UixyTimeParts } from "./DatePicker.utils";
+  import { pad2, type MtTimeParts } from "./DatePicker.utils";
 
   const props = withDefaults(
     defineProps<{
@@ -78,7 +78,7 @@
     { hourCycle: 12 },
   );
 
-  const model = defineModel<UixyTimeParts>({
+  const model = defineModel<MtTimeParts>({
     default: () => ({ hour: 0, minute: 0, second: 0 }),
   });
 

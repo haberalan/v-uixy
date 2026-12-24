@@ -1,17 +1,17 @@
-import UixySelect from "./Select.component.vue";
+import MtSelect from "./Select.component.vue";
 import {
-  type UixySelectProps,
-  type UixySelectOptionType,
-  type UixySingleSelectProps,
-  type UixyMultipleSelectProps,
-  type UixySelectMaxBehavior,
+  type MtSelectProps,
+  type MtSelectOptionType,
+  type MtSingleSelectProps,
+  type MtMultipleSelectProps,
+  type MtSelectMaxBehavior,
 } from "./Select.types";
 
 export {
-  UixySelect,
-  type UixySelectProps,
-  type UixySelectOptionType,
-  type UixySingleSelectProps,
-  type UixyMultipleSelectProps,
-  type UixySelectMaxBehavior,
+  MtSelect,
+  type MtSelectProps,
+  type MtSelectOptionType,
+  type MtSingleSelectProps,
+  type MtMultipleSelectProps,
+  type MtSelectMaxBehavior,
 };

@@ -1,1 +1,1 @@
-export interface UixySkeletonProps {}
+export interface MtSkeletonProps {}

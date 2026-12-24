@@ -1,5 +1,5 @@
 <template>
-  <uixy-link
+  <mt-link
     v-if="props.link"
     data-badge
     :class="
@@ -24,7 +24,7 @@
         )
       "
     >
-      <uixy-icon
+      <mt-icon
         v-if="props.icon"
         :name="props.icon"
         :class="
@@ -36,7 +36,7 @@
       />
       <slot />
     </div>
-  </uixy-link>
+  </mt-link>
   <template v-else>
     <div
       :tabindex="props.disabled || !$attrs.onClick ? -1 : 0"
@@ -54,7 +54,7 @@
       data-badge
       v-bind="filteredAttrs"
     >
-      <uixy-icon
+      <mt-icon
         v-if="props.icon"
         :name="props.icon"
         :class="
@@ -70,12 +70,12 @@
 </template>
 
 <script setup lang="ts">
-  import { UixyLink } from "../Link";
-  import { UixyIcon } from "../Icon";
-  import type { UixyBadgeProps } from "./Badge.types";
+  import { MtLink } from "../Link";
+  import { MtIcon } from "../Icon";
+  import type { MtBadgeProps } from "./Badge.types";
   import { badgeStyles, linkStyles, iconStyles } from "./Badge.styles";
 
-  const props = defineProps<UixyBadgeProps>();
+  const props = defineProps<MtBadgeProps>();
 
   defineOptions({
     inheritAttrs: false,

@@ -1,15 +1,15 @@
-import UixyFileUpload from "./FileUpload.component.vue";
+import MtFileUpload from "./FileUpload.component.vue";
 import {
-  type UixyFileUploadProps,
-  type UixyFileUploadEmits,
-  type UixyFileRejection,
-  type UixyFileRejectionReason,
+  type MtFileUploadProps,
+  type MtFileUploadEmits,
+  type MtFileRejection,
+  type MtFileRejectionReason,
 } from "./FileUpload.types";
 
 export {
-  UixyFileUpload,
-  type UixyFileUploadProps,
-  type UixyFileUploadEmits,
-  type UixyFileRejection,
-  type UixyFileRejectionReason,
+  MtFileUpload,
+  type MtFileUploadProps,
+  type MtFileUploadEmits,
+  type MtFileRejection,
+  type MtFileRejectionReason,
 };

@@ -1,4 +1,4 @@
-export interface UixySliderProps {
+export interface MtSliderProps {
   min?: number;
   max?: number;
   step?: number;

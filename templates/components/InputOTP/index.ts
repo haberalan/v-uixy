@@ -1,4 +1,4 @@
-import UixyInputOtp from "./InputOTP.component.vue";
-import { type UixyInputOTPProps } from "./InputOTP.types";
+import MtInputOtp from "./InputOTP.component.vue";
+import { type MtInputOTPProps } from "./InputOTP.types";
 
-export { UixyInputOtp, type UixyInputOTPProps };
+export { MtInputOtp, type MtInputOTPProps };

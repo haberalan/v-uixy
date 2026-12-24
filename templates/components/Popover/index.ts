@@ -1,4 +1,4 @@
-import UixyPopover from "./Popover.component.vue";
-import { type UixyPopoverProps } from "./Popover.types";
+import MtPopover from "./Popover.component.vue";
+import { type MtPopoverProps } from "./Popover.types";
 
-export { UixyPopover, type UixyPopoverProps };
+export { MtPopover, type MtPopoverProps };

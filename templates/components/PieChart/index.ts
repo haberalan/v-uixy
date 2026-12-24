@@ -1,4 +1,4 @@
-import UixyPieChart from "./PieChart.component.vue";
-import type { UixyPieChartProps, UixyPieChartData } from "./PieChart.types";
+import MtPieChart from "./PieChart.component.vue";
+import type { MtPieChartProps, MtPieChartData } from "./PieChart.types";
 
-export { UixyPieChart, type UixyPieChartData, type UixyPieChartProps };
+export { MtPieChart, type MtPieChartData, type MtPieChartProps };

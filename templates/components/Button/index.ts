@@ -1,4 +1,4 @@
-import UixyButton from "./Button.component.vue";
-import { type UixyButtonProps } from "./Button.types";
+import MtButton from "./Button.component.vue";
+import { type MtButtonProps } from "./Button.types";
 
-export { UixyButton, type UixyButtonProps };
+export { MtButton, type MtButtonProps };

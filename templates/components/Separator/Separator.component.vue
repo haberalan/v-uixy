@@ -8,9 +8,9 @@
 
 <script setup lang="ts">
   import { separatorStyles } from "./Separator.styles";
-  import { type UixySeparatorProps } from "./Separator.types";
+  import { type MtSeparatorProps } from "./Separator.types";
 
-  const props = defineProps<UixySeparatorProps>();
+  const props = defineProps<MtSeparatorProps>();
 
   const attrs = useAttrs();
 

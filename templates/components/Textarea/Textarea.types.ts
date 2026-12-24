@@ -1,6 +1,6 @@
-import type { UixyFieldSize } from "~/types/field";
+import type { MtFieldSize } from "~/types/field";
 
-export interface UixyTextareaProps {
+export interface MtTextareaProps {
   status?: "valid" | "error" | "default";
   label?: string;
   placeholder?: string;
@@ -12,5 +12,5 @@ export interface UixyTextareaProps {
   noResize?: boolean;
   rows?: number;
   maxLength?: number;
-  size?: UixyFieldSize;
+  size?: MtFieldSize;
 }

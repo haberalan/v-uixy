@@ -1,4 +1,4 @@
-import UixyInput from "./Input.component.vue";
-import { type UixyInputProps, type UixyInputEmits } from "./Input.types";
+import MtInput from "./Input.component.vue";
+import { type MtInputProps, type MtInputEmits } from "./Input.types";
 
-export { UixyInput, type UixyInputProps, type UixyInputEmits };
+export { MtInput, type MtInputProps, type MtInputEmits };

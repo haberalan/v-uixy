@@ -16,7 +16,7 @@ async function loadRegistry() {
   const registryPath = path.join(templatesRoot, "components.json");
   const exists = await fs.pathExists(registryPath);
   if (!exists) {
-    console.error(chalk.red("❌ Missing components.json inside templates."));
+    console.error(chalk.red("✖ Missing components.json inside templates."));
     process.exit(1);
   }
 
@@ -36,12 +36,8 @@ async function removeIndexExport(name) {
 
   if (newContent !== content) {
     await fs.writeFile(componentIndexPath, newContent);
-    console.log(
-      `🧹 Removed export from ${path.relative(
-        projectRoot,
-        componentIndexPath
-      )} for "${name}"`
-    );
+    const indexPath = path.relative(projectRoot, componentIndexPath);
+    console.log(chalk.green(`✔ Removed "${name}" export from ${indexPath}`));
   }
 }
 
@@ -50,7 +46,7 @@ async function removeComponent(name) {
   const exists = await fs.pathExists(pathToRemove);
 
   if (!exists) {
-    console.log(chalk.yellow(`⚠️  Component "${name}" does not exist.`));
+    console.log(chalk.yellow(`! Component "${name}" does not exist.`));
     return;
   }
 
@@ -68,7 +64,7 @@ async function removeComponent(name) {
   await fs.remove(pathToRemove);
   await removeIndexExport(name);
   console.log(
-    chalk.green(`🗑️  Removed component "${name}" from app/components/ui`)
+    chalk.green(`✔ Removed component "${name}" from app/components/ui`)
   );
 }
 

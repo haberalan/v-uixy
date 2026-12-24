@@ -1,9 +1,9 @@
 <template>
-  <uixy-link v-if="props.link" v-bind="props.link">
+  <mt-link v-if="props.link" v-bind="props.link">
     <div :class="cardStyles($attrs.class as string)" v-bind="filteredAttrs">
       <slot />
     </div>
-  </uixy-link>
+  </mt-link>
   <div
     v-else
     :class="cardStyles($attrs.class as string)"
@@ -14,11 +14,11 @@
 </template>
 
 <script setup lang="ts">
-  import { UixyLink } from "../Link";
-  import { type UixyCardProps } from "./Card.types";
+  import { MtLink } from "../Link";
+  import { type MtCardProps } from "./Card.types";
   import { cardStyles } from "./Card.styles";
 
-  const props = defineProps<UixyCardProps>();
+  const props = defineProps<MtCardProps>();
 
   defineOptions({
     inheritAttrs: false,

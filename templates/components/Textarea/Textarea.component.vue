@@ -49,10 +49,10 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import type { UixyTextareaProps } from "./Textarea.types";
+  import type { MtTextareaProps } from "./Textarea.types";
   import { textareaStyles, labelStyles, helperStyles } from "./Textarea.styles";
 
-  const props = defineProps<UixyTextareaProps>();
+  const props = defineProps<MtTextareaProps>();
 
   defineOptions({
     inheritAttrs: false,

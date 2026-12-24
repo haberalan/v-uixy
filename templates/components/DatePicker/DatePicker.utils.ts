@@ -3,19 +3,19 @@ export const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 export const startOfDay = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-export interface UixyTimeParts {
+export interface MtTimeParts {
   hour: number;
   minute: number;
   second: number;
 }
 
-export const timePartsOf = (date?: Date | null): UixyTimeParts => ({
+export const timePartsOf = (date?: Date | null): MtTimeParts => ({
   hour: date?.getHours() ?? 0,
   minute: date?.getMinutes() ?? 0,
   second: date?.getSeconds() ?? 0,
 });
 
-export const withTimeParts = (day: Date, time: UixyTimeParts) =>
+export const withTimeParts = (day: Date, time: MtTimeParts) =>
   new Date(
     day.getFullYear(),
     day.getMonth(),
@@ -25,14 +25,14 @@ export const withTimeParts = (day: Date, time: UixyTimeParts) =>
     time.second
   );
 
-export interface UixyDateFormatOptions {
+export interface MtDateFormatOptions {
   withTime?: boolean;
   withSeconds?: boolean;
 }
 
 export const formatDate = (
   date?: Date | null,
-  options: UixyDateFormatOptions = {}
+  options: MtDateFormatOptions = {}
 ) => {
   if (!date) return "";
 

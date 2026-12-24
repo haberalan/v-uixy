@@ -1,9 +1,9 @@
 <template>
-  <uixy-modal v-model="open" :persistent="props.persistent">
-    <uixy-card :class="commandStyles($attrs.class as string)">
+  <mt-modal v-model="open" :persistent="props.persistent">
+    <mt-card :class="commandStyles($attrs.class as string)">
       <div class="flex items-center gap-2 p-3">
         <label :for="id">
-          <uixy-icon
+          <mt-icon
             name="search"
             class="size-5 cursor-pointer text-gray-400 transition-all duration-150 ease-in-out hover:text-black dark:text-gray-700 dark:hover:text-gray-500"
           />
@@ -15,13 +15,13 @@
           type="text"
           v-model="input"
         />
-        <uixy-icon
+        <mt-icon
           name="close"
           class="size-4 cursor-pointer text-gray-400 transition-all duration-150 ease-in-out hover:text-black dark:text-gray-700 dark:hover:text-gray-500"
           @click="handleClose"
         />
       </div>
-      <uixy-separator variant="horizontal" />
+      <mt-separator variant="horizontal" />
       <div class="scrollbar max-h-80 overflow-y-auto">
         <template v-for="option in filteredOptions" :key="option.label">
           <template v-if="option.items.length > 0">
@@ -35,16 +35,16 @@
                 @click="handleClose"
                 class="rounded-1 text-sm transition-all duration-100 ease-in-out hover:bg-gray-200 dark:hover:bg-gray-900"
               >
-                <uixy-link
+                <mt-link
                   v-bind="item.link"
                   class="rounded-1 flex items-center gap-2 p-1"
                 >
-                  <uixy-icon :name="item.icon" class="size-4" />
+                  <mt-icon :name="item.icon" class="size-4" />
                   <span>{{ item.label }}</span>
-                </uixy-link>
+                </mt-link>
               </li>
             </ul>
-            <uixy-separator variant="horizontal" class="last-of-type:hidden" />
+            <mt-separator variant="horizontal" class="last-of-type:hidden" />
           </template>
         </template>
         <p
@@ -54,20 +54,20 @@
           {{ emptyText }}
         </p>
       </div>
-    </uixy-card>
-  </uixy-modal>
+    </mt-card>
+  </mt-modal>
 </template>
 
 <script setup lang="ts">
-  import { UixyModal } from "../Modal";
-  import { UixyCard } from "../Card";
-  import { UixyLink } from "../Link";
-  import { UixyIcon } from "../Icon";
-  import { UixySeparator } from "../Separator";
+  import { MtModal } from "../Modal";
+  import { MtCard } from "../Card";
+  import { MtLink } from "../Link";
+  import { MtIcon } from "../Icon";
+  import { MtSeparator } from "../Separator";
   import { commandStyles } from "./Command.styles";
-  import type { UixyCommandProps } from "./Command.types";
+  import type { MtCommandProps } from "./Command.types";
 
-  const props = defineProps<UixyCommandProps>();
+  const props = defineProps<MtCommandProps>();
 
   const open = defineModel<boolean>("open");
 

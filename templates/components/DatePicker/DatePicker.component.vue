@@ -29,7 +29,7 @@
       @keydown.enter.prevent="onTriggerClick"
       @keydown.space.prevent="onTriggerClick"
     >
-      <uixy-icon
+      <mt-icon
         :name="props.icon ?? 'calendar'"
         :class="triggerIconStyles({ disabled: props.disabled, size })"
       />
@@ -40,7 +40,7 @@
       >
         {{ displayValue }}
       </span>
-      <uixy-icon
+      <mt-icon
         v-if="model && !props.disabled"
         name="close"
         :class="closeIconStyles({ size })"
@@ -76,7 +76,7 @@
       <animate-presence>
         <motion.div
           v-if="active"
-          data-uixy-overlay
+          data-matcha-overlay
           :initial="{ opacity: 0 }"
           :animate="{ opacity: 1 }"
           :exit="{ opacity: 0 }"
@@ -92,7 +92,7 @@
               :class="panelStyles()"
             >
               <div class="flex items-stretch gap-3">
-                <uixy-calendar
+                <mt-calendar
                   :model-value="model"
                   :year="viewYear"
                   :month="viewMonth"
@@ -102,7 +102,7 @@
                 />
 
                 <div v-if="props.withTime" class="flex items-center">
-                  <uixy-time-wheel
+                  <mt-time-wheel
                     v-model="timeParts"
                     :hour-cycle="24"
                     :with-seconds="props.withSeconds"
@@ -111,12 +111,12 @@
               </div>
 
               <div :class="footerStyles()">
-                <uixy-button variant="tertiary" size="sm" @click="clear">
+                <mt-button variant="tertiary" size="sm" @click="clear">
                   Clear
-                </uixy-button>
-                <uixy-button variant="primary" size="sm" @click="handleLeave">
+                </mt-button>
+                <mt-button variant="primary" size="sm" @click="handleLeave">
                   Done
-                </uixy-button>
+                </mt-button>
               </div>
             </motion.div>
           </div>
@@ -129,11 +129,11 @@
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
   import { usePosition } from "~/composables";
-  import { UixyIcon } from "../Icon";
-  import { UixyButton } from "../Button";
-  import { UixyCalendar } from "../Calendar";
-  import UixyTimeWheel from "./TimeWheel.vue";
-  import type { UixyDatePickerProps } from "./DatePicker.types";
+  import { MtIcon } from "../Icon";
+  import { MtButton } from "../Button";
+  import { MtCalendar } from "../Calendar";
+  import MtTimeWheel from "./TimeWheel.vue";
+  import type { MtDatePickerProps } from "./DatePicker.types";
   import {
     triggerStyles,
     triggerValueStyles,
@@ -148,10 +148,10 @@
     formatDate,
     timePartsOf,
     withTimeParts,
-    type UixyTimeParts,
+    type MtTimeParts,
   } from "./DatePicker.utils";
 
-  const props = defineProps<UixyDatePickerProps>();
+  const props = defineProps<MtDatePickerProps>();
 
   const model = defineModel<Date | null>();
 
@@ -165,12 +165,12 @@
 
   const triggerRef = ref<HTMLElement>();
 
-  const seedTime = (): UixyTimeParts =>
+  const seedTime = (): MtTimeParts =>
     model.value
       ? timePartsOf(model.value)
       : { hour: props.defaultHour ?? 0, minute: 0, second: 0 };
 
-  const draftTime = ref<UixyTimeParts>(seedTime());
+  const draftTime = ref<MtTimeParts>(seedTime());
 
   const status = computed(() => {
     if (props.disabled) return "disabled";
@@ -201,7 +201,7 @@
 
   const viewMonth = computed(() => viewBase.value.getMonth());
 
-  const timeParts = computed<UixyTimeParts>({
+  const timeParts = computed<MtTimeParts>({
     get: () => (model.value ? timePartsOf(model.value) : draftTime.value),
     set: (parts) => {
       draftTime.value = parts;
