@@ -28,7 +28,7 @@ async function getProjectPaths() {
 async function loadRegistry() {
   const exists = await fs.pathExists(registryPath);
   if (!exists) {
-    console.error(chalk.red("❌ Missing components.json"));
+    console.error(chalk.red("✖ Missing components.json"));
     process.exit(1);
   }
 
@@ -48,7 +48,7 @@ async function resolveDeps(name, registry, resolved = new Set()) {
 
   const def = registry.find((c) => c.name === name);
   if (!def) {
-    console.error(chalk.red(`❌ Component "${name}" not found in registry.`));
+    console.error(chalk.red(`✖ Component "${name}" not found in registry.`));
     return;
   }
 
@@ -80,7 +80,7 @@ async function copyComponent(name, resolver) {
   const dest = path.join(componentsDir, name);
 
   if (!(await fs.pathExists(src))) {
-    console.log(chalk.yellow(`⚠️  No template found for component "${name}"`));
+    console.log(chalk.yellow(`! No template found for component "${name}"`));
     return;
   }
   await fs.ensureDir(componentsDir);
@@ -112,7 +112,7 @@ async function copyComposable(name, resolver, seen = new Set()) {
   const dest = path.join(composablesDir, `${name}.ts`);
 
   if (!(await fs.pathExists(src))) {
-    console.log(chalk.yellow(`⚠️  No template found for composable "${name}"`));
+    console.log(chalk.yellow(`! No template found for composable "${name}"`));
     return;
   }
 
@@ -156,7 +156,7 @@ async function updateIndex(newComponents) {
 
   const lines = merged.map((name) => `export * from "./${name}";`);
   await fs.writeFile(componentIndexPath, lines.join("\n") + "\n");
-  console.log(chalk.green(`🔗 Updated app/components/ui/index.ts`));
+  console.log(chalk.green(`✔ Updated app/components/ui/index.ts`));
 }
 
 async function updateComposablesIndex(name) {
@@ -169,9 +169,11 @@ async function updateComposablesIndex(name) {
 
   if (!lines.includes(line)) {
     await fs.appendFile(composablesIndexPath, line + "\n");
-    console.log(`🔗 Linked composable "${name}" in app/composables/index.ts`);
+    console.log(
+      chalk.green(`✔ Linked composable "${name}" in app/composables/index.ts`)
+    );
   } else {
-    console.log(`ℹ️  Composable "${name}" already linked`);
+    console.log(chalk.gray(`• Composable "${name}" is already linked`));
   }
 }
 
@@ -197,12 +199,12 @@ async function installPackages(componentNames, registry) {
   const toInstall = [...packages].filter((pkg) => !existingDeps[pkg]);
 
   if (toInstall.length === 0) {
-    console.log(chalk.gray("✅ All required packages are already installed."));
+    console.log(chalk.gray("• Required packages are already installed"));
     return;
   }
 
   console.log(
-    chalk.blue(`📦 Installing new packages: ${toInstall.join(", ")}`)
+    chalk.blue(`→ Installing ${toInstall.join(", ")}`)
   );
 
   try {
@@ -224,7 +226,7 @@ async function ensureTypeScriptInstalled() {
   );
   if (hasTS) return;
 
-  console.log(chalk.blue("📦 Installing dev dependency: typescript"));
+  console.log(chalk.blue("→ Installing typescript"));
   try {
     await execa("npm", ["install", "-D", "typescript"], { stdio: "inherit" });
     console.log(chalk.green("✔ Installed typescript"));
@@ -268,7 +270,7 @@ async function warnMissingIconManifestHook() {
 
   console.log(
     chalk.yellow(
-      "\n⚠️  Icons are lazy-loaded. Without this hook in nuxt.config.ts every page gets prefetch links for all icons:"
+      "\n! Icons are lazy-loaded. Without this hook in nuxt.config.ts every page gets prefetch links for all icons:"
     )
   );
   console.log(chalk.gray(ICON_MANIFEST_HOOK));
@@ -307,7 +309,7 @@ export default async function add(componentName, options = {}) {
   const isAll = componentName.toLowerCase() === "all";
   if (!isAll && !registry.some((c) => c.name === componentName)) {
     console.error(
-      chalk.red(`❌ Component "${componentName}" not found in registry.`)
+      chalk.red(`✖ Component "${componentName}" not found in registry.`)
     );
     process.exitCode = 1;
     return;

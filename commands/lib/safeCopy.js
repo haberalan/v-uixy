@@ -36,7 +36,7 @@ export function createConflictResolver({ force = false } = {}) {
 function warnSkippedNonInteractive(label) {
   console.log(
     chalk.yellow(
-      `⚠️  ${label} has local changes, skipped (non-interactive). Re-run with --overwrite to replace it.`
+      `! ${label} has local changes, skipped (non-interactive). Re-run with --overwrite to replace it.`
     )
   );
 }

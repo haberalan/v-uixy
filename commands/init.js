@@ -48,11 +48,11 @@ async function npmInstall(packages, { dev }) {
 }
 
 async function installPackages() {
-  console.log(chalk.blue("\n📦 Installing dependencies..."));
+  console.log(chalk.blue("\n→ Installing dependencies"));
   try {
     await npmInstall(dependencies, { dev: false });
     await npmInstall(devDependencies, { dev: true });
-    console.log(chalk.green("✔ Dependencies installed successfully!"));
+    console.log(chalk.green("✔ Installed dependencies"));
   } catch (err) {
     console.log(chalk.red("✖ Failed to install packages"));
     console.error(err);
@@ -60,7 +60,7 @@ async function installPackages() {
 }
 
 export default async function init(options = {}) {
-  console.log(chalk.cyan("🧩 Initializing Matcha..."));
+  console.log(chalk.cyan("Setting up Matcha"));
 
   for (const { src: srcRel, dest: destRel } of filesToCopy) {
     const src = path.join(templateRoot, srcRel);
@@ -121,5 +121,5 @@ export default async function init(options = {}) {
     await installPackages();
   }
 
-  console.log(chalk.green("\n🎉 Matcha initialized successfully!\n"));
+  console.log(chalk.green("\n✔ Matcha is ready\n"));
 }

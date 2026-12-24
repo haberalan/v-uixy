@@ -15,7 +15,7 @@ async function loadRegistry() {
 
   const exists = await fs.pathExists(registryPath);
   if (!exists) {
-    console.error(chalk.red("❌ Missing components.json inside templates."));
+    console.error(chalk.red("✖ Missing components.json inside templates."));
     process.exit(1);
   }
 
@@ -34,11 +34,11 @@ async function listComponents() {
       name,
       status: isInstalled
         ? chalk.green("✔ installed")
-        : chalk.gray("✖ not installed"),
+        : chalk.gray("• not installed"),
     });
   }
 
-  console.log(chalk.cyan("\n📦 Available Components:\n"));
+  console.log(chalk.cyan("\nComponents\n"));
   for (const c of results) {
     console.log(`${chalk.bold(c.name.padEnd(15))} ${c.status}`);
   }
