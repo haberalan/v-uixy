@@ -91,6 +91,8 @@
   watch(
     open,
     (isOpen) => {
+      if (import.meta.server) return;
+
       if (isOpen) {
         openLayer();
         window.addEventListener("keydown", handleKeyDown);
