@@ -1,0 +1,80 @@
+name: Release
+
+# Runs when package.json changes on main. If its version has no tag yet, the
+# publish job waits for approval in the "npm" environment.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      unreleased: ${{ steps.version.outputs.unreleased }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look for an existing tag
+        id: version
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          tag=$(git ls-remote origin "refs/tags/v$version")
+          if [ -z "$tag" ]; then unreleased=true; else unreleased=false; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "unreleased=$unreleased" >> "$GITHUB_OUTPUT"
+          echo "v$version unreleased: $unreleased" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish v${{ needs.check.outputs.version }}
+    needs: check
+    if: needs.check.outputs.unreleased == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/v-uixy/v/${{ needs.check.outputs.version }}
+    permissions:
+      contents: write # tag and GitHub release
+      id-token: write # npm trusted publishing
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # Each step skips work that is already done, so a failed run can be re-run.
+      - name: Publish to npm
+        run: |
+          if npm view "v-uixy@$VERSION" version 2>/dev/null | grep -qxF "$VERSION"; then
+            echo "v-uixy@$VERSION is already on npm"
+          else
+            npm publish
+          fi
+
+      - name: Create tag
+        run: |
+          if [ -z "$(git ls-remote origin "refs/tags/v$VERSION")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "v$VERSION" -m "chore(release): $VERSION"
+            git push origin "refs/tags/v$VERSION"
+          fi
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes
+          fi
