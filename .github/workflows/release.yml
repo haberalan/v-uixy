@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [package.json]
+    paths: [package.json, CHANGELOG.md]
 
 permissions: {}
 
@@ -29,6 +29,14 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "unreleased=$unreleased" >> "$GITHUB_OUTPUT"
           echo "v$version unreleased: $unreleased" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preview release notes
+        if: steps.version.outputs.unreleased == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          notes=$(node scripts/changelog.js notes "$VERSION")
+          echo "$notes" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: Publish v${{ needs.check.outputs.version }}
@@ -74,5 +82,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes
+            notes=$(node scripts/changelog.js notes "$VERSION")
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes "$notes"
           fi

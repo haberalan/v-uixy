@@ -36,11 +36,12 @@ jobs:
           version=$(node -p 'require("./package.json").version')
           branch="release/v$version"
           title="chore(release): $version"
+          node scripts/changelog.js release "$version"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add package.json package-lock.json
+          git add package.json package-lock.json CHANGELOG.md
           git commit -m "$title"
           git push origin "$branch"
 
