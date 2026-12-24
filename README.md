@@ -1,4 +1,4 @@
-# v-uixy [![npm version](https://img.shields.io/npm/v/v-uixy.svg)](https://www.npmjs.com/package/v-uixy)
+# Matcha [![npm version](https://img.shields.io/npm/v/@haberalan/matcha.svg)](https://www.npmjs.com/package/@haberalan/matcha)
 
 Crafted with TypeScript, Tailwind CSS, and v-motion, this library offers a comprehensive suite of reusable components and animations. Streamline development, enhance user experiences, and unleash creativity with the flexible and responsive toolkit.
 
@@ -10,7 +10,7 @@ Crafted with TypeScript, Tailwind CSS, and v-motion, this library offers a compr
 ## Quick setup
 
 ```
-npx v-uixy
+npx @haberalan/matcha
 ```
 
 That is all. Have fun using it!

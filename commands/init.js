@@ -60,7 +60,7 @@ async function installPackages() {
 }
 
 export default async function init(options = {}) {
-  console.log(chalk.cyan("🧩 Initializing v-uixy..."));
+  console.log(chalk.cyan("🧩 Initializing Matcha..."));
 
   for (const { src: srcRel, dest: destRel } of filesToCopy) {
     const src = path.join(templateRoot, srcRel);
@@ -121,5 +121,5 @@ export default async function init(options = {}) {
     await installPackages();
   }
 
-  console.log(chalk.green("\n🎉 v-uixy initialized successfully!\n"));
+  console.log(chalk.green("\n🎉 Matcha initialized successfully!\n"));
 }
