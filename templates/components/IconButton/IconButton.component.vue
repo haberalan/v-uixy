@@ -1,5 +1,5 @@
 <template>
-  <uixy-link
+  <mt-link
     v-if="props.link"
     :class="linkStyles({ disabled: !!props.disabled })"
     :tabindex="props.disabled ? -1 : 0"
@@ -18,7 +18,7 @@
           :exit="{ opacity: 0 }"
           :transition="{ ease: 'easeInOut', duration: 0.15 }"
         >
-          <uixy-loader size="sm" />
+          <mt-loader size="sm" />
         </motion.div>
       </animate-presence>
       <animate-presence :initial="false">
@@ -29,11 +29,11 @@
           }"
           :transition="{ ease: 'easeInOut', duration: 0.15 }"
         >
-          <uixy-icon :name="props.icon" class="size-5 shrink-0" />
+          <mt-icon :name="props.icon" class="size-5 shrink-0" />
         </motion.div>
       </animate-presence>
     </div>
-  </uixy-link>
+  </mt-link>
   <button
     v-else
     :class="iconButtonStyles({ variant, size }, $attrs.class as string)"
@@ -51,7 +51,7 @@
         :exit="{ opacity: 0 }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-loader size="sm" />
+        <mt-loader size="sm" />
       </motion.div>
     </animate-presence>
     <animate-presence :initial="false">
@@ -62,21 +62,21 @@
         }"
         :transition="{ ease: 'easeInOut', duration: 0.15 }"
       >
-        <uixy-icon :name="props.icon" class="size-5 shrink-0" />
+        <mt-icon :name="props.icon" class="size-5 shrink-0" />
       </motion.div>
     </animate-presence>
   </button>
 </template>
 
 <script setup lang="ts">
-  import { UixyLink } from "../Link";
-  import { UixyLoader } from "../Loader";
-  import { UixyIcon } from "../Icon";
+  import { MtLink } from "../Link";
+  import { MtLoader } from "../Loader";
+  import { MtIcon } from "../Icon";
   import { AnimatePresence, motion } from "motion-v";
-  import type { UixyIconButtonProps } from "./IconButton.types";
+  import type { MtIconButtonProps } from "./IconButton.types";
   import { iconButtonStyles, linkStyles } from "./IconButton.styles";
 
-  const props = defineProps<UixyIconButtonProps>();
+  const props = defineProps<MtIconButtonProps>();
 
   defineOptions({
     inheritAttrs: false,

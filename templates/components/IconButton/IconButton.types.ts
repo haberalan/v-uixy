@@ -1,12 +1,12 @@
 import type { IconName } from "~/types/icons";
-import { type UixyLinkProps } from "../Link";
+import { type MtLinkProps } from "../Link";
 
-export interface UixyIconButtonProps {
+export interface MtIconButtonProps {
   icon: IconName;
   variant?: "primary" | "secondary" | "tertiary" | "quaternary";
   size?: "sm" | "md" | "lg";
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
   loading?: boolean;
-  link?: UixyLinkProps;
+  link?: MtLinkProps;
 }

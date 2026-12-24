@@ -1,5 +1,5 @@
 <template>
-  <uixy-card class="p-2 flex flex-col gap-4">
+  <mt-card class="p-2 flex flex-col gap-4">
     <div
       ref="svRef"
       class="relative cursor-crosshair overflow-hidden rounded-1 min-w-64 h-48"
@@ -35,22 +35,22 @@
       />
     </div>
     <div class="flex gap-2 items-center mt-2 justify-between">
-      <uixy-card class="p-1">
+      <mt-card class="p-1">
         <div
           class="w-12 h-4 rounded-1 shadow-sm"
           :style="{ backgroundColor: model }"
         ></div>
-      </uixy-card>
+      </mt-card>
       <p class="text-xs font-500">{{ model }}</p>
     </div>
-  </uixy-card>
+  </mt-card>
 </template>
 
 <script setup lang="ts">
-  import type { UixyColorPickerProps } from "./ColorPicker.types";
-  import { UixyCard } from "../Card";
+  import type { MtColorPickerProps } from "./ColorPicker.types";
+  import { MtCard } from "../Card";
 
-  const props = defineProps<UixyColorPickerProps>();
+  const props = defineProps<MtColorPickerProps>();
 
   const model = defineModel<string>({ default: "#ff0000" });
 

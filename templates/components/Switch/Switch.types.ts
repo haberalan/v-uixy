@@ -1,3 +1,3 @@
-export interface UixySwitchProps {
+export interface MtSwitchProps {
   disabled?: boolean;
 }

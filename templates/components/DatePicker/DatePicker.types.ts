@@ -1,7 +1,7 @@
 import type { IconName } from "~/types/icons";
-import type { UixyFieldSize } from "~/types/field";
+import type { MtFieldSize } from "~/types/field";
 
-export interface UixyDatePickerProps {
+export interface MtDatePickerProps {
   placeholder?: string;
   label?: string;
   helperText?: string;
@@ -16,5 +16,5 @@ export interface UixyDatePickerProps {
   isDateDisabled?: (date: Date) => boolean;
   direction?: "top" | "bottom";
   closeOnSelect?: boolean;
-  size?: UixyFieldSize;
+  size?: MtFieldSize;
 }

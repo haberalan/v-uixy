@@ -1,3 +1,3 @@
-export interface UixyLoaderProps {
+export interface MtLoaderProps {
   size: "sm" | "md" | "lg";
 }

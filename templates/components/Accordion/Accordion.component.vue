@@ -5,9 +5,9 @@
 </template>
 
 <script setup lang="ts">
-  import { type UixyAccordionProps } from "./Accordion.types";
+  import { type MtAccordionProps } from "./Accordion.types";
 
-  const props = defineProps<UixyAccordionProps>();
+  const props = defineProps<MtAccordionProps>();
 
   const accordionItems = reactive(new Set<string | number>());
 

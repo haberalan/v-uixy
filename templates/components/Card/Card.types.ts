@@ -1,5 +1,5 @@
-import type { UixyLinkProps } from "../Link";
+import type { MtLinkProps } from "../Link";
 
-export interface UixyCardProps {
-  link?: UixyLinkProps;
+export interface MtCardProps {
+  link?: MtLinkProps;
 }

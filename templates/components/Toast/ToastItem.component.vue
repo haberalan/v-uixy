@@ -1,5 +1,5 @@
 <template>
-  <uixy-card
+  <mt-card
     class="relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-6 bg-gray-200 py-[6px] shadow-md dark:bg-black"
   >
     <div class="flex gap-4">
@@ -9,12 +9,12 @@
         </div>
       </div>
     </div>
-  </uixy-card>
+  </mt-card>
 </template>
 
 <script setup lang="ts">
-  import type { UixyToastItemProps } from "./Toast.types";
-  import { UixyCard } from "../Card";
+  import type { MtToastItemProps } from "./Toast.types";
+  import { MtCard } from "../Card";
 
-  const props = defineProps<UixyToastItemProps>();
+  const props = defineProps<MtToastItemProps>();
 </script>

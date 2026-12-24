@@ -1,4 +1,4 @@
-import UixyCalendar from "./Calendar.component.vue";
-import type { UixyCalendarProps } from "./Calendar.types";
+import MtCalendar from "./Calendar.component.vue";
+import type { MtCalendarProps } from "./Calendar.types";
 
-export { UixyCalendar, type UixyCalendarProps };
+export { MtCalendar, type MtCalendarProps };

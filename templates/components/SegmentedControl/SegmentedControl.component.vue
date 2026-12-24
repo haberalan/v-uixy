@@ -39,7 +39,7 @@
       </animate-presence>
 
       <span :class="segmentContentStyles()">
-        <uixy-icon
+        <mt-icon
           v-if="option.icon"
           :name="option.icon"
           :class="segmentIconStyles({ size: props.size ?? 'md' })"
@@ -52,10 +52,10 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import { UixyIcon } from "../Icon";
+  import { MtIcon } from "../Icon";
   import type {
-    UixySegmentedControlProps,
-    UixySegmentedOption,
+    MtSegmentedControlProps,
+    MtSegmentedOption,
   } from "./SegmentedControl.types";
   import {
     segmentedTrackStyles,
@@ -65,13 +65,13 @@
     segmentIconStyles,
   } from "./SegmentedControl.styles";
 
-  const props = defineProps<UixySegmentedControlProps>();
+  const props = defineProps<MtSegmentedControlProps>();
 
   const model = defineModel<string | number>();
 
-  const pillLayoutId = `uixy-segmented-${useId()}`;
+  const pillLayoutId = `matcha-segmented-${useId()}`;
 
-  const select = (option: UixySegmentedOption) => {
+  const select = (option: MtSegmentedOption) => {
     if (props.disabled || option.disabled) return;
 
     model.value = option.value;

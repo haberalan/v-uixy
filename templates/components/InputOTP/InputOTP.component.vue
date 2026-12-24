@@ -43,9 +43,9 @@
 <script setup lang="ts">
   import { ref, reactive, onMounted, watch, computed, type Ref } from "vue";
   import { inputOTPStyles } from "./InputOTP.styles";
-  import type { UixyInputOTPProps } from "./InputOTP.types";
+  import type { MtInputOTPProps } from "./InputOTP.types";
 
-  const props = withDefaults(defineProps<UixyInputOTPProps>(), {
+  const props = withDefaults(defineProps<MtInputOTPProps>(), {
     autoFocus: true,
   });
 

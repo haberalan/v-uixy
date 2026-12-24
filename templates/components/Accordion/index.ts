@@ -1,13 +1,13 @@
-import UixyAccordion from "./Accordion.component.vue";
-import UixyAccordionItem from "./AccordionItem.component.vue";
+import MtAccordion from "./Accordion.component.vue";
+import MtAccordionItem from "./AccordionItem.component.vue";
 import {
-  type UixyAccordionProps,
-  type UixyAccordionItemProps,
+  type MtAccordionProps,
+  type MtAccordionItemProps,
 } from "./Accordion.types";
 
 export {
-  UixyAccordion,
-  UixyAccordionItem,
-  type UixyAccordionProps,
-  type UixyAccordionItemProps,
+  MtAccordion,
+  MtAccordionItem,
+  type MtAccordionProps,
+  type MtAccordionItemProps,
 };

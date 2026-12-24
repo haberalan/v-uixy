@@ -1,4 +1,4 @@
-export interface UixyTabsProps {
+export interface MtTabsProps {
   tabs: {
     label: string;
     value: string | number;

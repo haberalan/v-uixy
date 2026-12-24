@@ -1,4 +1,4 @@
-import UixyAvatar from "./Avatar.component.vue";
-import { type UixyAvatarProps } from "./Avatar.types";
+import MtAvatar from "./Avatar.component.vue";
+import { type MtAvatarProps } from "./Avatar.types";
 
-export { UixyAvatar, type UixyAvatarProps };
+export { MtAvatar, type MtAvatarProps };

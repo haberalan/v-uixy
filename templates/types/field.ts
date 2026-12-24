@@ -1,1 +1,1 @@
-export type UixyFieldSize = "sm" | "md" | "xl";
+export type MtFieldSize = "sm" | "md" | "xl";

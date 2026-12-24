@@ -1,11 +1,11 @@
 <template>
-  <uixy-card
+  <mt-card
     class="relative flex w-full items-center justify-between gap-8 overflow-hidden bg-gray-200 py-4 shadow-xs dark:bg-black"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
     <div class="flex gap-4">
-      <uixy-icon v-if="props.icon" :name="props.icon" class="size-6 shrink-0" />
+      <mt-icon v-if="props.icon" :name="props.icon" class="size-6 shrink-0" />
       <div class="flex flex-col gap-1">
         <p class="text-lg font-500">{{ props.label }}</p>
         <div
@@ -17,10 +17,10 @@
       </div>
     </div>
     <div v-if="props.action">
-      <uixy-button v-bind="props.action" />
+      <mt-button v-bind="props.action" />
     </div>
     <div v-if="props.showClose" class="absolute right-2 top-1">
-      <uixy-icon-button
+      <mt-icon-button
         icon="close"
         variant="quaternary"
         size="sm"
@@ -32,7 +32,7 @@
       class="absolute bottom-0 left-0 h-[2px] bg-black dark:bg-gray-100"
       :style="{ width }"
     />
-  </uixy-card>
+  </mt-card>
 </template>
 
 <script setup lang="ts">
@@ -42,12 +42,12 @@
     animate,
     type AnimationPlaybackControls,
   } from "motion-v";
-  import { UixyButton, UixyIconButton, UixyIcon, UixyCard } from "..";
-  import type { UixyAlertItemProps, UixyAlertItemEmits } from "./Alert.types";
+  import { MtButton, MtIconButton, MtIcon, MtCard } from "..";
+  import type { MtAlertItemProps, MtAlertItemEmits } from "./Alert.types";
 
-  const props = defineProps<UixyAlertItemProps>();
+  const props = defineProps<MtAlertItemProps>();
 
-  const emit = defineEmits<UixyAlertItemEmits>();
+  const emit = defineEmits<MtAlertItemEmits>();
 
   const width = useMotionValue("100%");
 

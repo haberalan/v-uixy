@@ -1,4 +1,4 @@
-export interface UixyTableOfContentsProps {
+export interface MtTableOfContentsProps {
   heading?: string;
   container?: string;
 }

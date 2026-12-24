@@ -1,19 +1,19 @@
 import type { IconName } from "~/types/icons";
-import type { UixyLinkProps } from "../Link";
+import type { MtLinkProps } from "../Link";
 
-export interface UixyCommandItem {
+export interface MtCommandItem {
   label: string;
   icon: IconName;
-  link: UixyLinkProps;
+  link: MtLinkProps;
 }
 
-export interface UixyCommandItems {
+export interface MtCommandItems {
   label: string;
-  items: UixyCommandItem[];
+  items: MtCommandItem[];
 }
 
-export interface UixyCommandProps {
-  options: UixyCommandItems[];
+export interface MtCommandProps {
+  options: MtCommandItems[];
   placeholder?: string;
   emptyText?: string;
   persistent?: boolean;

@@ -1,4 +1,4 @@
-export interface UixyCalendarProps {
+export interface MtCalendarProps {
   year?: number;
   month?: number;
   startOfWeek?: "Sunday" | "Monday";
@@ -9,7 +9,7 @@ export interface UixyCalendarProps {
   rangeHover?: Date | null;
 }
 
-export interface UixyCalendarEmits {
+export interface MtCalendarEmits {
   (event: "dayHover", date: Date): void;
   (event: "dayLeave"): void;
 }

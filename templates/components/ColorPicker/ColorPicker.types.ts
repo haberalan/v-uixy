@@ -1,3 +1,3 @@
-export interface UixyColorPickerProps {
+export interface MtColorPickerProps {
   disabled?: boolean;
 }

@@ -1,4 +1,4 @@
-export interface UixyAvatarProps {
+export interface MtAvatarProps {
   src: string;
   alt: string;
   variant?: "rounded" | "squared" | "default";

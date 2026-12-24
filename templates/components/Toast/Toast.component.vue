@@ -18,7 +18,7 @@
             :exit="{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }"
             role="Toast"
           >
-            <uixy-toast-item v-bind="toast" :key="toast.id" />
+            <mt-toast-item v-bind="toast" :key="toast.id" />
           </motion.li>
         </animate-presence>
       </ul>
@@ -28,20 +28,20 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixyToastItemProps, UixyToastProps } from "./Toast.types";
+  import type { MtToastItemProps, MtToastProps } from "./Toast.types";
   import { motion, AnimatePresence } from "motion-v";
   import { v4 as uuidv4 } from "uuid";
-  import { UixyToastItem } from ".";
+  import { MtToastItem } from ".";
 
-  defineProps<UixyToastProps>();
+  defineProps<MtToastProps>();
 
-  const toasts = ref<UixyToastItemProps[]>([]);
+  const toasts = ref<MtToastItemProps[]>([]);
 
   const timeouts = reactive<
     { id: string; timeout: ReturnType<typeof setTimeout> }[]
   >([]);
 
-  const push = (toast: Omit<UixyToastItemProps, "id">) => {
+  const push = (toast: Omit<MtToastItemProps, "id">) => {
     const id = uuidv4();
 
     toasts.value = [

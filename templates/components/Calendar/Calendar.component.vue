@@ -1,7 +1,7 @@
 <template>
   <div :class="calendarStyles($attrs.class as string)">
     <div class="flex w-full items-center justify-between">
-      <uixy-icon-button
+      <mt-icon-button
         @click="decrementMonth"
         icon="chevron-left"
         size="sm"
@@ -10,7 +10,7 @@
       <p class="w-40 text-center text-sm font-500">
         {{ MONTHS[selectedMonth] }} {{ selectedYear }}
       </p>
-      <uixy-icon-button
+      <mt-icon-button
         @click="incrementMonth"
         icon="chevron-right"
         size="sm"
@@ -63,13 +63,13 @@
 
 <script setup lang="ts">
   import { ref, computed } from "vue";
-  import { UixyIconButton } from "../IconButton";
+  import { MtIconButton } from "../IconButton";
   import { calendarDayStyles, calendarStyles } from "./Calendar.styles";
-  import type { UixyCalendarProps, UixyCalendarEmits } from "./Calendar.types";
+  import type { MtCalendarProps, MtCalendarEmits } from "./Calendar.types";
 
-  const props = defineProps<UixyCalendarProps>();
+  const props = defineProps<MtCalendarProps>();
 
-  const emit = defineEmits<UixyCalendarEmits>();
+  const emit = defineEmits<MtCalendarEmits>();
 
   const model = defineModel<Date | null>();
 

@@ -1,5 +1,5 @@
-import UixyTheme from "./Theme.component.vue";
-import { type UixyThemeProps } from "./Theme.types";
+import MtTheme from "./Theme.component.vue";
+import { type MtThemeProps } from "./Theme.types";
 
 export * from "./composables";
-export { UixyTheme, type UixyThemeProps };
+export { MtTheme, type MtThemeProps };

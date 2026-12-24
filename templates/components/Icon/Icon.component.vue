@@ -58,9 +58,9 @@
 
 <script lang="ts" setup>
   import { computed } from "vue";
-  import type { UixyIconProps } from "./Icon.types";
+  import type { MtIconProps } from "./Icon.types";
 
-  const props = defineProps<UixyIconProps>();
+  const props = defineProps<MtIconProps>();
 
   const iconComponent = computed(() => getIconComponent(ICONS[props.name]));
 </script>

@@ -1,8 +1,8 @@
-import type { UixyToastItemProps } from "../Toast.types";
+import type { MtToastItemProps } from "../Toast.types";
 
 export const useToast = () => {
   const push = inject("push-toast") as (
-    Toast: Omit<UixyToastItemProps, "id">
+    Toast: Omit<MtToastItemProps, "id">
   ) => void;
 
   const close = inject("close-toast") as (id: string) => void;

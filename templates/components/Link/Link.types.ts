@@ -1,3 +1,3 @@
 import { type NuxtLinkProps } from "nuxt/app";
 
-export interface UixyLinkProps extends NuxtLinkProps {}
+export interface MtLinkProps extends NuxtLinkProps {}

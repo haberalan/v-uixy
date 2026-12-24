@@ -19,7 +19,7 @@
             '-rotate-180': isOpen,
           }"
         >
-          <uixy-icon name="chevron-down" class="size-6" />
+          <mt-icon name="chevron-down" class="size-6" />
         </div>
       </button>
     </slot>
@@ -41,10 +41,10 @@
 
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
-  import { UixyIcon } from "../Icon";
-  import { type UixyAccordionItemProps } from "./Accordion.types";
+  import { MtIcon } from "../Icon";
+  import { type MtAccordionItemProps } from "./Accordion.types";
 
-  const props = defineProps<UixyAccordionItemProps>();
+  const props = defineProps<MtAccordionItemProps>();
 
   const id = useId();
 

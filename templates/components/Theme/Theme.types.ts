@@ -1,1 +1,1 @@
-export interface UixyThemeProps {}
+export interface MtThemeProps {}

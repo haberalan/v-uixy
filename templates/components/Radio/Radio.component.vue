@@ -19,10 +19,10 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixyRadioProps } from "./Radio.types";
+  import type { MtRadioProps } from "./Radio.types";
   import { radioStyles } from "./Radio.styles";
 
-  const props = defineProps<UixyRadioProps>();
+  const props = defineProps<MtRadioProps>();
 
   defineOptions({
     inheritAttrs: false,

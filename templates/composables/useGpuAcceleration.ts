@@ -1,6 +1,6 @@
 import { onMounted } from "vue";
 
-const GPU_ATTRIBUTE = "data-uixy-gpu";
+const GPU_ATTRIBUTE = "data-matcha-gpu";
 const IDLE_TIMEOUT_MS = 2000;
 const FALLBACK_DELAY_MS = 200;
 

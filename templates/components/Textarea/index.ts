@@ -1,4 +1,4 @@
-import UixyTextarea from "./Textarea.component.vue";
-import { type UixyTextareaProps } from "./Textarea.types";
+import MtTextarea from "./Textarea.component.vue";
+import { type MtTextareaProps } from "./Textarea.types";
 
-export { UixyTextarea, type UixyTextareaProps };
+export { MtTextarea, type MtTextareaProps };

@@ -1,9 +1,6 @@
 import { twMerge } from "~/utils/twMerge";
 
 type ConditionsType<T> = {
-  /**
-   * Conditional type for styling based on the given style object's keys.
-   */
   [K in keyof T]?: keyof T[K] extends "true" | "false"
     ? keyof T[K] | boolean
     : keyof T[K];
@@ -16,31 +13,13 @@ function styles<T extends Record<string, Record<string, string>>>(
   styleObj: T
 ): (conditions?: ConditionsType<T>, additional?: string) => string;
 
+/** Keys in `combinations` join conditions with "+", e.g. "variant.primary+size.sm". */
 function styles<T extends Record<string, Record<string, string>>>(
   base: string | string[],
   styleObj: T,
   combinations: Record<string, string>
 ): (conditions?: ConditionsType<T>, additional?: string) => string;
 
-/**
- * Overloaded function definition for `styles`.
- * This function accepts a base set of Tailwind classes and optionally a style object and combinations.
- * It returns a function that generates a string of Tailwind classes based on given conditions.
- *
- * @param {string | string[]} base - The base Tailwind classes.
- * @returns {(additional?: string) => string} - A function that accepts an optional additional class string.
- *
- * @overload
- * @param {string | string[]} base - The base Tailwind classes.
- * @param {T} styleObj - The style object with conditions.
- * @returns {(conditions?: ConditionsType<T>, additional?: string) => string} - A function that accepts an optional conditions object and an additional class string.
- *
- * @overload
- * @param {string | string[]} base - The base Tailwind classes.
- * @param {T} styleObj - The style object with conditions.
- * @param {Record<string, string>} combinations - A record of class combinations for specific condition pairs.
- * @returns {(conditions?: ConditionsType<T>, additional?: string) => string} - A function that accepts an optional conditions object and an additional class string.
- */
 function styles<T extends Record<string, Record<string, string>>>(
   base: string | string[],
   styleObj?: T,
@@ -48,21 +27,15 @@ function styles<T extends Record<string, Record<string, string>>>(
 ):
   | ((conditions?: ConditionsType<T>, additional?: string) => string)
   | ((additional?: string) => string) {
+  const baseClasses = Array.isArray(base) ? base.join(" ") : base;
+
   if (styleObj === undefined) {
-    // return (additional?: string) =>
-    //   Array.isArray(base)
-    //     ? base.join(" ")
-    //     : base + (additional ? ` ${additional}` : "");
     return (additional?: string) =>
-      twMerge(
-        Array.isArray(base)
-          ? base.join(" ")
-          : base + (additional ? ` ${additional}` : "")
-      );
+      twMerge(baseClasses + (additional ? ` ${additional}` : ""));
   }
 
   return (conditions?: ConditionsType<T>, additional?: string) => {
-    let result = Array.isArray(base) ? base.join(" ") : base;
+    let result = baseClasses;
     const combinationClasses: string[] = [];
 
     for (const [key, value] of Object.entries(conditions ?? {})) {
@@ -102,7 +75,6 @@ function styles<T extends Record<string, Record<string, string>>>(
     result = result.trim();
 
     return twMerge((result += additional ? ` ${additional}` : "").trim());
-    // return (result += additional ? ` ${additional}` : "").trim();
   };
 }
 

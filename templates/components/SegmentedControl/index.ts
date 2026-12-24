@@ -1,11 +1,11 @@
-import UixySegmentedControl from "./SegmentedControl.component.vue";
+import MtSegmentedControl from "./SegmentedControl.component.vue";
 import {
-  type UixySegmentedControlProps,
-  type UixySegmentedOption,
+  type MtSegmentedControlProps,
+  type MtSegmentedOption,
 } from "./SegmentedControl.types";
 
 export {
-  UixySegmentedControl,
-  type UixySegmentedControlProps,
-  type UixySegmentedOption,
+  MtSegmentedControl,
+  type MtSegmentedControlProps,
+  type MtSegmentedOption,
 };

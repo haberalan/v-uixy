@@ -1,8 +1,8 @@
-export interface UixyAccordionProps {
+export interface MtAccordionProps {
   multiple?: boolean;
 }
 
-export interface UixyAccordionItemProps {
+export interface MtAccordionItemProps {
   header?: string;
   defaultOpen?: boolean;
 }

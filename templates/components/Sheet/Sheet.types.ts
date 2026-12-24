@@ -1,3 +1,3 @@
-export interface UixySheetProps {
+export interface MtSheetProps {
   direction?: "left" | "right";
 }

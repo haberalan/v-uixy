@@ -1,4 +1,4 @@
-import UixySlider from "./Slider.component.vue";
-import { type UixySliderProps } from "./Slider.types";
+import MtSlider from "./Slider.component.vue";
+import { type MtSliderProps } from "./Slider.types";
 
-export { UixySlider, type UixySliderProps };
+export { MtSlider, type MtSliderProps };
