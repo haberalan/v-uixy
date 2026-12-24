@@ -19,7 +19,6 @@ const filesToCopy = [
     dest: "scripts/generateIconTypes.script.js",
   },
   { src: "assets/css/main.css", dest: "app/assets/css/main.css" },
-  { src: "nuxt.config.ts", dest: "nuxt.config.ts" },
   { src: "tsconfig.json", dest: "tsconfig.json" },
   { src: "types/styles.d.ts", dest: "types/styles.d.ts" },
   { src: "types/icons.ts", dest: "app/types/icons.ts" },
@@ -28,6 +27,16 @@ const filesToCopy = [
 ];
 
 const dirsToCopy = [{ src: "assets/icons", dest: "app/assets/icons" }];
+
+const NUXT_CONFIG = "nuxt.config.ts";
+
+const REQUIRED_NUXT_SETTINGS = [
+  "motion-v/nuxt",
+  "@tailwindcss/vite",
+  "vite-svg-loader",
+  "assets/css/main.css",
+  "build:manifest",
+];
 
 const dependencies = ["motion-v"];
 
@@ -56,6 +65,34 @@ async function installPackages() {
     console.log(chalk.red("✖ Failed to install packages"));
     console.error(err);
   }
+}
+
+async function setUpNuxtConfig() {
+  const template = await fs.readFile(
+    path.join(templateRoot, NUXT_CONFIG),
+    "utf8"
+  );
+  const dest = path.join(root, NUXT_CONFIG);
+
+  if (!(await fs.pathExists(dest))) {
+    await fs.writeFile(dest, template);
+    console.log(chalk.green(`✔ Created ${NUXT_CONFIG}`));
+    return true;
+  }
+
+  const config = await fs.readFile(dest, "utf8");
+  if (REQUIRED_NUXT_SETTINGS.every((setting) => config.includes(setting))) {
+    console.log(chalk.gray(`• ${NUXT_CONFIG} is already set up`));
+    return true;
+  }
+
+  console.log(
+    chalk.yellow(
+      `\n! ${NUXT_CONFIG} already exists and was not changed. Add what is missing from this config:\n`
+    )
+  );
+  console.log(chalk.gray(template));
+  return false;
 }
 
 export default async function init(options = {}) {
@@ -120,5 +157,11 @@ export default async function init(options = {}) {
     await installPackages();
   }
 
-  console.log(chalk.green("\n✔ Matcha is ready\n"));
+  const isConfigured = await setUpNuxtConfig();
+
+  console.log(
+    isConfigured
+      ? chalk.green("\n✔ Matcha is ready\n")
+      : chalk.yellow(`! Matcha is ready once you update ${NUXT_CONFIG}\n`)
+  );
 }
