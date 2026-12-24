@@ -27,17 +27,15 @@ function styles<T extends Record<string, Record<string, string>>>(
 ):
   | ((conditions?: ConditionsType<T>, additional?: string) => string)
   | ((additional?: string) => string) {
+  const baseClasses = Array.isArray(base) ? base.join(" ") : base;
+
   if (styleObj === undefined) {
     return (additional?: string) =>
-      twMerge(
-        Array.isArray(base)
-          ? base.join(" ")
-          : base + (additional ? ` ${additional}` : "")
-      );
+      twMerge(baseClasses + (additional ? ` ${additional}` : ""));
   }
 
   return (conditions?: ConditionsType<T>, additional?: string) => {
-    let result = Array.isArray(base) ? base.join(" ") : base;
+    let result = baseClasses;
     const combinationClasses: string[] = [];
 
     for (const [key, value] of Object.entries(conditions ?? {})) {
