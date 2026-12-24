@@ -23,7 +23,7 @@
     "nuxt",
     "vue",
     "typescript",
-    "v-motion",
+    "motion-v",
     "tailwindcss"
   ],
   "engines": {

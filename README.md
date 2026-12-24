@@ -1,6 +1,6 @@
 # Matcha [![npm version](https://img.shields.io/npm/v/@haberalan/matcha.svg)](https://www.npmjs.com/package/@haberalan/matcha)
 
-Crafted with TypeScript, Tailwind CSS, and v-motion, this library offers a comprehensive suite of reusable components and animations. Streamline development, enhance user experiences, and unleash creativity with the flexible and responsive toolkit.
+Vue components for Nuxt, built with TypeScript, Tailwind CSS and motion-v. The CLI copies the source into your project, so you can change anything.
 
 [![Nuxt](https://img.shields.io/badge/Nuxt-002E3B?logo=nuxt&logoColor=#00DC82)](#)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff)](#)
@@ -13,8 +13,6 @@ Crafted with TypeScript, Tailwind CSS, and v-motion, this library offers a compr
 npx @haberalan/matcha
 ```
 
-That is all. Have fun using it!
-
 ## Demo
 
-You can try the components yourself [here](https://v-uixy.alanhaber.me).
+Try the components on the [demo site](https://v-uixy.alanhaber.me).
