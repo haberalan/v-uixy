@@ -39,7 +39,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/haberalan/v-uixy.git"
+    "url": "git+https://github.com/haberalan/matcha.git"
   },
   "dependencies": {
     "chalk": "^6.0.0",
