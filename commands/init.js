@@ -19,7 +19,6 @@ const filesToCopy = [
     dest: "scripts/generateIconTypes.script.js",
   },
   { src: "assets/css/main.css", dest: "app/assets/css/main.css" },
-  { src: "tailwind.config.ts", dest: "tailwind.config.ts" },
   { src: "nuxt.config.ts", dest: "nuxt.config.ts" },
   { src: "tsconfig.json", dest: "tsconfig.json" },
   { src: "types/styles.d.ts", dest: "types/styles.d.ts" },
