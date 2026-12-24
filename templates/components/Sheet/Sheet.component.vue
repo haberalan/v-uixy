@@ -9,9 +9,9 @@
             :exit="{ opacity: 0 }"
             :transition="{ ease: 'easeInOut', duration: 0.15 }"
             :style="{ zIndex }"
-            data-uixy-overlay
+            data-matcha-overlay
             @click.self="handleClick"
-            class="fixed left-0 top-0 size-full bg-white/5 [html[data-uixy-gpu=on]_&]:backdrop-blur-[2px] dark:bg-gray-900/5"
+            class="fixed left-0 top-0 size-full bg-white/5 [html[data-matcha-gpu=on]_&]:backdrop-blur-[2px] dark:bg-gray-900/5"
           />
           <motion.div
             initial="initial"
@@ -20,7 +20,7 @@
             :variants="ANIMATIONS[props.direction ?? 'right']"
             :transition="{ ease: 'easeInOut', duration: 0.3 }"
             :style="{ zIndex }"
-            data-uixy-overlay
+            data-matcha-overlay
             :class="
             sheetStyles({ direction: props.direction ?? 'right' }, $attrs.class as string)
           "

@@ -4,7 +4,7 @@
     <animate-presence>
       <motion.div
         v-if="active"
-        data-uixy-overlay
+        data-matcha-overlay
         :initial="{ opacity: 0 }"
         :animate="{ opacity: 1 }"
         :exit="{ opacity: 0 }"
@@ -34,7 +34,7 @@
 
   const props = defineProps<MtPopoverProps>();
 
-  const POPOVER_GROUP_EVENT = "uixy:popover-group-open";
+  const POPOVER_GROUP_EVENT = "matcha:popover-group-open";
   const instanceId = useId();
 
   const { active, handleOpen, handleLeave, styles, refElement } = usePosition({

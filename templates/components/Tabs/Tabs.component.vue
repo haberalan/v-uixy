@@ -60,7 +60,7 @@
 
   const active = defineModel<MtTabsProps["tabs"][0]["value"]>();
 
-  const layoutId = `uixy-tabs-${useId()}`;
+  const layoutId = `matcha-tabs-${useId()}`;
 
   const current = computed(() => active.value ?? props.tabs[0]?.value);
 

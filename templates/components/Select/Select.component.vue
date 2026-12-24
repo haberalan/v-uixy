@@ -59,7 +59,7 @@
         <animate-presence>
           <motion.div
             v-if="open && !props.disabled"
-            data-uixy-overlay
+            data-matcha-overlay
             :class="dropdownPanelStyles({ size })"
             :style="[dropdownStyles, { zIndex: dropdownZIndex }]"
             :initial="{ opacity: 0, y: -4, scale: 0.98 }"

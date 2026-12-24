@@ -69,7 +69,7 @@
 
   const model = defineModel<string | number>();
 
-  const pillLayoutId = `uixy-segmented-${useId()}`;
+  const pillLayoutId = `matcha-segmented-${useId()}`;
 
   const select = (option: MtSegmentedOption) => {
     if (props.disabled || option.disabled) return;

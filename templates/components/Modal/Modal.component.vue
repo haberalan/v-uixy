@@ -12,8 +12,8 @@
           :class="modalStyles($attrs.class as string)"
           :style="{ zIndex }"
           :[modalAttr]="''"
-          :data-uixy-modal-id="id"
-          data-uixy-overlay
+          :data-matcha-modal-id="id"
+          data-matcha-overlay
           @click.self="handleClick"
         >
           <motion.div

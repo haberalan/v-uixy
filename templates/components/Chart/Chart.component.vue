@@ -282,7 +282,7 @@
     interactive: true,
   });
 
-  const patternId = `uixy-chart-grid-${useId()}`;
+  const patternId = `matcha-chart-grid-${useId()}`;
 
   const wrapperRef = ref<HTMLElement | null>(null);
   const tooltipRef = ref<HTMLElement | null>(null);

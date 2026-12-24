@@ -4,10 +4,10 @@ const PAGE_ANCHORED_Z = 30;
 const BASE_Z = 60;
 const STEP_Z = 10;
 
-const MANAGED_ATTR = "data-uixy-inert-managed";
-const OVERLAY_ATTR = "data-uixy-overlay";
-export const MODAL_ATTR = "data-uixy-modal";
-export const MODAL_ID_ATTR = "data-uixy-modal-id";
+const MANAGED_ATTR = "data-matcha-inert-managed";
+const OVERLAY_ATTR = "data-matcha-overlay";
+export const MODAL_ATTR = "data-matcha-modal";
+export const MODAL_ID_ATTR = "data-matcha-modal-id";
 
 let seq = 0;
 
