@@ -14,7 +14,7 @@
       @keydown.enter.prevent="onTriggerClick"
       @keydown.space.prevent="onTriggerClick"
     >
-      <uixy-icon
+      <mt-icon
         :name="props.icon ?? 'calendar'"
         :class="triggerIconStyles({ disabled: props.disabled, size })"
       />
@@ -28,7 +28,7 @@
       >
         {{ displayValue }}
       </span>
-      <uixy-icon
+      <mt-icon
         v-if="hasValue && !props.disabled"
         name="close"
         :class="closeIconStyles({ size })"
@@ -80,7 +80,7 @@
               :class="panelStyles()"
             >
               <div class="flex items-stretch gap-3">
-                <uixy-calendar
+                <mt-calendar
                   :year="viewYear"
                   :month="viewMonth"
                   :start-of-week="props.startOfWeek"
@@ -96,7 +96,7 @@
                 <div v-if="props.withTime" class="flex gap-3">
                   <div class="flex flex-col items-center gap-1">
                     <span :class="sectionLabelStyles()">Start</span>
-                    <uixy-time-wheel
+                    <mt-time-wheel
                       v-model="startTime"
                       :hour-cycle="24"
                       :with-seconds="props.withSeconds"
@@ -105,7 +105,7 @@
                   </div>
                   <div class="flex flex-col items-center gap-1">
                     <span :class="sectionLabelStyles()">End</span>
-                    <uixy-time-wheel
+                    <mt-time-wheel
                       v-model="endTime"
                       :hour-cycle="24"
                       :with-seconds="props.withSeconds"
@@ -116,12 +116,12 @@
               </div>
 
               <div :class="footerStyles()">
-                <uixy-button variant="tertiary" size="sm" @click="clear">
+                <mt-button variant="tertiary" size="sm" @click="clear">
                   Clear
-                </uixy-button>
-                <uixy-button variant="primary" size="sm" @click="handleLeave">
+                </mt-button>
+                <mt-button variant="primary" size="sm" @click="handleLeave">
                   Done
-                </uixy-button>
+                </mt-button>
               </div>
             </motion.div>
           </div>
@@ -134,13 +134,13 @@
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
   import { usePosition } from "~/composables";
-  import { UixyIcon } from "../Icon";
-  import { UixyButton } from "../Button";
-  import { UixyCalendar } from "../Calendar";
-  import { UixyTimeWheel } from "../DatePicker";
+  import { MtIcon } from "../Icon";
+  import { MtButton } from "../Button";
+  import { MtCalendar } from "../Calendar";
+  import { MtTimeWheel } from "../DatePicker";
   import type {
-    UixyDateRange,
-    UixyDateRangePickerProps,
+    MtDateRange,
+    MtDateRangePickerProps,
   } from "./DateRangePicker.types";
   import {
     triggerStyles,
@@ -158,12 +158,12 @@
     timePartsOf,
     withTimeParts,
     startOfDay,
-    type UixyTimeParts,
+    type MtTimeParts,
   } from "../DatePicker/DatePicker.utils";
 
-  const props = defineProps<UixyDateRangePickerProps>();
+  const props = defineProps<MtDateRangePickerProps>();
 
-  const model = defineModel<UixyDateRange>({
+  const model = defineModel<MtDateRange>({
     default: () => ({ start: null, end: null }),
   });
 
@@ -179,9 +179,9 @@
 
   const rangeHover = ref<Date | null>(null);
 
-  const draftStartTime = ref<UixyTimeParts>(timePartsOf(model.value.start));
+  const draftStartTime = ref<MtTimeParts>(timePartsOf(model.value.start));
 
-  const draftEndTime = ref<UixyTimeParts>(timePartsOf(model.value.end));
+  const draftEndTime = ref<MtTimeParts>(timePartsOf(model.value.end));
 
   const status = computed(() => {
     if (props.disabled) return "disabled";
@@ -222,7 +222,7 @@
 
   const viewMonth = computed(() => viewBase.value.getMonth());
 
-  const startTime = computed<UixyTimeParts>({
+  const startTime = computed<MtTimeParts>({
     get: () =>
       model.value.start ? timePartsOf(model.value.start) : draftStartTime.value,
     set: (parts) => {
@@ -237,7 +237,7 @@
     },
   });
 
-  const endTime = computed<UixyTimeParts>({
+  const endTime = computed<MtTimeParts>({
     get: () =>
       model.value.end ? timePartsOf(model.value.end) : draftEndTime.value,
     set: (parts) => {

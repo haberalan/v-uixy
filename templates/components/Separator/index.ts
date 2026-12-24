@@ -1,4 +1,4 @@
-import UixySeparator from "./Separator.component.vue";
-import { type UixySeparatorProps } from "./Separator.types";
+import MtSeparator from "./Separator.component.vue";
+import { type MtSeparatorProps } from "./Separator.types";
 
-export { UixySeparator, type UixySeparatorProps };
+export { MtSeparator, type MtSeparatorProps };

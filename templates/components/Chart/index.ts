@@ -1,13 +1,13 @@
-import UixyChart from "./Chart.component.vue";
+import MtChart from "./Chart.component.vue";
 import type {
-  UixyChartData,
-  UixyChartProps,
-  UixyChartSeries,
+  MtChartData,
+  MtChartProps,
+  MtChartSeries,
 } from "./Chart.types";
 
 export {
-  UixyChart,
-  type UixyChartData,
-  type UixyChartProps,
-  type UixyChartSeries,
+  MtChart,
+  type MtChartData,
+  type MtChartProps,
+  type MtChartSeries,
 };

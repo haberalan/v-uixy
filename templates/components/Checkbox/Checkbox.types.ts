@@ -1,4 +1,4 @@
-export interface UixyCheckboxProps {
+export interface MtCheckboxProps {
   disabled?: boolean;
   indeterminate?: boolean;
 }

@@ -1,4 +1,4 @@
-import UixyLink from "./Link.component.vue";
-import { type UixyLinkProps } from "./Link.types";
+import MtLink from "./Link.component.vue";
+import { type MtLinkProps } from "./Link.types";
 
-export { UixyLink, type UixyLinkProps };
+export { MtLink, type MtLinkProps };

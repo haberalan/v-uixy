@@ -1,4 +1,4 @@
-import UixyLoader from "./Loader.component.vue";
-import { type UixyLoaderProps } from "./Loader.types";
+import MtLoader from "./Loader.component.vue";
+import { type MtLoaderProps } from "./Loader.types";
 
-export { UixyLoader, type UixyLoaderProps };
+export { MtLoader, type MtLoaderProps };

@@ -1,4 +1,4 @@
-import UixySwitch from "./Switch.component.vue";
-import { type UixySwitchProps } from "./Switch.types";
+import MtSwitch from "./Switch.component.vue";
+import { type MtSwitchProps } from "./Switch.types";
 
-export { UixySwitch, type UixySwitchProps };
+export { MtSwitch, type MtSwitchProps };

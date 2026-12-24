@@ -17,7 +17,7 @@
           :transition="{ duration: 0.08, ease: 'easeInOut' }"
           class="pointer-events-none absolute"
         >
-          <uixy-icon
+          <mt-icon
             :name="props.indeterminate ? 'minus' : 'check'"
             :class="
               iconStyles({
@@ -40,8 +40,8 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import { UixyIcon } from "../Icon";
-  import type { UixyCheckboxProps } from "./Checkbox.types";
+  import { MtIcon } from "../Icon";
+  import type { MtCheckboxProps } from "./Checkbox.types";
   import {
     checkboxStyles,
     inputStyles,
@@ -49,7 +49,7 @@
     labelStyles,
   } from "./Checkbox.styles";
 
-  const props = defineProps<UixyCheckboxProps>();
+  const props = defineProps<MtCheckboxProps>();
 
   const checked = defineModel<boolean>("checked");
 

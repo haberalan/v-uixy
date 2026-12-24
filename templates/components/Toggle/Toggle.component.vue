@@ -13,17 +13,17 @@
       )"
     v-bind="filteredAttrs"
   >
-    <uixy-icon :name="props.icon" class="size-6" />
+    <mt-icon :name="props.icon" class="size-6" />
     <p v-if="props.label" class="text-sm">{{ props.label }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { UixyIcon } from "../Icon";
-  import type { UixyToggleProps } from "./Toggle.types";
+  import { MtIcon } from "../Icon";
+  import type { MtToggleProps } from "./Toggle.types";
   import { toggleStyles } from "./Toggle.styles";
 
-  const props = defineProps<UixyToggleProps>();
+  const props = defineProps<MtToggleProps>();
 
   defineOptions({
     inheritAttrs: false,

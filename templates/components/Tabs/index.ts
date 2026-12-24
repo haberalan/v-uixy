@@ -1,4 +1,4 @@
-import UixyTabs from "./Tabs.component.vue";
-import { type UixyTabsProps } from "./Tabs.types";
+import MtTabs from "./Tabs.component.vue";
+import { type MtTabsProps } from "./Tabs.types";
 
-export { UixyTabs, type UixyTabsProps };
+export { MtTabs, type MtTabsProps };

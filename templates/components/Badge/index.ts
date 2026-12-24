@@ -1,4 +1,4 @@
-import UixyBadge from "./Badge.component.vue";
-import { type UixyBadgeProps } from "./Badge.types";
+import MtBadge from "./Badge.component.vue";
+import { type MtBadgeProps } from "./Badge.types";
 
-export { UixyBadge, type UixyBadgeProps };
+export { MtBadge, type MtBadgeProps };

@@ -1,4 +1,4 @@
-import UixyModal from "./Modal.component.vue";
-import { type UixyModalProps } from "./Modal.types";
+import MtModal from "./Modal.component.vue";
+import { type MtModalProps } from "./Modal.types";
 
-export { UixyModal, type UixyModalProps };
+export { MtModal, type MtModalProps };

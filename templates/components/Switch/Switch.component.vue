@@ -35,10 +35,10 @@
 
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
-  import type { UixySwitchProps } from "./Switch.types";
+  import type { MtSwitchProps } from "./Switch.types";
   import { switchStyles, labelStyles } from "./Switch.styles";
 
-  const props = defineProps<UixySwitchProps>();
+  const props = defineProps<MtSwitchProps>();
 
   const model = defineModel<boolean>();
 </script>

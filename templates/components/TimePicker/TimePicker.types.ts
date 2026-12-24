@@ -1,4 +1,4 @@
-export interface UixyTimePickerProps {
+export interface MtTimePickerProps {
   disabled?: boolean;
   allowMidnight?: boolean;
 }

@@ -1,4 +1,4 @@
-import UixyColorPicker from "./ColorPicker.component.vue";
-import type { UixyColorPickerProps } from "./ColorPicker.types";
+import MtColorPicker from "./ColorPicker.component.vue";
+import type { MtColorPickerProps } from "./ColorPicker.types";
 
-export { UixyColorPicker, type UixyColorPickerProps };
+export { MtColorPicker, type MtColorPickerProps };

@@ -1,4 +1,4 @@
-export interface UixyModalProps {
+export interface MtModalProps {
   persistent?: boolean;
   loading?: boolean;
 }

@@ -1,15 +1,15 @@
-import { type UixyLinkProps } from "../Link";
+import { type MtLinkProps } from "../Link";
 import type { IconName } from "~/types/icons";
 
-export interface UixyBreadcrumbItem {
+export interface MtBreadcrumbItem {
   label: string;
-  link?: UixyLinkProps;
+  link?: MtLinkProps;
   icon?: IconName;
   current?: boolean;
 }
 
-export interface UixyBreadcrumbProps {
-  items: UixyBreadcrumbItem[];
+export interface MtBreadcrumbProps {
+  items: MtBreadcrumbItem[];
   separator?: IconName;
   size?: "sm" | "md";
   maxItems?: number;
@@ -17,7 +17,7 @@ export interface UixyBreadcrumbProps {
 
 export interface ItemNode {
   kind: "item";
-  item: UixyBreadcrumbItem;
+  item: MtBreadcrumbItem;
   current: boolean;
 }
 

@@ -1,16 +1,16 @@
-import UixyBreadcrumb from "./Breadcrumb.component.vue";
+import MtBreadcrumb from "./Breadcrumb.component.vue";
 import {
-  type UixyBreadcrumbProps,
-  type UixyBreadcrumbItem,
+  type MtBreadcrumbProps,
+  type MtBreadcrumbItem,
   type BreadcrumbNode,
   type ItemNode,
   type EllipsisNode,
 } from "./Breadcrumb.types";
 
 export {
-  UixyBreadcrumb,
-  type UixyBreadcrumbProps,
-  type UixyBreadcrumbItem,
+  MtBreadcrumb,
+  type MtBreadcrumbProps,
+  type MtBreadcrumbItem,
   type BreadcrumbNode,
   type ItemNode,
   type EllipsisNode,

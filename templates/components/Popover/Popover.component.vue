@@ -30,9 +30,9 @@
   import { AnimatePresence, motion } from "motion-v";
   import { usePosition } from "~/composables";
   import { onWatcherCleanup } from "vue";
-  import type { UixyPopoverProps } from "./Popover.types";
+  import type { MtPopoverProps } from "./Popover.types";
 
-  const props = defineProps<UixyPopoverProps>();
+  const props = defineProps<MtPopoverProps>();
 
   const POPOVER_GROUP_EVENT = "uixy:popover-group-open";
   const instanceId = useId();

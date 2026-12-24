@@ -1,11 +1,11 @@
-import UixyDateRangePicker from "./DateRangePicker.component.vue";
+import MtDateRangePicker from "./DateRangePicker.component.vue";
 import {
-  type UixyDateRangePickerProps,
-  type UixyDateRange,
+  type MtDateRangePickerProps,
+  type MtDateRange,
 } from "./DateRangePicker.types";
 
 export {
-  UixyDateRangePicker,
-  type UixyDateRangePickerProps,
-  type UixyDateRange,
+  MtDateRangePicker,
+  type MtDateRangePickerProps,
+  type MtDateRange,
 };

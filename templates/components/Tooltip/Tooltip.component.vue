@@ -47,10 +47,10 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
-  import type { UixyTooltipProps } from "./Tooltip.types";
+  import type { MtTooltipProps } from "./Tooltip.types";
   import { usePosition } from "~/composables";
 
-  const props = defineProps<UixyTooltipProps>();
+  const props = defineProps<MtTooltipProps>();
 
   const { active, handleOpen, handleLeave, styles, refElement } = usePosition({
     direction: props.direction ?? "top",

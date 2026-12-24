@@ -1,6 +1,6 @@
 <template>
-  <uixy-card :class="cardClass" v-bind="filteredAttrs">
-    <uixy-card class="w-full overflow-hidden p-0">
+  <mt-card :class="cardClass" v-bind="filteredAttrs">
+    <mt-card class="w-full overflow-hidden p-0">
       <div
         :class="scrollAreaStyles({ scrollY: !!props.maxHeight })"
         :style="props.maxHeight ? { maxHeight: props.maxHeight } : undefined"
@@ -36,7 +36,7 @@
                   )
                 "
               >
-                <uixy-checkbox
+                <mt-checkbox
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="!props.rows.length"
@@ -65,14 +65,14 @@
                       @click="handleSort(column)"
                     >
                       {{ column.header }}
-                      <uixy-icon
+                      <mt-icon
                         :name="sortIconName(column)"
                         :class="sortIconStyles({ active: isSorted(column) })"
                       />
                     </span>
                     <span v-else>{{ column.header }}</span>
                   </span>
-                  <uixy-popover
+                  <mt-popover
                     v-if="hasFilterSlot(column)"
                     :group="filterGroupId"
                   >
@@ -86,20 +86,20 @@
                           })
                         "
                       >
-                        <uixy-icon name="sliders-2" class="h-3.5 w-3.5" />
+                        <mt-icon name="sliders-2" class="h-3.5 w-3.5" />
                       </button>
                     </template>
                     <template #default="{ close }">
-                      <uixy-card :class="filterPanelStyles()">
+                      <mt-card :class="filterPanelStyles()">
                         <slot
                           :name="`filter-${column.key}`"
                           :column="column"
                           :filter="filterFor(column)"
                           :close="close"
                         />
-                      </uixy-card>
+                      </mt-card>
                     </template>
-                  </uixy-popover>
+                  </mt-popover>
                 </span>
               </th>
             </tr>
@@ -118,7 +118,7 @@
                     })
                   "
                 >
-                  <uixy-skeleton class="h-4 w-4 rounded-1" />
+                  <mt-skeleton class="h-4 w-4 rounded-1" />
                 </td>
                 <td
                   v-for="column in props.columns"
@@ -131,7 +131,7 @@
                     })
                   "
                 >
-                  <uixy-skeleton class="h-4 w-full max-w-32 rounded-1" />
+                  <mt-skeleton class="h-4 w-full max-w-32 rounded-1" />
                 </td>
               </tr>
             </template>
@@ -164,7 +164,7 @@
                     })
                   "
                 >
-                  <uixy-checkbox
+                  <mt-checkbox
                     :checked="isSelected(row, index)"
                     @update:checked="
                       (checked) => toggleRow(row, index, checked)
@@ -226,7 +226,7 @@
           </tfoot>
         </table>
       </div>
-    </uixy-card>
+    </mt-card>
 
     <div v-if="props.pagination" :class="paginationBarStyles()">
       <slot
@@ -243,7 +243,7 @@
             :disabled="props.pagination.page <= 1"
             @click="goToPage(props.pagination.page - 1)"
           >
-            <uixy-icon name="chevron-left" class="h-4 w-4" />
+            <mt-icon name="chevron-left" class="h-4 w-4" />
           </button>
           <template v-for="(item, i) in paginationItems" :key="i">
             <span
@@ -271,12 +271,12 @@
             :disabled="props.pagination.page >= pageCount"
             @click="goToPage(props.pagination.page + 1)"
           >
-            <uixy-icon name="chevron-right" class="h-4 w-4" />
+            <mt-icon name="chevron-right" class="h-4 w-4" />
           </button>
         </div>
       </slot>
     </div>
-  </uixy-card>
+  </mt-card>
 </template>
 
 <script
@@ -284,17 +284,17 @@
   lang="ts"
   generic="TRow extends Record<string, any> = Record<string, any>"
 >
-  import { UixyCard } from "../Card";
-  import { UixyCheckbox } from "../Checkbox";
-  import { UixyIcon } from "../Icon";
-  import { UixyPopover } from "../Popover";
-  import { UixySkeleton } from "../Skeleton";
+  import { MtCard } from "../Card";
+  import { MtCheckbox } from "../Checkbox";
+  import { MtIcon } from "../Icon";
+  import { MtPopover } from "../Popover";
+  import { MtSkeleton } from "../Skeleton";
   import type {
-    UixyTableProps,
-    UixyTableEmits,
-    UixyTableSlots,
-    UixyTableColumn,
-    UixyTableSort,
+    MtTableProps,
+    MtTableEmits,
+    MtTableSlots,
+    MtTableColumn,
+    MtTableSort,
   } from "./Table.types";
   import {
     scrollAreaStyles,
@@ -318,7 +318,7 @@
     paginationEllipsisStyles,
   } from "./Table.styles";
 
-  const props = withDefaults(defineProps<UixyTableProps<TRow>>(), {
+  const props = withDefaults(defineProps<MtTableProps<TRow>>(), {
     rowKey: "id",
     density: "comfortable",
     sort: null,
@@ -328,9 +328,9 @@
     stickyHeader: false,
   });
 
-  const emit = defineEmits<UixyTableEmits<TRow>>();
+  const emit = defineEmits<MtTableEmits<TRow>>();
 
-  defineSlots<UixyTableSlots<TRow>>();
+  defineSlots<MtTableSlots<TRow>>();
 
   defineOptions({
     inheritAttrs: false,
@@ -364,39 +364,39 @@
     return (value as string | number | undefined) ?? index;
   }
 
-  function cellValue(row: TRow, column: UixyTableColumn<TRow>): unknown {
+  function cellValue(row: TRow, column: MtTableColumn<TRow>): unknown {
     if (column.accessor) return column.accessor(row);
     return (row as Record<string, unknown>)[column.key];
   }
 
-  function filterFor(column: UixyTableColumn<TRow>) {
+  function filterFor(column: MtTableColumn<TRow>) {
     return props.filters?.find((filter) => filter.key === column.key);
   }
 
-  function hasFilterSlot(column: UixyTableColumn<TRow>) {
+  function hasFilterSlot(column: MtTableColumn<TRow>) {
     return !!slots[`filter-${column.key}`];
   }
 
-  function isFilterActive(column: UixyTableColumn<TRow>) {
+  function isFilterActive(column: MtTableColumn<TRow>) {
     return !!filterFor(column)?.active;
   }
 
-  function isSorted(column: UixyTableColumn<TRow>) {
+  function isSorted(column: MtTableColumn<TRow>) {
     return props.sort?.key === column.key;
   }
 
-  function sortIconName(column: UixyTableColumn<TRow>) {
+  function sortIconName(column: MtTableColumn<TRow>) {
     if (!isSorted(column)) return "chevrons-vertical" as const;
     return props.sort?.direction === "asc"
       ? ("chevron-up" as const)
       : ("chevron-down" as const);
   }
 
-  function handleSort(column: UixyTableColumn<TRow>) {
+  function handleSort(column: MtTableColumn<TRow>) {
     if (!column.sortable) return;
 
     const current = props.sort;
-    let next: UixyTableSort<TRow> | null;
+    let next: MtTableSort<TRow> | null;
 
     if (!current || current.key !== column.key) {
       next = { key: column.key, direction: "asc" };

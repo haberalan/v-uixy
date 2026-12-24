@@ -38,10 +38,10 @@
   import { AnimatePresence, motion } from "motion-v";
   import { useScale } from "../Scale";
   import { useOverlayLayer, useGpuAcceleration } from "~/composables";
-  import type { UixySheetProps } from "./Sheet.types";
+  import type { MtSheetProps } from "./Sheet.types";
   import { sheetStyles } from "./Sheet.styles";
 
-  const props = defineProps<UixySheetProps>();
+  const props = defineProps<MtSheetProps>();
 
   const ANIMATIONS = {
     right: {

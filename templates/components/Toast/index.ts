@@ -1,11 +1,11 @@
-import UixyToast from "./Toast.component.vue";
-import UixyToastItem from "./ToastItem.component.vue";
-import { type UixyToastProps, type UixyToastItemProps } from "./Toast.types";
+import MtToast from "./Toast.component.vue";
+import MtToastItem from "./ToastItem.component.vue";
+import { type MtToastProps, type MtToastItemProps } from "./Toast.types";
 
 export * from "./composables";
 export {
-  UixyToast,
-  UixyToastItem,
-  type UixyToastProps,
-  type UixyToastItemProps,
+  MtToast,
+  MtToastItem,
+  type MtToastProps,
+  type MtToastItemProps,
 };

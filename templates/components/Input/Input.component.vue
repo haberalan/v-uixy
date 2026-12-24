@@ -11,7 +11,7 @@
         :class="inputStyles({ status, icon, size }, $attrs.class as string)"
         v-bind="filteredAttrs"
       />
-      <uixy-icon
+      <mt-icon
         v-if="props.icon"
         @click="emits('icon-click')"
         :name="props.icon"
@@ -55,9 +55,9 @@
 </template>
 
 <script setup lang="ts">
-  import { UixyIcon } from "../Icon";
+  import { MtIcon } from "../Icon";
   import { AnimatePresence, motion } from "motion-v";
-  import type { UixyInputEmits, UixyInputProps } from "./Input.types";
+  import type { MtInputEmits, MtInputProps } from "./Input.types";
   import {
     inputStyles,
     iconStyles,
@@ -65,9 +65,9 @@
     helperStyles,
   } from "./Input.styles";
 
-  const props = defineProps<UixyInputProps>();
+  const props = defineProps<MtInputProps>();
 
-  const emits = defineEmits<UixyInputEmits>();
+  const emits = defineEmits<MtInputEmits>();
 
   defineOptions({
     inheritAttrs: false,

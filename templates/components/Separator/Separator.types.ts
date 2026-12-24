@@ -1,3 +1,3 @@
-export interface UixySeparatorProps {
+export interface MtSeparatorProps {
   variant: "vertical" | "horizontal";
 }

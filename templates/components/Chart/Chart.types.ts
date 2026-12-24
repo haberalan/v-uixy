@@ -1,18 +1,18 @@
-export type UixyChartSeries = {
+export type MtChartSeries = {
   label: string;
   values: number[];
   color?: string;
   baseColor?: string;
 };
 
-export type UixyChartData = {
+export type MtChartData = {
   label: string;
   value: number;
 };
 
-export interface UixyChartProps {
-  series?: UixyChartSeries[];
-  data?: UixyChartData[];
+export interface MtChartProps {
+  series?: MtChartSeries[];
+  data?: MtChartData[];
   labels?: string[];
   axisLabels?: string[];
   color?: string;

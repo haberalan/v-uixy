@@ -1,4 +1,4 @@
-import UixyTableOfContents from "./TableOfContents.component.vue";
-import { type UixyTableOfContentsProps } from "./TableOfContents.types";
+import MtTableOfContents from "./TableOfContents.component.vue";
+import { type MtTableOfContentsProps } from "./TableOfContents.types";
 
-export { UixyTableOfContents, type UixyTableOfContentsProps };
+export { MtTableOfContents, type MtTableOfContentsProps };

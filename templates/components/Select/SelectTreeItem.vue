@@ -23,7 +23,7 @@
           class="shrink-0 size-6 flex items-center justify-center -ml-1 hover:bg-gray-200 dark:hover:bg-gray-800 rounded transition cursor-pointer"
           @click.stop="$emit('toggle-expand', getValue(option))"
         >
-          <uixy-icon
+          <mt-icon
             name="chevron-right"
             class="size-4.5 transition-transform"
             :class="{ 'rotate-90': isExpanded }"
@@ -38,7 +38,7 @@
           >{{ option.label }}</span
         >
       </div>
-      <uixy-icon
+      <mt-icon
         v-if="isSelected(option)"
         name="check"
         class="absolute right-2 top-1/2 -translate-y-1/2 size-4"
@@ -85,22 +85,22 @@
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
   import { itemStyles } from "./Select.styles";
-  import type { UixySelectOptionType } from "./Select.types";
-  import type { UixyFieldSize } from "~/types/field";
-  import { UixyIcon } from "../Icon";
+  import type { MtSelectOptionType } from "./Select.types";
+  import type { MtFieldSize } from "~/types/field";
+  import { MtIcon } from "../Icon";
 
   const props = defineProps<{
-    option: UixySelectOptionType;
+    option: MtSelectOptionType;
     depth: number;
-    isSelected: (option: UixySelectOptionType) => boolean;
-    isPartiallySelected?: (option: UixySelectOptionType) => boolean;
-    isBlocked?: (option: UixySelectOptionType) => boolean;
+    isSelected: (option: MtSelectOptionType) => boolean;
+    isPartiallySelected?: (option: MtSelectOptionType) => boolean;
+    isBlocked?: (option: MtSelectOptionType) => boolean;
     expandedItems: string[];
     leafOnly?: boolean;
     multiple?: boolean;
     searchTerm?: string;
-    originalOptions?: UixySelectOptionType[];
-    size?: UixyFieldSize;
+    originalOptions?: MtSelectOptionType[];
+    size?: MtFieldSize;
   }>();
 
   const emit = defineEmits<{
@@ -108,7 +108,7 @@
     (e: "select", value: string): void;
   }>();
 
-  const getValue = (option: UixySelectOptionType) =>
+  const getValue = (option: MtSelectOptionType) =>
     option.value ?? option.label;
 
   const hasChildren = computed(
@@ -119,9 +119,9 @@
     if (!props.originalOptions) return hasChildren.value;
 
     const findInTree = (
-      options: UixySelectOptionType[],
+      options: MtSelectOptionType[],
       value: string,
-    ): UixySelectOptionType | null => {
+    ): MtSelectOptionType | null => {
       for (const opt of options) {
         if ((opt.value ?? opt.label) === value) return opt;
         if (opt.children && opt.children.length > 0) {

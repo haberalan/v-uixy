@@ -1,4 +1,4 @@
-import UixyRadio from "./Radio.component.vue";
-import { type UixyRadioProps } from "./Radio.types";
+import MtRadio from "./Radio.component.vue";
+import { type MtRadioProps } from "./Radio.types";
 
-export { UixyRadio, type UixyRadioProps };
+export { MtRadio, type MtRadioProps };

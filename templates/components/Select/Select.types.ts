@@ -1,29 +1,29 @@
-import type { UixyFieldSize } from "~/types/field";
+import type { MtFieldSize } from "~/types/field";
 
-export interface UixySelectOptionType {
+export interface MtSelectOptionType {
   label: string;
   value?: string;
   disabled?: boolean;
-  children?: UixySelectOptionType[];
+  children?: MtSelectOptionType[];
 }
 
-export interface UixyMultipleSelectProps {
+export interface MtMultipleSelectProps {
   multiple: true;
 }
 
-export interface UixySingleSelectProps {
+export interface MtSingleSelectProps {
   multiple?: false;
 }
 
-export interface UixySelectEmits {
+export interface MtSelectEmits {
   (event: "change", v: string): void;
   (event: "openChange", isOpen: boolean): void;
 }
 
-export type UixySelectMaxBehavior = "block" | "replace";
+export type MtSelectMaxBehavior = "block" | "replace";
 
-export type UixySelectProps = {
-  options: UixySelectOptionType[];
+export type MtSelectProps = {
+  options: MtSelectOptionType[];
   status: "valid" | "error" | "default";
   search?: boolean;
   multiple?: boolean;
@@ -35,7 +35,7 @@ export type UixySelectProps = {
   autoFocus?: boolean;
   min?: number;
   max?: number;
-  maxBehavior?: UixySelectMaxBehavior;
+  maxBehavior?: MtSelectMaxBehavior;
   tree?: boolean;
   leafOnly?: boolean;
   autoOpen?: boolean;
@@ -44,5 +44,5 @@ export type UixySelectProps = {
   allowCustom?: boolean;
   clearSearchOnSelect?: boolean;
   followOnScroll?: boolean;
-  size?: UixyFieldSize;
-} & (UixyMultipleSelectProps | UixySingleSelectProps);
+  size?: MtFieldSize;
+} & (MtMultipleSelectProps | MtSingleSelectProps);

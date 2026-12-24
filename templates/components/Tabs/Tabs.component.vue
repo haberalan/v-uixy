@@ -53,12 +53,12 @@
     tabsNavInnerWrapperStyles,
     tabsNavWrapperStyles,
   } from "./Tabs.styles";
-  import type { UixyTabsProps } from "./Tabs.types";
+  import type { MtTabsProps } from "./Tabs.types";
   import { motion, AnimatePresence } from "motion-v";
 
-  const props = defineProps<UixyTabsProps>();
+  const props = defineProps<MtTabsProps>();
 
-  const active = defineModel<UixyTabsProps["tabs"][0]["value"]>();
+  const active = defineModel<MtTabsProps["tabs"][0]["value"]>();
 
   const layoutId = `uixy-tabs-${useId()}`;
 

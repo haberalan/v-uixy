@@ -25,9 +25,9 @@
 <script setup lang="ts">
   import { tableOfContentsStyles, itemStyles } from "./TableOfContents.styles";
 
-  import type { UixyTableOfContentsProps } from "./TableOfContents.types";
+  import type { MtTableOfContentsProps } from "./TableOfContents.types";
 
-  const props = defineProps<UixyTableOfContentsProps>();
+  const props = defineProps<MtTableOfContentsProps>();
 
   defineOptions({
     inheritAttrs: false,

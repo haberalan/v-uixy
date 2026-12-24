@@ -14,7 +14,7 @@
       v-if="props.variant === 'button'"
       class="flex flex-wrap items-center gap-3"
     >
-      <uixy-button
+      <mt-button
         :variant="props.buttonVariant ?? 'secondary'"
         :size="props.buttonSize ?? 'md'"
         :icon="props.icon ?? 'upload'"
@@ -23,7 +23,7 @@
         @click="open"
       >
         {{ props.label ?? "Upload file" }}
-      </uixy-button>
+      </mt-button>
       <span v-if="props.hint" :class="dropzoneHintStyles()">{{
         props.hint
       }}</span>
@@ -43,7 +43,7 @@
       @dragleave.prevent="onDragLeave"
       @drop.prevent="onDrop"
     >
-      <uixy-icon
+      <mt-icon
         :name="props.icon ?? 'cloud-upload'"
         :class="dropzoneIconStyles({ state })"
       />
@@ -64,10 +64,10 @@
         :key="fileKey(file)"
         :class="fileRowStyles()"
       >
-        <uixy-icon :name="fileIconFor(file)" :class="fileIconStyles()" />
+        <mt-icon :name="fileIconFor(file)" :class="fileIconStyles()" />
         <span :class="fileNameStyles()">{{ file.name }}</span>
         <span :class="fileSizeStyles()">{{ formatSize(file.size) }}</span>
-        <uixy-icon-button
+        <mt-icon-button
           icon="close"
           variant="tertiary"
           size="sm"
@@ -105,15 +105,15 @@
 </template>
 
 <script setup lang="ts">
-  import { UixyIcon } from "../Icon";
-  import { UixyButton } from "../Button";
-  import { UixyIconButton } from "../IconButton";
+  import { MtIcon } from "../Icon";
+  import { MtButton } from "../Button";
+  import { MtIconButton } from "../IconButton";
   import { AnimatePresence, motion } from "motion-v";
   import type { IconName } from "~/types/icons";
   import type {
-    UixyFileUploadProps,
-    UixyFileUploadEmits,
-    UixyFileRejection,
+    MtFileUploadProps,
+    MtFileUploadEmits,
+    MtFileRejection,
   } from "./FileUpload.types";
   import {
     dropzoneStyles,
@@ -128,9 +128,9 @@
     helperStyles,
   } from "./FileUpload.styles";
 
-  const props = defineProps<UixyFileUploadProps>();
+  const props = defineProps<MtFileUploadProps>();
 
-  const emits = defineEmits<UixyFileUploadEmits>();
+  const emits = defineEmits<MtFileUploadEmits>();
 
   const model = defineModel<File[]>({ default: () => [] });
 
@@ -210,7 +210,7 @@
       });
   };
 
-  const rejectionMessage = (rejections: UixyFileRejection[]) => {
+  const rejectionMessage = (rejections: MtFileRejection[]) => {
     const reasons = new Set(rejections.map((r) => r.reason));
     const parts: string[] = [];
 
@@ -238,7 +238,7 @@
     const limit = props.multiple ? props.maxFiles : 1;
     const current = props.multiple ? model.value.slice() : [];
     const accepted: File[] = [];
-    const rejections: UixyFileRejection[] = [];
+    const rejections: MtFileRejection[] = [];
 
     for (const file of Array.from(fileList)) {
       if (!matchesAccept(file)) {

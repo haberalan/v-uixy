@@ -15,7 +15,7 @@
       :alt="props.alt"
       v-bind="filteredAttrs"
     />
-    <uixy-skeleton
+    <mt-skeleton
       v-else
       class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs font-700"
     />
@@ -23,11 +23,11 @@
 </template>
 
 <script setup lang="ts">
-  import { UixySkeleton } from "../Skeleton";
-  import type { UixyAvatarProps } from "./Avatar.types";
+  import { MtSkeleton } from "../Skeleton";
+  import type { MtAvatarProps } from "./Avatar.types";
   import { avatarWrapperStyles, avatarImageStyles } from "./Avatar.styles";
 
-  const props = defineProps<UixyAvatarProps>();
+  const props = defineProps<MtAvatarProps>();
 
   defineOptions({
     inheritAttrs: false,

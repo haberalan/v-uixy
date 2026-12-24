@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { UixyModalProps } from "./Modal.types";
+  import type { MtModalProps } from "./Modal.types";
   import { modalStyles } from "./Modal.styles";
   import { AnimatePresence, motion } from "motion-v";
   import {
@@ -43,7 +43,7 @@
     getTopModalEl,
   } from "~/composables";
 
-  const props = defineProps<UixyModalProps>();
+  const props = defineProps<MtModalProps>();
 
   defineOptions({
     inheritAttrs: false,

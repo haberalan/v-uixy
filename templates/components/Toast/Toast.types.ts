@@ -1,6 +1,6 @@
-export interface UixyToastItemProps {
+export interface MtToastItemProps {
   id: string;
   content: string;
 }
 
-export interface UixyToastProps {}
+export interface MtToastProps {}
