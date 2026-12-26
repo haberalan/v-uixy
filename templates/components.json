@@ -243,6 +243,12 @@
       ]
     },
     {
+      "name": "Pagination",
+      "related-components": ["Icon"],
+      "packages": [],
+      "composables": ["useForwardedAttrs", "useLocale", "useMessages"]
+    },
+    {
       "name": "PieChart",
       "related-components": [],
       "packages": [],

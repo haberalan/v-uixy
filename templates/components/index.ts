@@ -33,6 +33,7 @@ export * from "./Loader";
 export * from "./Modal";
 export * from "./NativeSelect";
 export * from "./NumberField";
+export * from "./Pagination";
 export * from "./PieChart";
 export * from "./Popover";
 export * from "./Progress";
