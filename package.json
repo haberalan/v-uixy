@@ -32,7 +32,6 @@
   "files": [
     "bin/",
     "commands/**/*.js",
-    "configs/**/*.json",
     "templates/**",
     "README.md"
   ],
