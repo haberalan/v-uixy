@@ -14,9 +14,9 @@
     },
     {
       "name": "Avatar",
-      "related-components": ["Skeleton"],
+      "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Badge",
@@ -28,7 +28,7 @@
       "name": "Breadcrumb",
       "related-components": ["Link", "Icon"],
       "packages": [],
-      "composables": []
+      "composables": ["useMessages"]
     },
     {
       "name": "Button",
@@ -46,7 +46,7 @@
       "name": "Card",
       "related-components": ["Link"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Chart",
@@ -178,7 +178,7 @@
       "name": "Separator",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Sheet",
@@ -190,7 +190,7 @@
       "name": "Skeleton",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Slider",

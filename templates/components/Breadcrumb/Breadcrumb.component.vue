@@ -1,14 +1,21 @@
 <template>
-  <nav aria-label="Breadcrumb">
-    <ol :class="breadcrumbListStyles({ size: props.size })">
-      <template v-for="(node, index) in nodes" :key="index">
-        <li :class="breadcrumbItemStyles()">
+  <nav :aria-label="t.label">
+    <ol
+      ref="listRef"
+      tabindex="-1"
+      :class="breadcrumbListStyles({ size: props.size })"
+    >
+      <template v-for="(node, position) in nodes" :key="node.key">
+        <li
+          :class="breadcrumbItemStyles()"
+          :data-breadcrumb-index="node.kind === 'item' ? node.index : undefined"
+        >
           <button
             v-if="node.kind === 'ellipsis'"
             type="button"
             :class="breadcrumbEllipsisStyles()"
-            aria-label="Show hidden breadcrumbs"
-            @click="expanded = true"
+            :aria-label="t.showHidden"
+            @click="expand"
           >
             <mt-icon
               name="more-horizontal"
@@ -16,42 +23,63 @@
             />
           </button>
 
-          <mt-link
-            v-else-if="node.item?.link && !node.current"
-            v-bind="node.item.link"
-            :class="breadcrumbLinkStyles()"
-          >
-            <mt-icon
-              v-if="node.item.icon"
-              :name="node.item.icon"
-              :class="breadcrumbIconStyles({ size: props.size })"
-            />
-            {{ node.item.label }}
-          </mt-link>
-
-          <span
+          <slot
             v-else
-            :class="breadcrumbCurrentStyles()"
-            :aria-current="node.current ? 'page' : undefined"
+            name="item"
+            :item="node.item"
+            :index="node.index"
+            :current="node.current"
           >
-            <mt-icon
-              v-if="node.item?.icon"
-              :name="node.item.icon"
-              :class="breadcrumbIconStyles({ size: props.size })"
-            />
-            {{ node.item?.label }}
-          </span>
+            <mt-link
+              v-if="node.item.link && !node.current"
+              v-bind="node.item.link"
+              raw
+              :class="breadcrumbLinkStyles()"
+            >
+              <mt-icon
+                v-if="node.item.icon"
+                :name="node.item.icon"
+                :class="breadcrumbIconStyles({ size: props.size })"
+              />
+              {{ node.item.label }}
+            </mt-link>
+
+            <span
+              v-else-if="node.current"
+              :class="breadcrumbCurrentStyles()"
+              aria-current="page"
+            >
+              <mt-icon
+                v-if="node.item.icon"
+                :name="node.item.icon"
+                :class="breadcrumbIconStyles({ size: props.size })"
+              />
+              {{ node.item.label }}
+            </span>
+
+            <span v-else :class="breadcrumbTextStyles()">
+              <mt-icon
+                v-if="node.item.icon"
+                :name="node.item.icon"
+                :class="breadcrumbIconStyles({ size: props.size })"
+              />
+              {{ node.item.label }}
+            </span>
+          </slot>
         </li>
 
         <li
-          v-if="index < nodes.length - 1"
+          v-if="position < nodes.length - 1"
           :class="breadcrumbSeparatorStyles()"
+          role="presentation"
           aria-hidden="true"
         >
-          <mt-icon
-            :name="props.separator"
-            :class="breadcrumbSeparatorIconStyles({ size: props.size })"
-          />
+          <slot name="separator">
+            <mt-icon
+              :name="props.separator"
+              :class="breadcrumbSeparatorIconStyles({ size: props.size })"
+            />
+          </slot>
         </li>
       </template>
     </ol>
@@ -59,58 +87,118 @@
 </template>
 
 <script setup lang="ts">
-  import { MtLink } from "../Link";
+  import { useMessages } from "~/composables";
   import { MtIcon } from "../Icon";
-  import type {
-    BreadcrumbNode,
-    ItemNode,
-    MtBreadcrumbItem,
-    MtBreadcrumbProps,
-  } from "./Breadcrumb.types";
+  import { MtLink } from "../Link";
+  import { BREADCRUMB_MESSAGES } from "./Breadcrumb.messages";
   import {
-    breadcrumbListStyles,
-    breadcrumbItemStyles,
-    breadcrumbLinkStyles,
     breadcrumbCurrentStyles,
-    breadcrumbSeparatorStyles,
     breadcrumbEllipsisStyles,
     breadcrumbIconStyles,
+    breadcrumbItemStyles,
+    breadcrumbLinkStyles,
+    breadcrumbListStyles,
     breadcrumbSeparatorIconStyles,
+    breadcrumbSeparatorStyles,
+    breadcrumbTextStyles,
   } from "./Breadcrumb.styles";
+  import type {
+    BreadcrumbItemNode,
+    BreadcrumbNode,
+    MtBreadcrumbItem,
+    MtBreadcrumbProps,
+    MtBreadcrumbSlots,
+  } from "./Breadcrumb.types";
 
   const props = withDefaults(defineProps<MtBreadcrumbProps>(), {
     separator: "chevron-right",
     size: "md",
   });
 
+  defineSlots<MtBreadcrumbSlots>();
+
+  const t = useMessages("breadcrumb", BREADCRUMB_MESSAGES, () => ({
+    label: props.ariaLabel,
+    showHidden: props.ellipsisLabel,
+  }));
+
+  const listRef = ref<HTMLOListElement>();
   const expanded = ref(false);
 
-  const nodes = computed<BreadcrumbNode[]>(() => {
-    const items = props.items ?? [];
-    const total = items.length;
+  watch(
+    () => props.items,
+    () => {
+      expanded.value = false;
+    },
+  );
 
-    const toItemNode = (item: MtBreadcrumbItem, index: number): ItemNode => ({
+  const hasExplicitCurrent = computed(() =>
+    props.items.some((item) => item.current),
+  );
+
+  const toItemNode = (
+    item: MtBreadcrumbItem,
+    index: number,
+  ): BreadcrumbItemNode => {
+    const isLast = index === props.items.length - 1;
+
+    return {
       kind: "item",
+      key: `item:${index}`,
+      index,
       item,
-      current: item.current ?? index === total - 1,
-    });
+      current: hasExplicitCurrent.value ? Boolean(item.current) : isLast,
+    };
+  };
 
-    const shouldCollapse =
-      !expanded.value &&
-      props.maxItems &&
-      props.maxItems >= 1 &&
-      total > props.maxItems;
+  const hiddenRange = computed(() => {
+    const total = props.items.length;
+    const maxItems = props.maxItems;
 
-    if (!shouldCollapse) return items.map(toItemNode);
+    if (expanded.value || !maxItems || maxItems < 1 || total <= maxItems) {
+      return null;
+    }
 
-    const tail = Math.min(Math.max(props.maxItems! - 1, 1), total - 1);
+    const tailLength = Math.min(Math.max(maxItems - 1, 1), total - 1);
 
-    const head = toItemNode(items[0]!, 0);
-
-    const tailNodes = items
-      .slice(total - tail)
-      .map((item, i) => toItemNode(item, total - tail + i));
-
-    return [head, { kind: "ellipsis" }, ...tailNodes];
+    return { start: 1, end: total - tailLength };
   });
+
+  const nodes = computed<BreadcrumbNode[]>(() => {
+    const itemNodes = props.items.map(toItemNode);
+    const range = hiddenRange.value;
+
+    if (!range) return itemNodes;
+
+    return [
+      ...itemNodes.slice(0, range.start),
+      { kind: "ellipsis", key: "ellipsis" },
+      ...itemNodes.slice(range.end),
+    ];
+  });
+
+  const expand = async () => {
+    const range = hiddenRange.value;
+
+    expanded.value = true;
+
+    await nextTick();
+
+    const list = listRef.value;
+
+    if (!list || !range) return;
+
+    for (let index = range.start; index < range.end; index++) {
+      const focusable = list.querySelector<HTMLElement>(
+        `[data-breadcrumb-index="${index}"] a, [data-breadcrumb-index="${index}"] button`,
+      );
+
+      if (focusable) {
+        focusable.focus();
+        return;
+      }
+    }
+
+    list.focus();
+  };
 </script>

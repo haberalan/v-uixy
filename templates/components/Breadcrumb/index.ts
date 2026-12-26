@@ -1,17 +1,21 @@
 import MtBreadcrumb from "./Breadcrumb.component.vue";
 import {
-  type MtBreadcrumbProps,
+  BREADCRUMB_MESSAGES,
+  type MtBreadcrumbMessages,
+} from "./Breadcrumb.messages";
+import {
   type MtBreadcrumbItem,
-  type BreadcrumbNode,
-  type ItemNode,
-  type EllipsisNode,
+  type MtBreadcrumbItemSlotProps,
+  type MtBreadcrumbProps,
+  type MtBreadcrumbSlots,
 } from "./Breadcrumb.types";
 
 export {
   MtBreadcrumb,
-  type MtBreadcrumbProps,
+  BREADCRUMB_MESSAGES,
   type MtBreadcrumbItem,
-  type BreadcrumbNode,
-  type ItemNode,
-  type EllipsisNode,
+  type MtBreadcrumbItemSlotProps,
+  type MtBreadcrumbMessages,
+  type MtBreadcrumbProps,
+  type MtBreadcrumbSlots,
 };

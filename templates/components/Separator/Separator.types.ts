@@ -1,3 +1,4 @@
 export interface MtSeparatorProps {
-  variant: "vertical" | "horizontal";
+  orientation?: "horizontal" | "vertical";
+  decorative?: boolean;
 }

@@ -1,5 +1,6 @@
-import { type MtLinkProps } from "../Link";
+import type { MtSize } from "~/types/field";
 import type { IconName } from "~/types/icons";
+import type { MtLinkProps } from "../Link";
 
 export interface MtBreadcrumbItem {
   label: string;
@@ -11,20 +12,34 @@ export interface MtBreadcrumbItem {
 export interface MtBreadcrumbProps {
   items: MtBreadcrumbItem[];
   separator?: IconName;
-  size?: "sm" | "md";
+  size?: MtSize;
   maxItems?: number;
+  ariaLabel?: string;
+  ellipsisLabel?: string;
 }
 
-export interface ItemNode {
+export interface MtBreadcrumbItemSlotProps {
+  item: MtBreadcrumbItem;
+  index: number;
+  current: boolean;
+}
+
+export interface MtBreadcrumbSlots {
+  item?: (props: MtBreadcrumbItemSlotProps) => unknown;
+  separator?: () => unknown;
+}
+
+export interface BreadcrumbItemNode {
   kind: "item";
+  key: string;
+  index: number;
   item: MtBreadcrumbItem;
   current: boolean;
 }
 
-export interface EllipsisNode {
+export interface BreadcrumbEllipsisNode {
   kind: "ellipsis";
-  item?: undefined;
-  current?: undefined;
+  key: "ellipsis";
 }
 
-export type BreadcrumbNode = ItemNode | EllipsisNode;
+export type BreadcrumbNode = BreadcrumbItemNode | BreadcrumbEllipsisNode;
