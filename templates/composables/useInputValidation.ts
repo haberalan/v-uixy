@@ -1,77 +1,116 @@
-import { ref, computed, type Ref } from "vue";
+import {
+  computed,
+  ref,
+  toValue,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue";
+import type { MtFieldStatus } from "~/types/field";
+
+export type MtValidationRule = (value: string) => true | string;
 
 export type UseValidationProps = {
-  validation: ((value: string) => true | string)[];
-  base?: string;
+  validation: MaybeRefOrGetter<MtValidationRule[]>;
+  base?: MaybeRefOrGetter<string | undefined>;
 };
 
-export function useInputValidation<
-  T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement
->({ validation, base }: UseValidationProps) {
-  const value = ref(base ?? "");
+export interface UseInputValidationResetOptions {
+  keepTouched?: boolean;
+}
+
+export interface MtValidatedControl<
+  T extends HTMLElement = HTMLInputElement,
+> {
+  focus: () => void;
+  el?: T | null;
+}
+
+export interface MtInputValidationBindings<
+  T extends HTMLElement = HTMLInputElement,
+> {
+  ref: Ref<MtValidatedControl<T> | null>;
+  modelValue: string;
+  "onUpdate:modelValue": (value: string | number | null | undefined) => void;
+  status: MtFieldStatus;
+  errorText: string | undefined;
+  onBlur: () => void;
+}
+
+export function useInputValidation<T extends HTMLElement = HTMLInputElement>({
+  validation,
+  base,
+}: UseValidationProps) {
+  const value = ref(toValue(base) ?? "");
   const touched = ref(false);
   const error = ref<string | undefined>(undefined);
-  const elRef: Ref<T | null> = ref(null);
+  const controlRef: Ref<MtValidatedControl<T> | null> = ref(null);
 
-  const onInput = (e: Event) => {
-    const target = e.target as T | null;
+  const setValue = (next: string | number | null | undefined) => {
     if (error.value) error.value = undefined;
-    if (target) value.value = target.value;
+    value.value = next === null || next === undefined ? "" : String(next);
+  };
+
+  const onInput = (event: Event) => {
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+
+    setValue(target.value);
   };
 
   const onBlur = () => {
     touched.value = true;
   };
 
-  const valid = computed(
-    () => !error.value && validation.every((v) => v(value.value) === true)
-  );
+  const ruleMessage = computed(() => {
+    for (const rule of toValue(validation)) {
+      const result = rule(value.value);
 
-  const status = computed<"valid" | "error" | "default">(() => {
-    if (!touched.value) return "default";
-    if (error.value || !valid.value) return "error";
-    if (valid.value) return "valid";
+      if (result !== true) return result;
+    }
 
-    return "default";
+    return undefined;
   });
 
-  const parsedValidation = computed(() => {
-    const found = validation.find((v) => v(value.value) !== true);
-    return found as ((v: string) => string) | undefined;
+  const valid = computed(() => !error.value && ruleMessage.value === undefined);
+
+  const status = computed<MtFieldStatus>(() => {
+    if (!touched.value) return "default";
+
+    return valid.value ? "valid" : "error";
   });
 
   const errorText = computed(() =>
-    touched.value
-      ? error.value || parsedValidation.value?.(value.value)
-      : undefined
+    touched.value ? (error.value ?? ruleMessage.value) : undefined,
   );
 
-  const reset = (hard = false) => {
-    touched.value = !hard;
+  const reset = ({
+    keepTouched = false,
+  }: UseInputValidationResetOptions = {}) => {
+    touched.value = keepTouched;
     error.value = undefined;
-    value.value = "";
+    value.value = toValue(base) ?? "";
   };
 
-  const setError = async (message: string) => {
+  const setError = (message: string) => {
     error.value = message;
     touched.value = true;
   };
 
-  const bindings = computed<Record<string, any>>(() => ({
-    ref: elRef,
-    modelValue: value.value,
-    ["onUpdate:modelValue"]: (v: string) => {
-      value.value = v;
-    },
-    status: status.value,
-    errorText: errorText.value,
-    onInput,
-    onBlur,
-    "aria-invalid": status.value === "error",
-  }));
+  const focus = () => controlRef.value?.focus();
+
+  const bindings: ComputedRef<MtInputValidationBindings<T>> = computed(
+    () => ({
+      ref: controlRef,
+      modelValue: value.value,
+      "onUpdate:modelValue": setValue,
+      status: status.value,
+      errorText: errorText.value,
+      onBlur,
+    }),
+  );
 
   return {
-    ref: elRef,
+    ref: controlRef,
     value,
     touched,
     errorText,
@@ -80,6 +119,7 @@ export function useInputValidation<
     error,
     reset,
     setError,
+    focus,
     onInput,
     onBlur,
     bindings,
