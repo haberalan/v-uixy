@@ -396,7 +396,7 @@
     labelId: fieldLabelId,
     size: fieldSize,
   } = useFormField({
-    id: () => attrs.value.id as string | undefined,
+    id: () => props.id,
     invalid: () => props.status === "error",
     required: () => props.required,
     disabled: () => props.disabled,
