@@ -11,6 +11,7 @@ export * from "./Card";
 export * from "./Chart";
 export * from "./Checkbox";
 export * from "./ColorPicker";
+export * from "./Combobox";
 export * from "./Command";
 export * from "./ConfigProvider";
 export * from "./DatePicker";

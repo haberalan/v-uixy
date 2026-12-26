@@ -79,6 +79,21 @@
       "composables": []
     },
     {
+      "name": "Combobox",
+      "related-components": ["Badge", "Field", "Icon", "Label", "Select"],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFilter",
+        "useFormField",
+        "useForwardedAttrs",
+        "useListbox",
+        "useMessages",
+        "usePosition"
+      ]
+    },
+    {
       "name": "Command",
       "related-components": ["Modal", "Card", "Link", "Icon", "Separator"],
       "packages": [],
