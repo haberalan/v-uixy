@@ -91,7 +91,7 @@
           :aria-controls="open ? listId : undefined"
           :disabled
           :class="comboboxToggleStyles()"
-          @mousedown.prevent
+          @mousedown.prevent="onToggleMousedown"
           @click="onToggleClick"
         >
           <mt-icon
@@ -430,9 +430,12 @@
   });
 
   const query = computed(() => {
-    if (!isMultiple.value && !isDirty.value) return "";
+    const isShowingSelection =
+      !isMultiple.value &&
+      !isDirty.value &&
+      search.value === selectedLabel.value;
 
-    return search.value.trim();
+    return isShowingSelection ? "" : search.value.trim();
   });
 
   const matchesQuery = (option: MtComboboxOption) => {
@@ -452,7 +455,7 @@
       return false;
     }
 
-    return findOptionByLabel(value) === undefined;
+    return !findOption(value) && !findOptionByLabel(value);
   });
 
   const rows = computed<MtComboboxRow[]>(() => {
@@ -561,7 +564,7 @@
       const match = findOptionByLabel(text);
 
       if (match && !match.disabled) selection.select(getOptionValue(match));
-      else if (props.creatable) create(text);
+      else if (props.creatable && !findOption(text)) create(text);
     }
 
     syncText();
@@ -689,10 +692,19 @@
     if (!isButton && !open.value) openList();
   };
 
+  let wasOpenOnPress: boolean | undefined;
+
+  const onToggleMousedown = () => {
+    wasOpenOnPress = open.value;
+  };
+
   const onToggleClick = () => {
+    const wasOpen = wasOpenOnPress ?? open.value;
+
+    wasOpenOnPress = undefined;
     focusInput();
 
-    if (open.value) closeList();
+    if (wasOpen) closeList();
     else openList();
   };
 

@@ -495,7 +495,7 @@
       return false;
     }
 
-    return !hasOptionLabel(value, normalize);
+    return !findOption(value) && !hasOptionLabel(value, normalize);
   });
 
   const navRows = computed<MtSelectRow[]>(() => {
@@ -538,6 +538,9 @@
     return values.length === 0 || selection.isBlocked(values);
   };
 
+  const isRowSkipped = (row: MtSelectRow) =>
+    row.disabled || (!row.hasChildren && isRowDisabled(row));
+
   const getRowState = (row: MtSelectRow): MtSelectRowState => {
     if (row.create) return "unchecked";
 
@@ -557,7 +560,7 @@
     items: navRows,
     getKey: (row) => row.key,
     getText: (row) => row.label,
-    isDisabled: (row) => row.disabled,
+    isDisabled: isRowSkipped,
     container: listRef,
   });
 
@@ -597,7 +600,7 @@
 
   const highlightMatch = () => {
     const index = navRows.value.findIndex(
-      (row) => !row.disabled && contains(row.label, searchText.value),
+      (row) => !isRowSkipped(row) && contains(row.label, searchText.value),
     );
 
     if (index === -1) listbox.highlightFirst();
@@ -714,15 +717,28 @@
     else focusAfterTrigger();
   };
 
+  const isCaretAt = (event: KeyboardEvent, edge: "start" | "end") => {
+    const input = event.target;
+
+    if (!(input instanceof HTMLInputElement)) return true;
+
+    const position = edge === "start" ? 0 : input.value.length;
+
+    return input.selectionStart === position && input.selectionEnd === position;
+  };
+
   const handleTreeKey = (event: KeyboardEvent): boolean => {
     const row = listbox.activeItem.value;
 
     if (!props.tree || !row || row.create) return false;
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) {
+      return false;
+    }
 
     const expandKey = dir.value === "rtl" ? "ArrowLeft" : "ArrowRight";
     const collapseKey = dir.value === "rtl" ? "ArrowRight" : "ArrowLeft";
 
-    if (event.key === expandKey && row.hasChildren) {
+    if (event.key === expandKey && row.hasChildren && isCaretAt(event, "end")) {
       event.preventDefault();
 
       if (row.expanded) listbox.highlightNext();
@@ -731,7 +747,7 @@
       return true;
     }
 
-    if (event.key !== collapseKey) return false;
+    if (event.key !== collapseKey || !isCaretAt(event, "start")) return false;
 
     if (row.hasChildren && row.expanded) {
       event.preventDefault();
@@ -763,9 +779,9 @@
 
       const row = listbox.activeItem.value;
 
-      if (row && !isMultiple.value) activateRow(row);
-      else setOpen(false);
+      if (row && !isMultiple.value && isRowSelectable(row)) activateRow(row);
 
+      setOpen(false);
       return;
     }
 
