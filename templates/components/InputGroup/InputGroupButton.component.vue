@@ -1,0 +1,51 @@
+<template>
+  <button
+    v-bind="attrs"
+    :type="props.type ?? 'button'"
+    :disabled="props.disabled"
+    :aria-label="iconOnly ? props.label : undefined"
+    :class="
+      inputGroupButtonStyles(
+        {
+          variant: props.variant ?? 'ghost',
+          size,
+          iconOnly,
+        },
+        rootClass,
+      )
+    "
+    :style="rootStyle"
+  >
+    <mt-icon v-if="props.icon" :name="props.icon" :size="iconSize" />
+    <slot />
+  </button>
+</template>
+
+<script setup lang="ts">
+  import { useForwardedAttrs } from "~/composables";
+  import { MtIcon } from "../Icon";
+  import { useInputGroupContext } from "./InputGroup.context";
+  import type {
+    MtInputGroupButtonProps,
+    MtInputGroupSlots,
+  } from "./InputGroup.types";
+  import { inputGroupButtonStyles } from "./InputGroup.styles";
+
+  const props = defineProps<MtInputGroupButtonProps>();
+
+  const slots = defineSlots<MtInputGroupSlots>();
+
+  defineOptions({
+    inheritAttrs: false,
+  });
+
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const group = useInputGroupContext();
+
+  const size = computed(() => group?.size.value ?? "md");
+
+  const iconOnly = computed(() => Boolean(props.icon) && !slots.default);
+
+  const iconSize = computed(() => (size.value === "lg" ? "md" : "sm"));
+</script>

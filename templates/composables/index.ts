@@ -5,5 +5,6 @@ export * from "./useGpuAcceleration";
 export * from "./useInputValidation";
 export * from "./useLocale";
 export * from "./useMessages";
+export * from "./useNumberFormat";
 export * from "./useOverlayLayer";
 export * from "./usePosition";

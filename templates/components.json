@@ -139,6 +139,12 @@
       "composables": ["useFormField", "useForwardedAttrs", "useInputValidation"]
     },
     {
+      "name": "InputGroup",
+      "related-components": ["Icon", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
+    },
+    {
       "name": "InputOTP",
       "related-components": ["Label", "Field"],
       "packages": [],
@@ -184,6 +190,18 @@
       "related-components": [],
       "packages": ["motion-v"],
       "composables": ["useOverlayLayer", "useGpuAcceleration"]
+    },
+    {
+      "name": "NumberField",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useNumberFormat"
+      ]
     },
     {
       "name": "PieChart",
