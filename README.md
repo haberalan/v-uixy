@@ -16,7 +16,7 @@ npx @haberalan/matcha init
 npx @haberalan/matcha add Button
 ```
 
-`init` copies the styles, icons and utilities and installs the dependencies. `add` copies a component with everything it depends on, and `add all` copies the whole library.
+`init` copies the styles, icons and utilities and installs the dependencies. `add` copies a component with everything it depends on, and `add all` copies the whole library. To install the dependencies yourself, run `init --without-packages`.
 
 If the project already has a `nuxt.config.ts`, `init` does not change it. Make sure it includes:
 
@@ -25,8 +25,24 @@ import svgLoader from "vite-svg-loader";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
-  modules: ["motion-v/nuxt"],
+  modules: ["motion-v/nuxt", "@nuxt/fonts"],
   css: ["~/assets/css/main.css"],
+  fonts: {
+    families: [
+      {
+        name: "Inter",
+        weights: ["100 900"],
+        styles: ["normal", "italic"],
+        global: true,
+      },
+      {
+        name: "IBM Plex Mono",
+        weights: [100, 200, 300, 400, 500, 600, 700],
+        styles: ["normal", "italic"],
+        global: true,
+      },
+    ],
+  },
   hooks: {
     "build:manifest": (manifest) => {
       for (const [key, entry] of Object.entries(manifest)) {
