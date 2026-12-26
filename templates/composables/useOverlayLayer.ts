@@ -1,34 +1,56 @@
-import { computed, nextTick, onScopeDispose, ref, type ComputedRef } from "vue";
+import {
+  computed,
+  nextTick,
+  onScopeDispose,
+  reactive,
+  ref,
+  type ComputedRef,
+} from "vue";
 
 const PAGE_ANCHORED_Z = 30;
 const BASE_Z = 60;
 const STEP_Z = 10;
 
-const MANAGED_ATTR = "data-matcha-inert-managed";
-const OVERLAY_ATTR = "data-matcha-overlay";
+export const NOTIFICATION_Z = 1000;
+
+export const OVERLAY_ATTR = "data-matcha-overlay";
 export const MODAL_ATTR = "data-matcha-modal";
 export const MODAL_ID_ATTR = "data-matcha-modal-id";
+export const INERT_MANAGED_ATTR = "data-matcha-inert-managed";
 
-let seq = 0;
+interface LayerStack {
+  nextId: number;
+  layers: number[];
+  modals: number[];
+}
 
-const layers = ref<number[]>([]);
+let clientStack: LayerStack | null = null;
 
-const modalStack = ref<number[]>([]);
+const getStack = (): LayerStack | null => {
+  if (typeof window === "undefined") return null;
+
+  clientStack ??= reactive<LayerStack>({ nextId: 0, layers: [], modals: [] });
+
+  return clientStack;
+};
 
 const zOf = (el: Element): number => {
-  const raw = window.getComputedStyle(el).zIndex;
-  const parsed = Number.parseInt(raw ?? "", 10);
+  const parsed = Number.parseInt(window.getComputedStyle(el).zIndex, 10);
 
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const hasPinnedAncestor = (el: HTMLElement | null): boolean => {
-  while (el) {
-    const { position } = window.getComputedStyle(el);
+export const hasPinnedAncestor = (el: Element | null | undefined): boolean => {
+  if (typeof window === "undefined") return false;
+
+  let current: Element | null | undefined = el;
+
+  while (current) {
+    const { position } = window.getComputedStyle(current);
 
     if (position === "fixed" || position === "sticky") return true;
 
-    el = el.parentElement;
+    current = current.parentElement;
   }
 
   return false;
@@ -52,12 +74,20 @@ export interface UseOverlayLayerReturn {
 }
 
 export function useOverlayLayer(): UseOverlayLayerReturn {
-  const id = ++seq;
+  const stack = getStack();
+  const id = stack ? ++stack.nextId : 0;
 
   const pageAnchored = ref(false);
 
-  const index = computed(() => layers.value.indexOf(id));
+  const index = computed(() => stack?.layers.indexOf(id) ?? -1);
   const isActive = computed(() => index.value !== -1);
+
+  const isTop = computed(
+    () =>
+      isActive.value &&
+      stack !== null &&
+      index.value === stack.layers.length - 1,
+  );
 
   const zIndex = computed(() => {
     if (pageAnchored.value) return PAGE_ANCHORED_Z;
@@ -67,32 +97,22 @@ export function useOverlayLayer(): UseOverlayLayerReturn {
     return BASE_Z + position * STEP_Z;
   });
 
-  const isTop = computed(
-    () => isActive.value && index.value === layers.value.length - 1,
-  );
+  const acquire = (anchor?: HTMLElement | null) => {
+    if (!stack) return;
+
+    pageAnchored.value = Boolean(anchor && isAnchoredToPage(anchor));
+
+    if (!stack.layers.includes(id)) stack.layers.push(id);
+  };
 
   const release = () => {
     pageAnchored.value = false;
 
-    if (layers.value.includes(id)) {
-      layers.value = layers.value.filter((x) => x !== id);
-    }
-  };
+    if (!stack) return;
 
-  const acquire = (anchor?: HTMLElement | null) => {
-    if (anchor && isAnchoredToPage(anchor)) {
-      release();
+    const position = stack.layers.indexOf(id);
 
-      pageAnchored.value = true;
-
-      return;
-    }
-
-    pageAnchored.value = false;
-
-    if (!layers.value.includes(id)) {
-      layers.value = [...layers.value, id];
-    }
+    if (position !== -1) stack.layers.splice(position, 1);
   };
 
   onScopeDispose(release);
@@ -101,18 +121,16 @@ export function useOverlayLayer(): UseOverlayLayerReturn {
 }
 
 export const getTopModalEl = (): HTMLElement | null => {
-  if (typeof document === "undefined") return null;
+  const stack = getStack();
 
-  const modals = Array.from(
+  if (!stack || typeof document === "undefined") return null;
+
+  const openModals = Array.from(
     document.querySelectorAll<HTMLElement>(`[${MODAL_ATTR}]`),
-  );
-
-  const openModals = modals.filter((el) => {
+  ).filter((el) => {
     const rawId = el.getAttribute(MODAL_ID_ATTR);
 
-    if (rawId === null) return true;
-
-    return modalStack.value.includes(Number(rawId));
+    return rawId === null || stack.modals.includes(Number(rawId));
   });
 
   if (openModals.length === 0) return null;
@@ -120,13 +138,13 @@ export const getTopModalEl = (): HTMLElement | null => {
   return openModals.reduce((a, b) => (zOf(b) >= zOf(a) ? b : a));
 };
 
-function reconcileInert() {
+const reconcileInert = () => {
   if (typeof document === "undefined") return;
 
-  document.querySelectorAll(`[${MANAGED_ATTR}]`).forEach((el) => {
+  document.querySelectorAll(`[${INERT_MANAGED_ATTR}]`).forEach((el) => {
     el.removeAttribute("inert");
     el.removeAttribute("aria-hidden");
-    el.removeAttribute(MANAGED_ATTR);
+    el.removeAttribute(INERT_MANAGED_ATTR);
   });
 
   const topEl = getTopModalEl();
@@ -142,9 +160,9 @@ function reconcileInert() {
 
     el.setAttribute("inert", "");
     el.setAttribute("aria-hidden", "true");
-    el.setAttribute(MANAGED_ATTR, "");
+    el.setAttribute(INERT_MANAGED_ATTR, "");
   });
-}
+};
 
 export interface UseModalLayerReturn {
   id: number;
@@ -155,18 +173,19 @@ export interface UseModalLayerReturn {
 }
 
 export function useModalLayer(): UseModalLayerReturn {
+  const stack = getStack();
   const layer = useOverlayLayer();
 
   const isTopModal = computed(
-    () => modalStack.value[modalStack.value.length - 1] === layer.id,
+    () => stack !== null && stack.modals[stack.modals.length - 1] === layer.id,
   );
 
   const open = () => {
+    if (!stack) return;
+
     layer.acquire();
 
-    if (!modalStack.value.includes(layer.id)) {
-      modalStack.value = [...modalStack.value, layer.id];
-    }
+    if (!stack.modals.includes(layer.id)) stack.modals.push(layer.id);
 
     nextTick(reconcileInert);
   };
@@ -174,7 +193,13 @@ export function useModalLayer(): UseModalLayerReturn {
   const close = () => {
     layer.release();
 
-    modalStack.value = modalStack.value.filter((x) => x !== layer.id);
+    if (!stack) return;
+
+    const position = stack.modals.indexOf(layer.id);
+
+    if (position === -1) return;
+
+    stack.modals.splice(position, 1);
 
     reconcileInert();
     nextTick(reconcileInert);
