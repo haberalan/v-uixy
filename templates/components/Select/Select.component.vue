@@ -793,6 +793,8 @@
 
     if (key === "Backspace" && canRemoveLast) {
       event.preventDefault();
+      if (fromSearch && event.repeat) return;
+
       selection.removeLast();
     }
   };
