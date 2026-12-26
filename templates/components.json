@@ -100,7 +100,7 @@
       "name": "Icon",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "IconButton",
@@ -124,13 +124,13 @@
       "name": "Link",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Loader",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Modal",
