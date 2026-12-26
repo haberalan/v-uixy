@@ -1,40 +1,73 @@
 <template>
-  <div :class="radioStyles($attrs.class as string)">
+  <label
+    :class="radioStyles({ disabled }, rootClass)"
+    :style="rootStyle"
+    :data-state="state"
+    :data-disabled="disabled || undefined"
+  >
     <input
-      type="radio"
+      ref="inputRef"
+      v-bind="attrs"
       :id="props.id"
-      :name="props.name"
-      :disabled="props.disabled"
-      v-model="checked"
-      class="peer relative size-4 cursor-pointer appearance-none rounded-full border-2 border-gray-300 after:absolute after:left-[2px] after:top-[2px] after:size-2 after:rounded-full after:bg-black after:content-none checked:border-gray-500 checked:after:content-[''] disabled:cursor-default disabled:border-gray-300 disabled:after:bg-gray-400 dark:border-gray-100 dark:after:bg-gray-100 dark:disabled:border-gray-600 dark:disabled:after:bg-gray-600"
-      v-bind="filteredAttrs"
+      type="radio"
+      :name="group?.name.value"
+      :value="String(props.value)"
+      :checked="checked"
+      :required="group?.required.value"
+      :disabled="disabled"
+      :data-state="state"
+      :class="radioInputStyles({ invalid: group?.invalid.value })"
+      @change="group?.select(props.value)"
     />
-    <label
-      :for="props.id"
-      class="text-sm font-500 peer-disabled:text-gray-500 dark:peer-disabled:text-gray-600"
-    >
-      {{ props.label }}
-    </label>
-  </div>
+    <span v-if="hasLabel" :class="radioLabelStyles()">
+      <slot>{{ props.label }}</slot>
+    </span>
+  </label>
 </template>
 
 <script setup lang="ts">
-  import type { MtRadioProps } from "./Radio.types";
-  import { radioStyles } from "./Radio.styles";
+  import { warn } from "vue";
+  import { useForwardedAttrs } from "~/composables";
+  import {
+    MATCHA_RADIO_GROUP_KEY,
+    type MtRadioProps,
+    type MtRadioSlots,
+  } from "./Radio.types";
+  import {
+    radioInputStyles,
+    radioLabelStyles,
+    radioStyles,
+  } from "./Radio.styles";
 
   const props = defineProps<MtRadioProps>();
+
+  const slots = defineSlots<MtRadioSlots>();
 
   defineOptions({
     inheritAttrs: false,
   });
 
-  const attrs = useAttrs();
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
-  const filteredAttrs = computed(() => {
-    const { class: _, ...rest } = attrs;
+  const group = inject(MATCHA_RADIO_GROUP_KEY, null);
 
-    return rest;
-  });
+  if (!group) {
+    warn("MtRadio must be placed inside a MtRadioGroup.");
+  }
 
-  const checked = defineModel<string | number | boolean>("checked");
+  const inputRef = ref<HTMLInputElement | null>(null);
+
+  const checked = computed(() => group?.isChecked(props.value) ?? false);
+
+  const disabled = computed(
+    () => props.disabled || Boolean(group?.disabled.value),
+  );
+
+  const state = computed(() => (checked.value ? "checked" : "unchecked"));
+
+  const hasLabel = computed(() => Boolean(props.label || slots.default));
+
+  const focus = () => inputRef.value?.focus();
+
+  defineExpose({ focus, el: inputRef });
 </script>

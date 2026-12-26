@@ -249,9 +249,15 @@
     },
     {
       "name": "Radio",
-      "related-components": [],
+      "related-components": ["RadioGroup"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "RadioGroup",
+      "related-components": ["Radio"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Scale",
@@ -304,13 +310,13 @@
       "name": "Slider",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs", "useLocale"]
     },
     {
       "name": "Switch",
       "related-components": [],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Table",

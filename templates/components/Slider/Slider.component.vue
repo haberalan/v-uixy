@@ -1,51 +1,82 @@
 <template>
-  <div :class="sliderWrapperStyles($attrs.class as string)">
-    <input
-      type="range"
-      v-model="sliderValue"
-      :disabled="props.disabled"
-      :min="props.min"
-      :max="props.max"
-      :step="props.step"
-      class="slider group h-2 w-full appearance-none rounded-full bg-gray-300 dark:bg-gray-800"
-    />
-    <div
-      :class="sliderStyles({ disabled: !!props.disabled }, calcRounded())"
-      :style="{ width: calcWidth() }"
-    />
-  </div>
+  <input
+    ref="inputRef"
+    v-bind="attrs"
+    :id="id"
+    type="range"
+    :name="props.name"
+    :min="props.min"
+    :max="props.max"
+    :step="props.step"
+    :value="current"
+    :disabled="disabled"
+    :aria-describedby="describedBy"
+    :aria-invalid="invalid || undefined"
+    :data-disabled="disabled || undefined"
+    :class="sliderStyles({ invalid }, rootClass)"
+    :style="[rangeStyle, rootStyle]"
+    @input="onInput"
+  />
 </template>
 
 <script setup lang="ts">
+  import { useFormField, useForwardedAttrs, useLocale } from "~/composables";
   import type { MtSliderProps } from "./Slider.types";
-  import { sliderStyles, sliderWrapperStyles } from "./Slider.styles";
+  import { SLIDER_THUMB_SIZE, sliderStyles } from "./Slider.styles";
 
-  const props = defineProps<MtSliderProps>();
-
-  const sliderValue = defineModel<number>("sliderValue", {
-    default: 0,
+  const props = withDefaults(defineProps<MtSliderProps>(), {
+    min: 0,
+    max: 100,
+    step: 1,
   });
 
-  const calcWidth = () => {
-    if (sliderValue?.value > (props.max ?? 100) / 2)
-      return `calc(${
-        ((sliderValue?.value - (props.min ?? 0)) /
-          ((props.max ?? 100) - (props.min ?? 0))) *
-        100
-      }%)`;
+  defineOptions({
+    inheritAttrs: false,
+  });
 
-    if (sliderValue.value === 0) return "0%";
+  const model = defineModel<number>();
 
-    return `calc(${
-      ((sliderValue.value - (props.min ?? 0)) /
-        ((props.max ?? 100) - (props.min ?? 0))) *
-      100
-    }% + 3px)`;
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const { id, describedBy, invalid, disabled } = useFormField({
+    id: () => props.id,
+    invalid: () => props.invalid,
+    disabled: () => props.disabled,
+    describedBy: () => attrs.value["aria-describedby"] as string | undefined,
+  });
+
+  const { dir } = useLocale();
+
+  const inputRef = ref<HTMLInputElement | null>(null);
+
+  const current = computed(() => model.value ?? props.min);
+
+  const progress = computed(() => {
+    const range = props.max - props.min;
+
+    if (range <= 0) return 0;
+
+    return Math.min(Math.max((current.value - props.min) / range, 0), 1);
+  });
+
+  const rangeStyle = computed(() => {
+    const direction = dir.value === "rtl" ? "left" : "right";
+    const fillEnd = `calc(${SLIDER_THUMB_SIZE / 2}px + ${progress.value} * (100% - ${SLIDER_THUMB_SIZE}px))`;
+
+    return {
+      backgroundImage: `linear-gradient(to ${direction}, var(--matcha-slider-range) ${fillEnd}, transparent ${fillEnd})`,
+    };
+  });
+
+  const onInput = (event: Event) => {
+    model.value = (event.target as HTMLInputElement).valueAsNumber;
+
+    nextTick(() => {
+      if (inputRef.value) inputRef.value.value = String(current.value);
+    });
   };
 
-  const calcRounded = () => {
-    if (sliderValue.value > (props.max ?? 100) / 1.4) return "rounded-full";
+  const focus = () => inputRef.value?.focus();
 
-    return "rounded-l-full";
-  };
+  defineExpose({ focus, el: inputRef });
 </script>
