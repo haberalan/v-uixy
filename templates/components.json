@@ -134,9 +134,9 @@
     },
     {
       "name": "Input",
-      "related-components": ["Icon"],
-      "packages": ["motion-v"],
-      "composables": ["useInputValidation"]
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useInputValidation"]
     },
     {
       "name": "InputOTP",

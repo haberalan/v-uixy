@@ -74,9 +74,9 @@
                   v-model="search"
                   status="default"
                   icon="search"
-                  iconPositon="right"
+                  icon-position="right"
                   placeholder="Search..."
-                  :size="size"
+                  :size="size === 'xl' ? 'lg' : size"
                 />
               </div>
 

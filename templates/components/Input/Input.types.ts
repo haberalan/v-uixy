@@ -1,20 +1,35 @@
+import type { InputTypeHTMLAttribute } from "vue";
 import type { IconName } from "~/types/icons";
-import type { MtFieldSize } from "~/types/field";
+import type { MtFieldStatus, MtSize } from "~/types/field";
+
+export type MtInputValue = string | number;
 
 export interface MtInputProps {
-  status?: "valid" | "error" | "default";
-  icon?: IconName;
-  iconPositon?: "left" | "right";
-  type?: "text" | "number" | "password" | "email";
+  type?: InputTypeHTMLAttribute;
+  size?: MtSize;
+  status?: MtFieldStatus;
   label?: string;
   placeholder?: string;
-  disabled?: boolean;
   helperText?: string;
   errorText?: string;
+  icon?: IconName;
+  iconPosition?: "left" | "right";
+  iconLabel?: string;
+  disabled?: boolean;
+  required?: boolean;
   autoFocus?: boolean;
-  size?: MtFieldSize;
 }
 
 export interface MtInputEmits {
-  (event: "icon-click"): void;
+  (event: "icon-click", mouseEvent: MouseEvent): void;
+}
+
+export interface MtInputSlots {
+  leading?: () => unknown;
+  trailing?: () => unknown;
+}
+
+export interface MtInputExposed {
+  focus: () => void;
+  el: HTMLInputElement | undefined;
 }
