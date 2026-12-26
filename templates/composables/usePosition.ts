@@ -1,5 +1,13 @@
-import { ref, computed, watch, onBeforeUnmount, nextTick, type Ref } from "vue";
-import { useOverlayLayer } from "./useOverlayLayer";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+  type Ref,
+} from "vue";
+import { hasPinnedAncestor, useOverlayLayer } from "./useOverlayLayer";
 
 type Direction = "top" | "bottom";
 type Align = "center" | "start";
@@ -7,142 +15,156 @@ type Align = "center" | "start";
 interface UsePositionOptions {
   direction?: Direction;
   align?: Align;
+  gap?: number;
+  matchMinWidth?: boolean;
+  fitHeight?: boolean;
+  open?: Ref<boolean>;
+  trigger?: Readonly<Ref<HTMLElement | null | undefined>>;
 }
 
-const GAP = 6;
-
-function hasFixedParent(el: HTMLElement | null): boolean {
-  while (el) {
-    const style = window.getComputedStyle(el);
-    if (style.position === "fixed" || style.position === "sticky") return true;
-    el = el.parentElement;
-  }
-  return false;
-}
+const PADDING = 8;
 
 export function usePosition({
   direction = "bottom",
   align = "center",
+  gap = 6,
+  matchMinWidth = false,
+  fitHeight = false,
+  open,
+  trigger,
 }: UsePositionOptions) {
   const refElement = ref<HTMLElement>();
 
-  const active = ref(false);
-  const target = ref<HTMLElement | null>(null);
+  const active = open ?? ref(false);
+  const eventTarget = shallowRef<HTMLElement | null>(null);
+  const target = computed(() => trigger?.value ?? eventTarget.value);
 
-  const { zIndex: layerZIndex, acquire, release } = useOverlayLayer();
+  const { zIndex, isTop, acquire, release } = useOverlayLayer();
 
-  const baseStyles = computed(() => ({
-    position: hasFixedParent(target.value) ? "fixed" : "absolute",
+  const side = ref<Direction>(direction);
+  const isPositioned = ref(false);
+  const position = ref<Record<string, string>>({
+    position: "absolute",
     width: "max-content",
-    zIndex: layerZIndex.value,
-  }));
-
-  const styles = ref<Record<string, string | number>>({
-    ...baseStyles.value,
   });
 
-  const updatePosition = async () => {
+  const styles = computed<Record<string, string | number>>(() => ({
+    ...position.value,
+    zIndex: zIndex.value,
+  }));
+
+  const getSide = (height: number, above: number, below: number): Direction => {
+    const fitsAbove = height <= above;
+    const fitsBelow = height <= below;
+
+    if (fitsAbove && fitsBelow) return direction;
+    if (fitsAbove) return "top";
+    if (fitsBelow) return "bottom";
+    if (fitHeight) return above > below ? "top" : "bottom";
+
+    return "bottom";
+  };
+
+  // Keeps the panel from shrinking while it is open, e.g. when a search hides the widest option.
+  let widestWidth = 0;
+
+  const updatePosition = () => {
     if (!active.value || !target.value || !refElement.value) return;
 
-    await nextTick();
+    const rect = target.value.getBoundingClientRect();
+    const isPinned = hasPinnedAncestor(target.value);
+    const scrollX = isPinned ? 0 : window.scrollX;
+    const scrollY = isPinned ? 0 : window.scrollY;
 
-    const tooltipRect = refElement.value.getBoundingClientRect();
-    const targetRect = target.value.getBoundingClientRect();
-    const winW = window.innerWidth;
-    const winH = window.innerHeight;
+    const height = refElement.value.offsetHeight;
+    const viewportWidth = document.documentElement.clientWidth;
+    const maxWidth = viewportWidth - PADDING * 2;
 
-    let top: number;
-    const scrollY = hasFixedParent(target.value) ? 0 : window.scrollY;
-
-    const spaceBelow = winH - targetRect.bottom;
-    const spaceAbove = targetRect.top;
-    const fitsBelow = spaceBelow >= tooltipRect.height + GAP;
-    const fitsAbove = spaceAbove >= tooltipRect.height + GAP;
-
-    const effectiveDirection =
-      direction === "top"
-        ? fitsAbove || !fitsBelow
-          ? "top"
-          : "bottom"
-        : fitsBelow || !fitsAbove
-          ? "bottom"
-          : "top";
-
-    top =
-      effectiveDirection === "top"
-        ? targetRect.top - tooltipRect.height - GAP + scrollY
-        : targetRect.bottom + GAP + scrollY;
-
-    let left =
-      align === "start"
-        ? targetRect.left
-        : targetRect.left + targetRect.width / 2 - tooltipRect.width / 2;
-    const newStyles: Record<string, string | number> = {
-      ...baseStyles.value,
-      top,
-    };
-
-    if (left < 0) {
-      newStyles.left = 0;
-    } else if (left + tooltipRect.width > winW) {
-      newStyles.right = 0;
-    } else {
-      newStyles.left = left;
+    if (matchMinWidth) {
+      widestWidth = Math.max(
+        widestWidth,
+        rect.width,
+        refElement.value.offsetWidth,
+      );
     }
 
-    styles.value = {
-      ...newStyles,
-      left: newStyles.left + "px",
-      right: newStyles.right + "px",
-      top: newStyles.top + "px",
+    const width = matchMinWidth
+      ? Math.min(widestWidth, maxWidth)
+      : refElement.value.offsetWidth;
+
+    const above = Math.max(rect.top - gap - PADDING, 0);
+    const below = Math.max(window.innerHeight - rect.bottom - gap - PADDING, 0);
+
+    side.value = getSide(height, above, below);
+
+    const available = side.value === "top" ? above : below;
+    const visibleHeight = fitHeight ? Math.min(height, available) : height;
+    const top =
+      side.value === "top"
+        ? rect.top - gap - visibleHeight
+        : rect.bottom + gap;
+
+    const left =
+      align === "start" ? rect.left : rect.left + rect.width / 2 - width / 2;
+    const maxLeft = viewportWidth - width - PADDING;
+
+    position.value = {
+      position: isPinned ? "fixed" : "absolute",
+      width: "max-content",
+      ...(matchMinWidth && {
+        minWidth: `${width}px`,
+        maxWidth: `${maxWidth}px`,
+      }),
+      top: `${top + scrollY}px`,
+      left: `${Math.max(Math.min(left, maxLeft), PADDING) + scrollX}px`,
+      "--matcha-available-height": `${available}px`,
     };
+    isPositioned.value = true;
   };
 
   let resizeObserver: ResizeObserver | null = null;
 
-  const observeResize = () => {
-    if (typeof ResizeObserver === "undefined") return;
-    resizeObserver = new ResizeObserver(() => {
-      void updatePosition();
-    });
-    if (target.value) resizeObserver.observe(target.value);
-    if (refElement.value) resizeObserver.observe(refElement.value);
-  };
-
-  const unobserveResize = () => {
+  const stopTracking = () => {
     resizeObserver?.disconnect();
     resizeObserver = null;
+    window.removeEventListener("resize", updatePosition);
+    window.removeEventListener("scroll", updatePosition, true);
   };
 
-  watch(
-    [active, () => direction, () => align],
-    ([isActive]) => {
-      if (isActive) {
-        acquire(target.value);
-        updatePosition();
-        observeResize();
-        window.addEventListener("resize", updatePosition);
-      } else {
-        release();
-        unobserveResize();
-        window.removeEventListener("resize", updatePosition);
-      }
-    },
-    { flush: "post" },
-  );
+  const startTracking = () => {
+    resizeObserver = new ResizeObserver(updatePosition);
+    if (target.value) resizeObserver.observe(target.value);
+    if (refElement.value) resizeObserver.observe(refElement.value);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+  };
 
-  watch(layerZIndex, (z) => {
-    styles.value = { ...styles.value, zIndex: z };
-  });
+  const sync = () => {
+    stopTracking();
 
-  onBeforeUnmount(() => {
-    release();
-    unobserveResize();
-    window.removeEventListener("resize", updatePosition);
-  });
+    if (!active.value) {
+      isPositioned.value = false;
+      widestWidth = 0;
+      release();
+      return;
+    }
+
+    acquire(target.value);
+
+    if (!refElement.value) return;
+
+    updatePosition();
+    startTracking();
+  };
+
+  onMounted(sync);
+
+  watch([active, target, refElement], sync, { flush: "post" });
+
+  onBeforeUnmount(stopTracking);
 
   function handleOpen(e: MouseEvent) {
-    target.value = e.currentTarget as HTMLElement;
+    eventTarget.value = e.currentTarget as HTMLElement;
     active.value = !active.value;
   }
 
@@ -153,6 +175,9 @@ export function usePosition({
   return {
     active,
     styles,
+    side,
+    isTop,
+    isPositioned,
     refElement,
     handleOpen,
     handleLeave,

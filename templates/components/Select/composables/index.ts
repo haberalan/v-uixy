@@ -1,1 +1,1 @@
-export * from "./useSelect.composable";
+export * from "./useSelectOptions.composable";

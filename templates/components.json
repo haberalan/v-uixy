@@ -252,9 +252,20 @@
     },
     {
       "name": "Select",
-      "related-components": ["Badge", "Icon", "Input"],
-      "packages": ["motion-v"],
-      "composables": ["useInputValidation", "useOverlayLayer"]
+      "related-components": ["Badge", "Field", "Icon", "Input", "Label"],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFilter",
+        "useFocusScope",
+        "useFormField",
+        "useForwardedAttrs",
+        "useListbox",
+        "useLocale",
+        "useMessages",
+        "usePosition"
+      ]
     },
     {
       "name": "Separator",
