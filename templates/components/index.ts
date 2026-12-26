@@ -39,6 +39,7 @@ export * from "./Popover";
 export * from "./Progress";
 export * from "./Radio";
 export * from "./RadioGroup";
+export * from "./RangeCalendar";
 export * from "./Scale";
 export * from "./SegmentedControl";
 export * from "./Select";

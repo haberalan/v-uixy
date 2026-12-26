@@ -1,264 +1,203 @@
 <template>
-  <div :class="['flex flex-col gap-1', $slots.trigger ? 'w-fit' : 'w-full']">
-    <label v-if="props.label && !$slots.trigger" :class="labelStyles({ status })">
-      {{ props.label }}
-    </label>
+  <date-picker-shell
+    ref="shell"
+    v-model:open="open"
+    :display-value="displayValue"
+    :has-value="!!model"
+    :dialog-label="t.dialogLabel"
+    :clear-label="t.clear"
+    :clear-value-label="t.clearValue"
+    :done-label="t.done"
+    :label="props.label"
+    :helper-text="props.helperText"
+    :error-text="props.errorText"
+    :status="props.status"
+    :size="props.size"
+    :icon="props.icon"
+    :disabled="props.disabled"
+    :required="props.required"
+    :side="props.side"
+    :align="props.align"
+    :hidden-inputs="hiddenInputs"
+    @clear="clear"
+  >
+    <template v-if="slots.trigger" #trigger="triggerSlotProps">
+      <slot name="trigger" v-bind="triggerSlotProps" :value="model ?? null" />
+    </template>
+
+    <mt-calendar
+      :model-value="model ?? null"
+      :locale="locale"
+      :week-starts-on="props.weekStartsOn"
+      :min-value="props.minValue"
+      :max-value="props.maxValue"
+      :is-date-disabled="props.isDateDisabled"
+      :time-zone="props.timeZone"
+      fixed-weeks
+      :class="datePickerCalendarStyles()"
+      @update:model-value="onDatePick"
+    />
 
     <div
-      v-if="$slots.trigger"
-      ref="triggerRef"
-      class="inline-flex w-fit"
-      role="button"
-      :tabindex="props.disabled ? -1 : 0"
-      :aria-expanded="active"
-      @click="onTriggerClick"
-      @keydown.enter.prevent="onTriggerClick"
-      @keydown.space.prevent="onTriggerClick"
+      v-if="props.withTime"
+      role="group"
+      :aria-labelledby="timeLabelId"
+      :class="datePickerTimeStyles()"
     >
-      <slot name="trigger" :open="active" :value="model" />
-    </div>
-
-    <div
-      v-else
-      ref="triggerRef"
-      role="button"
-      :tabindex="props.disabled ? -1 : 0"
-      :aria-expanded="active"
-      :class="triggerStyles({ status, open: active, size })"
-      @click="onTriggerClick"
-      @keydown.enter.prevent="onTriggerClick"
-      @keydown.space.prevent="onTriggerClick"
-    >
-      <mt-icon
-        :name="props.icon ?? 'calendar'"
-        :class="triggerIconStyles({ disabled: props.disabled, size })"
-      />
-      <span
-        :class="
-          triggerValueStyles({ placeholder: !model, disabled: props.disabled })
-        "
-      >
-        {{ displayValue }}
+      <span :id="timeLabelId" :class="datePickerSectionLabelStyles()">
+        {{ t.time }}
       </span>
-      <mt-icon
-        v-if="model && !props.disabled"
-        name="close"
-        :class="closeIconStyles({ size })"
-        @click.stop="clear"
+      <time-wheel
+        v-model="time"
+        :hour-cycle="hourCycle"
+        :with-seconds="props.withSeconds"
+        :minute-step="props.minuteStep"
+        :second-step="props.secondStep"
+        :locale="locale"
       />
     </div>
-
-    <animate-presence mode="wait" :initial="false">
-      <motion.div
-        v-if="!!helperText"
-        class="overflow-hidden"
-        :initial="{ height: 0 }"
-        :animate="{ height: 'auto' }"
-        :exit="{ height: 0 }"
-        :transition="{ duration: 0.1, ease: 'easeInOut' }"
-      >
-        <animate-presence mode="wait" :initial="false">
-          <motion.p
-            :key="status + helperText"
-            :class="helperStyles({ status })"
-            :initial="{ opacity: 0, y: -4 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :exit="{ opacity: 0, y: 4 }"
-            :transition="{ duration: 0.12, ease: 'easeInOut', delay: 0.1 }"
-          >
-            {{ helperText }}
-          </motion.p>
-        </animate-presence>
-      </motion.div>
-    </animate-presence>
-
-    <teleport to="body">
-      <animate-presence>
-        <motion.div
-          v-if="active"
-          data-matcha-overlay
-          class="w-max"
-          :initial="{ opacity: 0 }"
-          :animate="{ opacity: 1 }"
-          :exit="{ opacity: 0 }"
-          :transition="{ duration: 0.15, ease: 'easeInOut' }"
-          :style="positionStyles"
-        >
-          <div ref="refElement">
-            <motion.div
-              :initial="{ y: 4, scale: 0.96, opacity: 0 }"
-              :animate="{ y: 0, scale: 1, opacity: 1 }"
-              :exit="{ opacity: 0, scale: 0.96 }"
-              :transition="{ duration: 0.15, ease: 'easeInOut' }"
-              :class="panelStyles()"
-            >
-              <div class="flex items-stretch gap-3">
-                <mt-calendar
-                  :model-value="model"
-                  :year="viewYear"
-                  :month="viewMonth"
-                  :start-of-week="props.startOfWeek"
-                  :is-date-disabled="props.isDateDisabled"
-                  @update:model-value="onDayPick"
-                />
-
-                <div v-if="props.withTime" class="flex items-center">
-                  <mt-time-wheel
-                    v-model="timeParts"
-                    :hour-cycle="24"
-                    :with-seconds="props.withSeconds"
-                  />
-                </div>
-              </div>
-
-              <div :class="footerStyles()">
-                <mt-button variant="tertiary" size="sm" @click="clear">
-                  Clear
-                </mt-button>
-                <mt-button variant="primary" size="sm" @click="handleLeave">
-                  Done
-                </mt-button>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-      </animate-presence>
-    </teleport>
-  </div>
+  </date-picker-shell>
 </template>
 
 <script setup lang="ts">
-  import { AnimatePresence, motion } from "motion-v";
-  import { usePosition } from "~/composables";
-  import { MtIcon } from "../Icon";
-  import { MtButton } from "../Button";
-  import { MtCalendar } from "../Calendar";
-  import MtTimeWheel from "./TimeWheel.vue";
-  import type { MtDatePickerProps } from "./DatePicker.types";
   import {
-    triggerStyles,
-    triggerValueStyles,
-    triggerIconStyles,
-    closeIconStyles,
-    labelStyles,
-    helperStyles,
-    panelStyles,
-    footerStyles,
+    Time,
+    toCalendarDate,
+    type CalendarDate,
+    type DateValue,
+  } from "@internationalized/date";
+  import { getLocaleHourCycle, useLocale, useMessages } from "~/composables";
+  import { MtCalendar } from "../Calendar";
+  import DatePickerShell from "./DatePickerShell.component.vue";
+  import TimeWheel from "./TimeWheel.component.vue";
+  import type {
+    MtDatePickerProps,
+    MtDatePickerSlots,
+  } from "./DatePicker.types";
+  import { DATE_PICKER_MESSAGES } from "./DatePicker.messages";
+  import {
+    datePickerCalendarStyles,
+    datePickerSectionLabelStyles,
+    datePickerTimeStyles,
   } from "./DatePicker.styles";
   import {
-    formatDate,
-    timePartsOf,
-    withTimeParts,
-    type MtTimeParts,
+    buildDateValue,
+    clampDateValue,
+    formatDateValue,
+    getDefaultFormatOptions,
+    getTimeOf,
+    toIsoString,
   } from "./DatePicker.utils";
 
-  const props = defineProps<MtDatePickerProps>();
-
-  const model = defineModel<Date | null>();
-
-  const {
-    active,
-    styles: positionStyles,
-    refElement,
-    handleOpen,
-    handleLeave,
-  } = usePosition({ direction: props.direction ?? "bottom" });
-
-  const triggerRef = ref<HTMLElement>();
-
-  const seedTime = (): MtTimeParts =>
-    model.value
-      ? timePartsOf(model.value)
-      : { hour: props.defaultHour ?? 0, minute: 0, second: 0 };
-
-  const draftTime = ref<MtTimeParts>(seedTime());
-
-  const status = computed(() => {
-    if (props.disabled) return "disabled";
-
-    return props.status ?? "default";
+  const props = withDefaults(defineProps<MtDatePickerProps>(), {
+    defaultValue: undefined,
   });
 
-  const size = computed(() => props.size ?? "md");
+  const slots = defineSlots<MtDatePickerSlots>();
 
-  const helperText = computed(() => {
-    if (status.value === "error") return props.errorText ?? "";
+  const model = defineModel<DateValue | null>();
 
-    return props.helperText ?? "";
-  });
+  const open = defineModel<boolean>("open", { default: false });
 
-  const displayValue = computed(() => {
-    if (!model.value) return props.placeholder ?? "Select date";
+  if (model.value === undefined && props.defaultValue !== undefined) {
+    model.value = props.defaultValue;
+  }
 
-    return formatDate(model.value, {
-      withTime: props.withTime,
-      withSeconds: props.withSeconds,
-    });
-  });
+  const shellRef =
+    useTemplateRef<InstanceType<typeof DatePickerShell>>("shell");
 
-  const viewBase = computed(() => model.value ?? new Date());
+  const timeLabelId = useId();
 
-  const viewYear = computed(() => viewBase.value.getFullYear());
+  const t = useMessages("datePicker", DATE_PICKER_MESSAGES, () => ({
+    placeholder: props.placeholder,
+    clear: props.clearLabel,
+    done: props.doneLabel,
+    dialogLabel: props.dialogLabel,
+  }));
 
-  const viewMonth = computed(() => viewBase.value.getMonth());
+  const { locale: configLocale } = useLocale();
 
-  const timeParts = computed<MtTimeParts>({
-    get: () => (model.value ? timePartsOf(model.value) : draftTime.value),
-    set: (parts) => {
-      draftTime.value = parts;
+  const locale = computed(() => props.locale ?? configLocale.value);
 
-      if (!model.value) return;
+  const hourCycle = computed(
+    () => props.hourCycle ?? getLocaleHourCycle(locale.value),
+  );
 
-      model.value = withTimeParts(model.value, parts);
+  const valueOptions = computed(() => ({
+    withTime: props.withTime,
+    timeZone: props.timeZone,
+  }));
+
+  const getDefaultTime = () => props.defaultTime ?? new Time(0, 0, 0);
+
+  const draftTime = shallowRef<Time>(
+    getTimeOf(model.value) ?? getDefaultTime(),
+  );
+
+  const commit = (date: CalendarDate, timeOfDay: Time) => {
+    const value = buildDateValue(date, timeOfDay, valueOptions.value);
+
+    model.value = clampDateValue(
+      value,
+      props.minValue,
+      props.maxValue,
+      valueOptions.value,
+    );
+  };
+
+  const time = computed<Time>({
+    get: () => getTimeOf(model.value) ?? draftTime.value,
+    set: (value) => {
+      draftTime.value = value;
+
+      if (model.value) commit(toCalendarDate(model.value), value);
     },
   });
 
-  const onTriggerClick = (event: MouseEvent | KeyboardEvent) => {
-    if (props.disabled) return;
+  const displayValue = computed(() => {
+    const value = model.value;
 
-    handleOpen(event as MouseEvent);
-  };
+    if (!value) return t.value.placeholder;
 
-  const onDayPick = (date: Date | null | undefined) => {
-    if (!date) return;
+    const formatOptions =
+      props.formatOptions ??
+      getDefaultFormatOptions({
+        withTime: props.withTime,
+        withSeconds: props.withSeconds,
+        hourCycle: hourCycle.value,
+      });
 
-    model.value = withTimeParts(date, draftTime.value);
+    return formatDateValue(value, locale.value, formatOptions);
+  });
 
-    if (!props.withTime && props.closeOnSelect) handleLeave();
+  const hiddenInputs = computed(() => {
+    if (!props.name) return [];
+
+    const value = model.value ? toIsoString(model.value) : "";
+
+    return [{ name: props.name, value }];
+  });
+
+  const onDatePick = (value: DateValue | null | undefined) => {
+    if (!value) return;
+
+    commit(toCalendarDate(value), time.value);
+
+    if (!props.withTime && props.closeOnSelect) shellRef.value?.close();
   };
 
   const clear = () => {
     model.value = null;
-
-    draftTime.value = { hour: props.defaultHour ?? 0, minute: 0, second: 0 };
+    draftTime.value = getDefaultTime();
   };
 
-  watch(active, (isActive) => {
-    if (isActive) draftTime.value = seedTime();
+  watch(open, (isOpen) => {
+    if (isOpen) draftTime.value = getTimeOf(model.value) ?? getDefaultTime();
   });
 
-  const onDocClick = (event: MouseEvent) => {
-    if (!active.value) return;
+  const focus = () => shellRef.value?.focus();
 
-    const target = event.target as Node;
+  const el = computed(() => shellRef.value?.el);
 
-    const clickedInside =
-      refElement.value?.contains(target) || triggerRef.value?.contains(target);
-
-    if (!clickedInside) handleLeave();
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (active.value && event.key === "Escape") handleLeave();
-  };
-
-  onMounted(() => {
-    window.addEventListener("click", onDocClick);
-    window.addEventListener("keydown", onKeyDown);
-  });
-
-  onUnmounted(() => {
-    window.removeEventListener("click", onDocClick);
-    window.removeEventListener("keydown", onKeyDown);
-  });
+  defineExpose({ focus, el });
 </script>

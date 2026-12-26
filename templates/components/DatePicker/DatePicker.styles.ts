@@ -1,93 +1,99 @@
 import styles from "~/utils/styles";
 
-export const triggerStyles = styles(
-  "relative flex w-full items-center gap-2 cursor-pointer transition-colors ease-in-out duration-150 border border-gray-300 dark:border-gray-900 rounded-1 outline-offset-1 outline-gray-300 dark:outline-gray-800 select-none",
-  {
-    status: {
-      default:
-        "bg-white dark:bg-gray-1000 hover:border-gray-400 dark:hover:border-gray-700",
-      error:
-        "bg-white dark:bg-gray-1000 border-error-700 dark:border-error-900 text-error-600 dark:text-error-500",
-      disabled:
-        "bg-gray-200 text-gray-400 dark:bg-gray-900 dark:text-gray-700 pointer-events-none cursor-not-allowed",
-    },
-    open: {
-      true: "border-gray-500 dark:border-gray-600",
-      false: "",
-    },
-    size: {
-      sm: "pl-2.5 pr-2.5 py-1.5 text-xs min-h-[32px]",
-      md: "pl-3 pr-3 py-2 text-sm min-h-[38px]",
-      xl: "pl-3.5 pr-3.5 py-2.5 text-base min-h-[42px]",
-    },
+export const datePickerRootStyles = styles("flex flex-col gap-1", {
+  customTrigger: {
+    true: "w-fit",
+    false: "w-full",
   },
-);
+});
 
-export const triggerValueStyles = styles("flex-1 truncate text-left", {
-  placeholder: {
-    true: "text-gray-500 dark:text-gray-700",
-    false: "text-gray-900 dark:text-gray-100",
+export const datePickerBoxStyles = styles("flex items-center", {
+  open: {
+    true: "border-ring",
+    false: "",
   },
   disabled: {
-    true: "text-gray-400 dark:text-gray-700",
+    true: "",
+    false: "hover:border-muted-foreground",
+  },
+});
+
+export const datePickerTriggerStyles = styles(
+  "flex cursor-pointer items-center gap-2 text-left select-none disabled:cursor-not-allowed",
+);
+
+export const datePickerValueStyles = styles("flex-1 truncate", {
+  placeholder: {
+    true: "text-muted-foreground",
     false: "",
   },
 });
 
-export const triggerIconStyles = styles(
-  "shrink-0 text-gray-400 dark:text-gray-600",
+export const datePickerIconStyles = styles("shrink-0 text-muted-foreground");
+
+export const datePickerClearStyles = styles(
+  "focus-ring mr-2 flex shrink-0 cursor-pointer items-center justify-center rounded-1 p-1 text-muted-foreground transition-colors duration-150 ease-in-out hover:text-foreground",
+);
+
+export const datePickerPanelStyles = styles(
+  "flex max-h-(--matcha-available-height) max-w-(--matcha-available-width) flex-col overflow-hidden rounded-2 border border-border bg-background text-foreground shadow-lg",
+);
+
+export const datePickerPanelBodyStyles = styles(
+  "scrollbar flex min-h-0 flex-col overflow-auto sm:flex-row",
+);
+
+export const datePickerCalendarStyles = styles(
+  "mx-auto shrink-0 rounded-none border-0 bg-transparent shadow-none",
+);
+
+export const datePickerTimeStyles = styles(
+  "flex shrink-0 flex-col items-center justify-center gap-2 border-t border-border p-3 sm:border-t-0 sm:border-l",
+);
+
+export const datePickerSectionLabelStyles = styles(
+  "text-xs font-500 text-muted-foreground",
+);
+
+export const datePickerFooterStyles = styles(
+  "flex shrink-0 items-center justify-between gap-2 border-t border-border p-3",
+);
+
+export const datePickerTransition = {
+  duration: 0.15,
+  ease: "easeInOut",
+} as const;
+
+export const datePickerFadeMotion = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
+export const datePickerScaleMotion = {
+  initial: { y: 4, scale: 0.96, opacity: 0 },
+  animate: { y: 0, scale: 1, opacity: 1 },
+  exit: { opacity: 0, scale: 0.96 },
+};
+
+export const timeWheelStyles = styles(
+  "relative mx-auto flex w-fit gap-1 text-sm",
+);
+
+export const timeWheelColumnStyles = styles(
+  "peer relative overflow-y-scroll outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
   {
     disabled: {
-      true: "dark:text-gray-700",
-      false: "",
-    },
-    size: {
-      sm: "h-3.5 w-3.5",
-      md: "h-4 w-4",
-      xl: "h-5 w-5",
+      true: "pointer-events-none opacity-40",
+      false: "cursor-pointer",
     },
   },
 );
 
-export const closeIconStyles = styles(
-  "shrink-0 cursor-pointer text-gray-400 hover:text-black dark:text-gray-600 dark:hover:text-white",
-  {
-    size: {
-      sm: "h-3.5 w-3.5",
-      md: "h-4 w-4",
-      xl: "h-5 w-5",
-    },
-  },
+export const timeWheelFocusStyles = styles(
+  "pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-1 ring-2 ring-ring opacity-0 ring-inset peer-focus-visible:opacity-100",
 );
 
-export const labelStyles = styles(
-  "transition-colors ease-in-out duration-150 text-xs font-500",
-  {
-    status: {
-      default: "",
-      error: "text-error-600",
-      disabled: "text-gray-500 dark:text-gray-700",
-    },
-  },
+export const timeWheelItemStyles = styles(
+  "flex w-full items-center justify-center font-500 tabular-nums transition-colors select-none",
 );
-
-export const helperStyles = styles(
-  "transition-colors ease-in-out duration-150 text-xs",
-  {
-    status: {
-      default: "text-gray-600",
-      error: "text-error-600",
-      disabled: "text-gray-400 dark:text-gray-800",
-    },
-  },
-);
-
-export const panelStyles = styles(
-  "flex flex-col gap-3 rounded-2 border border-gray-300 bg-gray-100 p-3 shadow-lg dark:border-gray-900 dark:bg-black",
-);
-
-export const sectionLabelStyles = styles(
-  "text-xs font-500 text-gray-500 dark:text-gray-600",
-);
-
-export const footerStyles = styles("flex items-center justify-between gap-2");

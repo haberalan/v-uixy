@@ -51,8 +51,8 @@
     {
       "name": "Calendar",
       "related-components": ["IconButton"],
-      "packages": [],
-      "composables": []
+      "packages": ["@internationalized/date"],
+      "composables": ["useCalendar", "useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Card",
@@ -107,15 +107,27 @@
     },
     {
       "name": "DatePicker",
-      "related-components": ["Icon", "Button", "Calendar"],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "related-components": ["Button", "Calendar", "Field", "Icon", "Label"],
+      "packages": ["@internationalized/date", "motion-v"],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFocusScope",
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useNestedOverlays",
+        "usePosition",
+        "useTimeSegments",
+        "useTriggerElement"
+      ]
     },
     {
       "name": "DateRangePicker",
-      "related-components": ["Icon", "Button", "Calendar", "DatePicker"],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "related-components": ["DatePicker", "RangeCalendar"],
+      "packages": ["@internationalized/date"],
+      "composables": ["useLocale", "useMessages"]
     },
     {
       "name": "Empty",
@@ -292,6 +304,12 @@
       "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
+      "name": "RangeCalendar",
+      "related-components": ["Calendar"],
+      "packages": ["@internationalized/date"],
+      "composables": ["useCalendar", "useForwardedAttrs", "useMessages"]
+    },
+    {
       "name": "Scale",
       "related-components": [],
       "packages": ["motion-v"],
@@ -401,9 +419,15 @@
     },
     {
       "name": "TimePicker",
-      "related-components": ["Icon"],
-      "packages": [],
-      "composables": []
+      "related-components": ["Field", "Icon", "Label"],
+      "packages": ["@internationalized/date"],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useTimeSegments"
+      ]
     },
     {
       "name": "Toast",

@@ -1,46 +1,112 @@
-export const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+import {
+  DateFormatter,
+  Time,
+  toCalendarDate,
+  toCalendarDateTime,
+  toZoned,
+  type CalendarDate,
+  type DateValue,
+} from "@internationalized/date";
+import type { MtHourCycle } from "~/composables";
 
-export const startOfDay = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-export interface MtTimeParts {
-  hour: number;
-  minute: number;
-  second: number;
+export interface MtDateValueOptions {
+  withTime?: boolean;
+  timeZone?: string;
 }
-
-export const timePartsOf = (date?: Date | null): MtTimeParts => ({
-  hour: date?.getHours() ?? 0,
-  minute: date?.getMinutes() ?? 0,
-  second: date?.getSeconds() ?? 0,
-});
-
-export const withTimeParts = (day: Date, time: MtTimeParts) =>
-  new Date(
-    day.getFullYear(),
-    day.getMonth(),
-    day.getDate(),
-    time.hour,
-    time.minute,
-    time.second
-  );
 
 export interface MtDateFormatOptions {
   withTime?: boolean;
   withSeconds?: boolean;
+  hourCycle: MtHourCycle;
 }
 
-export const formatDate = (
-  date?: Date | null,
-  options: MtDateFormatOptions = {}
-) => {
-  if (!date) return "";
+export const getTimeOf = (value: DateValue | null | undefined): Time | null =>
+  value && "hour" in value
+    ? new Time(value.hour, value.minute, value.second)
+    : null;
 
-  const { withTime = false, withSeconds = false } = options;
-  const datePart = `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`;
+export function buildDateValue(
+  date: CalendarDate,
+  time: Time,
+  options: MtDateValueOptions,
+): DateValue {
+  if (!options.withTime) return date;
 
-  if (!withTime) return datePart;
+  const dateTime = toCalendarDateTime(date, time);
 
-  const tail = withSeconds ? `:${pad2(date.getSeconds())}` : "";
-  return `${datePart} ${pad2(date.getHours())}:${pad2(date.getMinutes())}${tail}`;
-};
+  return options.timeZone ? toZoned(dateTime, options.timeZone) : dateTime;
+}
+
+const compareToBound = (value: DateValue, bound: DateValue) =>
+  "hour" in bound ? value.compare(bound) : toCalendarDate(value).compare(bound);
+
+export function clampDateValue(
+  value: DateValue,
+  minValue: DateValue | undefined,
+  maxValue: DateValue | undefined,
+  options: MtDateValueOptions,
+): DateValue {
+  const rebuild = (bound: DateValue) =>
+    buildDateValue(
+      toCalendarDate(bound),
+      getTimeOf(bound) ?? getTimeOf(value) ?? new Time(),
+      options,
+    );
+
+  if (minValue && compareToBound(value, minValue) < 0) return rebuild(minValue);
+  if (maxValue && compareToBound(value, maxValue) > 0) return rebuild(maxValue);
+
+  return value;
+}
+
+export function getDefaultFormatOptions(
+  options: MtDateFormatOptions,
+): Intl.DateTimeFormatOptions {
+  if (!options.withTime) return { dateStyle: "medium" };
+
+  return {
+    dateStyle: "medium",
+    timeStyle: options.withSeconds ? "medium" : "short",
+    hourCycle: options.hourCycle === 12 ? "h12" : "h23",
+  };
+}
+
+const normalizeSpaces = (text: string) => text.replace(/[\u2009\u202f]/g, " ");
+
+const getFormatTimeZone = (value: DateValue) =>
+  "timeZone" in value ? value.timeZone : "UTC";
+
+const toNativeDate = (value: DateValue) =>
+  "timeZone" in value ? value.toDate() : value.toDate("UTC");
+
+export function formatDateValue(
+  value: DateValue,
+  locale: string,
+  formatOptions: Intl.DateTimeFormatOptions,
+): string {
+  const formatter = new DateFormatter(locale, {
+    ...formatOptions,
+    timeZone: getFormatTimeZone(value),
+  });
+
+  return normalizeSpaces(formatter.format(toNativeDate(value)));
+}
+
+export function formatDateRange(
+  start: DateValue,
+  end: DateValue,
+  locale: string,
+  formatOptions: Intl.DateTimeFormatOptions,
+): string {
+  const formatter = new DateFormatter(locale, {
+    ...formatOptions,
+    timeZone: getFormatTimeZone(start),
+  });
+
+  const text = formatter.formatRange(toNativeDate(start), toNativeDate(end));
+
+  return normalizeSpaces(text).replace(/\s*–\s*/, " – ");
+}
+
+export const toIsoString = (value: DateValue): string =>
+  "timeZone" in value ? value.toAbsoluteString() : value.toString();

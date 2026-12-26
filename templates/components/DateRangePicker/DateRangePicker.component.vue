@@ -1,334 +1,315 @@
 <template>
-  <div class="flex w-full flex-col gap-1">
-    <label v-if="props.label" :class="labelStyles({ status })">
-      {{ props.label }}
-    </label>
+  <date-picker-shell
+    ref="shell"
+    v-model:open="open"
+    :display-value="displayValue"
+    :has-value="hasValue"
+    :dialog-label="t.dialogLabel"
+    :clear-label="t.clear"
+    :clear-value-label="t.clearValue"
+    :done-label="t.done"
+    :label="props.label"
+    :helper-text="props.helperText"
+    :error-text="props.errorText"
+    :status="props.status"
+    :size="props.size"
+    :icon="props.icon"
+    :disabled="props.disabled"
+    :required="props.required"
+    :side="props.side"
+    :align="props.align"
+    :hidden-inputs="hiddenInputs"
+    @clear="clear"
+  >
+    <template v-if="slots.trigger" #trigger="triggerSlotProps">
+      <slot name="trigger" v-bind="triggerSlotProps" :value="range" />
+    </template>
 
-    <div
-      ref="triggerRef"
-      role="button"
-      :tabindex="props.disabled ? -1 : 0"
-      :aria-expanded="active"
-      :class="triggerStyles({ status, open: active, size })"
-      @click="onTriggerClick"
-      @keydown.enter.prevent="onTriggerClick"
-      @keydown.space.prevent="onTriggerClick"
-    >
-      <mt-icon
-        :name="props.icon ?? 'calendar'"
-        :class="triggerIconStyles({ disabled: props.disabled, size })"
-      />
-      <span
-        :class="
-          triggerValueStyles({
-            placeholder: !hasValue,
-            disabled: props.disabled,
-          })
-        "
-      >
-        {{ displayValue }}
-      </span>
-      <mt-icon
-        v-if="hasValue && !props.disabled"
-        name="close"
-        :class="closeIconStyles({ size })"
-        @click.stop="clear"
-      />
+    <div v-if="slots.presets" :class="dateRangePickerPresetsStyles()">
+      <slot name="presets" :value="range" :set-range="setRange" />
     </div>
 
-    <animate-presence mode="wait" :initial="false">
-      <motion.div
-        v-if="!!helperText"
-        class="overflow-hidden"
-        :initial="{ height: 0 }"
-        :animate="{ height: 'auto' }"
-        :exit="{ height: 0 }"
-        :transition="{ duration: 0.1, ease: 'easeInOut' }"
+    <mt-range-calendar
+      :model-value="range"
+      :locale="locale"
+      :week-starts-on="props.weekStartsOn"
+      :number-of-months="props.numberOfMonths"
+      :min-value="props.minValue"
+      :max-value="props.maxValue"
+      :min-days="props.minDays"
+      :max-days="props.maxDays"
+      :is-date-disabled="props.isDateDisabled"
+      :time-zone="props.timeZone"
+      fixed-weeks
+      :class="datePickerCalendarStyles()"
+      @update:model-value="onRangePick"
+    />
+
+    <div v-if="props.withTime" :class="dateRangePickerTimesStyles()">
+      <div
+        role="group"
+        :aria-labelledby="startLabelId"
+        :class="dateRangePickerTimeStyles()"
       >
-        <animate-presence mode="wait" :initial="false">
-          <motion.p
-            :key="status + helperText"
-            :class="helperStyles({ status })"
-            :initial="{ opacity: 0, y: -4 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :exit="{ opacity: 0, y: 4 }"
-            :transition="{ duration: 0.12, ease: 'easeInOut', delay: 0.1 }"
-          >
-            {{ helperText }}
-          </motion.p>
-        </animate-presence>
-      </motion.div>
-    </animate-presence>
-
-    <teleport to="body">
-      <animate-presence>
-        <motion.div
-          v-if="active"
-          data-matcha-overlay
-          class="w-max"
-          :initial="{ opacity: 0 }"
-          :animate="{ opacity: 1 }"
-          :exit="{ opacity: 0 }"
-          :transition="{ duration: 0.15, ease: 'easeInOut' }"
-          :style="positionStyles"
-        >
-          <div ref="refElement">
-            <motion.div
-              :initial="{ y: 4, scale: 0.96, opacity: 0 }"
-              :animate="{ y: 0, scale: 1, opacity: 1 }"
-              :exit="{ opacity: 0, scale: 0.96 }"
-              :transition="{ duration: 0.15, ease: 'easeInOut' }"
-              :class="panelStyles()"
-            >
-              <div class="flex items-stretch gap-3">
-                <mt-calendar
-                  :year="viewYear"
-                  :month="viewMonth"
-                  :start-of-week="props.startOfWeek"
-                  :is-date-disabled="props.isDateDisabled"
-                  :range-start="model.start"
-                  :range-end="model.end"
-                  :range-hover="rangeHover"
-                  @update:model-value="onDayPick"
-                  @day-hover="onDayHover"
-                  @day-leave="rangeHover = null"
-                />
-
-                <div v-if="props.withTime" class="flex gap-3">
-                  <div class="flex flex-col items-center gap-1">
-                    <span :class="sectionLabelStyles()">Start</span>
-                    <mt-time-wheel
-                      v-model="startTime"
-                      :hour-cycle="24"
-                      :with-seconds="props.withSeconds"
-                      :disabled="!model.start"
-                    />
-                  </div>
-                  <div class="flex flex-col items-center gap-1">
-                    <span :class="sectionLabelStyles()">End</span>
-                    <mt-time-wheel
-                      v-model="endTime"
-                      :hour-cycle="24"
-                      :with-seconds="props.withSeconds"
-                      :disabled="!model.end"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div :class="footerStyles()">
-                <mt-button variant="tertiary" size="sm" @click="clear">
-                  Clear
-                </mt-button>
-                <mt-button variant="primary" size="sm" @click="handleLeave">
-                  Done
-                </mt-button>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-      </animate-presence>
-    </teleport>
-  </div>
+        <span :id="startLabelId" :class="datePickerSectionLabelStyles()">
+          {{ t.start }}
+        </span>
+        <time-wheel
+          v-model="startTime"
+          :hour-cycle="hourCycle"
+          :with-seconds="props.withSeconds"
+          :minute-step="props.minuteStep"
+          :second-step="props.secondStep"
+          :locale="locale"
+          :disabled="!range.start"
+        />
+      </div>
+      <div
+        role="group"
+        :aria-labelledby="endLabelId"
+        :class="dateRangePickerTimeStyles()"
+      >
+        <span :id="endLabelId" :class="datePickerSectionLabelStyles()">
+          {{ t.end }}
+        </span>
+        <time-wheel
+          v-model="endTime"
+          :hour-cycle="hourCycle"
+          :with-seconds="props.withSeconds"
+          :minute-step="props.minuteStep"
+          :second-step="props.secondStep"
+          :locale="locale"
+          :disabled="!range.end"
+        />
+      </div>
+    </div>
+  </date-picker-shell>
 </template>
 
 <script setup lang="ts">
-  import { AnimatePresence, motion } from "motion-v";
-  import { usePosition } from "~/composables";
-  import { MtIcon } from "../Icon";
-  import { MtButton } from "../Button";
-  import { MtCalendar } from "../Calendar";
-  import { MtTimeWheel } from "../DatePicker";
-  import type {
-    MtDateRange,
-    MtDateRangePickerProps,
-  } from "./DateRangePicker.types";
   import {
-    triggerStyles,
-    triggerValueStyles,
-    triggerIconStyles,
-    closeIconStyles,
-    labelStyles,
-    helperStyles,
-    panelStyles,
-    sectionLabelStyles,
-    footerStyles,
+    Time,
+    toCalendarDate,
+    type CalendarDate,
+    type DateValue,
+  } from "@internationalized/date";
+  import { getLocaleHourCycle, useLocale, useMessages } from "~/composables";
+  import { MtRangeCalendar, type MtDateRange } from "../RangeCalendar";
+  import DatePickerShell from "../DatePicker/DatePickerShell.component.vue";
+  import TimeWheel from "../DatePicker/TimeWheel.component.vue";
+  import {
+    datePickerCalendarStyles,
+    datePickerSectionLabelStyles,
   } from "../DatePicker/DatePicker.styles";
   import {
-    formatDate,
-    timePartsOf,
-    withTimeParts,
-    startOfDay,
-    type MtTimeParts,
+    buildDateValue,
+    clampDateValue,
+    formatDateRange,
+    formatDateValue,
+    getDefaultFormatOptions,
+    getTimeOf,
+    toIsoString,
   } from "../DatePicker/DatePicker.utils";
+  import type {
+    MtDateRangePickerProps,
+    MtDateRangePickerSlots,
+  } from "./DateRangePicker.types";
+  import { DATE_RANGE_PICKER_MESSAGES } from "./DateRangePicker.messages";
+  import {
+    dateRangePickerPresetsStyles,
+    dateRangePickerTimeStyles,
+    dateRangePickerTimesStyles,
+  } from "./DateRangePicker.styles";
 
-  const props = defineProps<MtDateRangePickerProps>();
-
-  const model = defineModel<MtDateRange>({
-    default: () => ({ start: null, end: null }),
+  const props = withDefaults(defineProps<MtDateRangePickerProps>(), {
+    defaultValue: undefined,
+    numberOfMonths: 2,
   });
 
-  const {
-    active,
-    styles: positionStyles,
-    refElement,
-    handleOpen,
-    handleLeave,
-  } = usePosition({ direction: props.direction ?? "bottom" });
+  const slots = defineSlots<MtDateRangePickerSlots>();
 
-  const triggerRef = ref<HTMLElement>();
+  const model = defineModel<MtDateRange>();
 
-  const rangeHover = ref<Date | null>(null);
+  const open = defineModel<boolean>("open", { default: false });
 
-  const draftStartTime = ref<MtTimeParts>(timePartsOf(model.value.start));
+  if (model.value === undefined && props.defaultValue !== undefined) {
+    model.value = props.defaultValue;
+  }
 
-  const draftEndTime = ref<MtTimeParts>(timePartsOf(model.value.end));
+  const shellRef =
+    useTemplateRef<InstanceType<typeof DatePickerShell>>("shell");
 
-  const status = computed(() => {
-    if (props.disabled) return "disabled";
+  const startLabelId = useId();
+  const endLabelId = useId();
 
-    return props.status ?? "default";
-  });
+  const t = useMessages("dateRangePicker", DATE_RANGE_PICKER_MESSAGES, () => ({
+    placeholder: props.placeholder,
+    clear: props.clearLabel,
+    done: props.doneLabel,
+    dialogLabel: props.dialogLabel,
+    start: props.startLabel,
+    end: props.endLabel,
+  }));
 
-  const size = computed(() => props.size ?? "md");
+  const { locale: configLocale } = useLocale();
 
-  const helperText = computed(() => {
-    if (status.value === "error") return props.errorText ?? "";
+  const locale = computed(() => props.locale ?? configLocale.value);
 
-    return props.helperText ?? "";
-  });
-
-  const hasValue = computed(() => !!model.value.start || !!model.value.end);
-
-  const formatBound = (date: Date | null) =>
-    formatDate(date, {
-      withTime: props.withTime,
-      withSeconds: props.withSeconds,
-    });
-
-  const displayValue = computed(() => {
-    const { start, end } = model.value;
-
-    if (start && end) return `${formatBound(start)}  –  ${formatBound(end)}`;
-    if (start) return `${formatBound(start)}  –  …`;
-
-    return props.placeholder ?? "Select range";
-  });
-
-  const viewBase = computed(
-    () => model.value.start ?? model.value.end ?? new Date(),
+  const hourCycle = computed(
+    () => props.hourCycle ?? getLocaleHourCycle(locale.value),
   );
 
-  const viewYear = computed(() => viewBase.value.getFullYear());
+  const range = computed<MtDateRange>(
+    () => model.value ?? { start: null, end: null },
+  );
 
-  const viewMonth = computed(() => viewBase.value.getMonth());
+  const hasValue = computed(() => !!range.value.start || !!range.value.end);
 
-  const startTime = computed<MtTimeParts>({
-    get: () =>
-      model.value.start ? timePartsOf(model.value.start) : draftStartTime.value,
-    set: (parts) => {
-      draftStartTime.value = parts;
+  const valueOptions = computed(() => ({
+    withTime: props.withTime,
+    timeZone: props.timeZone,
+  }));
 
-      if (!model.value.start) return;
+  const getDefaultStartTime = () => props.defaultStartTime ?? new Time(0, 0);
 
-      model.value = {
-        ...model.value,
-        start: withTimeParts(model.value.start, parts),
-      };
+  const getDefaultEndTime = () =>
+    props.defaultEndTime ?? new Time(23, 59, props.withSeconds ? 59 : 0);
+
+  const draftStartTime = shallowRef<Time>(
+    getTimeOf(range.value.start) ?? getDefaultStartTime(),
+  );
+
+  const draftEndTime = shallowRef<Time>(
+    getTimeOf(range.value.end) ?? getDefaultEndTime(),
+  );
+
+  const toDay = (value: DateValue | null) =>
+    value ? toCalendarDate(value) : null;
+
+  const buildBound = (date: CalendarDate | null, timeOfDay: Time) => {
+    if (!date) return null;
+
+    const value = buildDateValue(date, timeOfDay, valueOptions.value);
+
+    return clampDateValue(
+      value,
+      props.minValue,
+      props.maxValue,
+      valueOptions.value,
+    );
+  };
+
+  const commit = (
+    startDate: CalendarDate | null,
+    endDate: CalendarDate | null,
+  ) => {
+    const start = buildBound(startDate, draftStartTime.value);
+    let end = buildBound(endDate, draftEndTime.value);
+
+    if (start && end && end.compare(start) < 0) end = start;
+
+    model.value = { start, end };
+  };
+
+  const syncDraftTimes = () => {
+    draftStartTime.value = getTimeOf(range.value.start) ?? draftStartTime.value;
+    draftEndTime.value = getTimeOf(range.value.end) ?? draftEndTime.value;
+  };
+
+  const startTime = computed<Time>({
+    get: () => getTimeOf(range.value.start) ?? draftStartTime.value,
+    set: (value) => {
+      syncDraftTimes();
+      draftStartTime.value = value;
+
+      if (range.value.start) {
+        commit(toDay(range.value.start), toDay(range.value.end));
+      }
     },
   });
 
-  const endTime = computed<MtTimeParts>({
-    get: () =>
-      model.value.end ? timePartsOf(model.value.end) : draftEndTime.value,
-    set: (parts) => {
-      draftEndTime.value = parts;
+  const endTime = computed<Time>({
+    get: () => getTimeOf(range.value.end) ?? draftEndTime.value,
+    set: (value) => {
+      syncDraftTimes();
+      draftEndTime.value = value;
 
-      if (!model.value.end) return;
-
-      model.value = {
-        ...model.value,
-        end: withTimeParts(model.value.end, parts),
-      };
+      if (range.value.end) {
+        commit(toDay(range.value.start), toDay(range.value.end));
+      }
     },
   });
 
-  const onDayPick = (date: Date | null | undefined) => {
-    if (!date) return;
+  const formatOptions = computed(
+    () =>
+      props.formatOptions ??
+      getDefaultFormatOptions({
+        withTime: props.withTime,
+        withSeconds: props.withSeconds,
+        hourCycle: hourCycle.value,
+      }),
+  );
 
-    const { start, end } = model.value;
+  const displayValue = computed(() => {
+    const { start, end } = range.value;
 
-    if (!start || end) {
-      model.value = {
-        start: withTimeParts(date, draftStartTime.value),
-        end: null,
-      };
-      return;
+    if (start && end) {
+      return formatDateRange(start, end, locale.value, formatOptions.value);
     }
 
-    const dateIsEarlier = startOfDay(date) <= startOfDay(start);
-    const earlier = dateIsEarlier ? date : start;
-    const later = dateIsEarlier ? start : date;
+    if (start) {
+      return `${formatDateValue(start, locale.value, formatOptions.value)} – …`;
+    }
 
-    model.value = {
-      start: withTimeParts(earlier, draftStartTime.value),
-      end: withTimeParts(later, draftEndTime.value),
-    };
+    return t.value.placeholder;
+  });
 
-    rangeHover.value = null;
+  const hiddenInputs = computed(() => {
+    if (!props.name) return [];
 
-    if (!props.withTime && props.closeOnSelect) handleLeave();
+    const { start, end } = range.value;
+
+    return [
+      { name: `${props.name}[start]`, value: start ? toIsoString(start) : "" },
+      { name: `${props.name}[end]`, value: end ? toIsoString(end) : "" },
+    ];
+  });
+
+  const onRangePick = (value: MtDateRange | undefined) => {
+    syncDraftTimes();
+
+    const startDate = toDay(value?.start ?? null);
+    const endDate = toDay(value?.end ?? null);
+
+    commit(startDate, endDate);
+
+    if (startDate && endDate && !props.withTime && props.closeOnSelect) {
+      shellRef.value?.close();
+    }
   };
 
-  const onDayHover = (date: Date) => {
-    if (model.value.start && !model.value.end) rangeHover.value = date;
-  };
-
-  const onTriggerClick = (event: MouseEvent | KeyboardEvent) => {
-    if (props.disabled) return;
-
-    handleOpen(event as MouseEvent);
+  const setRange = (value: MtDateRange) => {
+    syncDraftTimes();
+    commit(toDay(value.start), toDay(value.end));
   };
 
   const clear = () => {
     model.value = { start: null, end: null };
-    rangeHover.value = null;
-
-    draftStartTime.value = { hour: 0, minute: 0, second: 0 };
-    draftEndTime.value = { hour: 0, minute: 0, second: 0 };
+    draftStartTime.value = getDefaultStartTime();
+    draftEndTime.value = getDefaultEndTime();
   };
 
-  watch(active, (isActive) => {
-    if (isActive) {
-      draftStartTime.value = timePartsOf(model.value.start);
-      draftEndTime.value = timePartsOf(model.value.end);
-    } else {
-      rangeHover.value = null;
-    }
+  watch(open, (isOpen) => {
+    if (!isOpen) return;
+
+    draftStartTime.value =
+      getTimeOf(range.value.start) ?? getDefaultStartTime();
+    draftEndTime.value = getTimeOf(range.value.end) ?? getDefaultEndTime();
   });
 
-  const onDocClick = (event: MouseEvent) => {
-    if (!active.value) return;
+  const focus = () => shellRef.value?.focus();
 
-    const target = event.target as Node;
+  const el = computed(() => shellRef.value?.el);
 
-    const clickedInside =
-      refElement.value?.contains(target) || triggerRef.value?.contains(target);
-
-    if (!clickedInside) handleLeave();
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (active.value && event.key === "Escape") handleLeave();
-  };
-
-  onMounted(() => {
-    window.addEventListener("click", onDocClick);
-    window.addEventListener("keydown", onKeyDown);
-  });
-
-  onUnmounted(() => {
-    window.removeEventListener("click", onDocClick);
-    window.removeEventListener("keydown", onKeyDown);
-  });
+  defineExpose({ focus, el });
 </script>

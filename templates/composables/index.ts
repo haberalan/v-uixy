@@ -1,3 +1,4 @@
+export * from "./useCalendar";
 export * from "./useConfig";
 export * from "./useDelayedOpen";
 export * from "./useDismissableLayer";
@@ -15,4 +16,5 @@ export * from "./useNumberFormat";
 export * from "./useOverlayLayer";
 export * from "./usePosition";
 export * from "./useRovingFocus";
+export * from "./useTimeSegments";
 export * from "./useTriggerElement";
