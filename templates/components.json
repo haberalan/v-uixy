@@ -192,6 +192,12 @@
       "composables": ["useOverlayLayer", "useGpuAcceleration"]
     },
     {
+      "name": "NativeSelect",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useInputValidation"]
+    },
+    {
       "name": "NumberField",
       "related-components": ["Icon", "Label", "Field"],
       "packages": [],
@@ -297,6 +303,12 @@
       "related-components": [],
       "packages": ["motion-v"],
       "composables": []
+    },
+    {
+      "name": "TagsInput",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Textarea",
