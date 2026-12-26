@@ -8,7 +8,7 @@
     },
     {
       "name": "Alert",
-      "related-components": ["Button", "Icon", "Card"],
+      "related-components": ["Button", "Icon", "IconButton", "Card"],
       "packages": ["motion-v", "uuid"],
       "composables": []
     },

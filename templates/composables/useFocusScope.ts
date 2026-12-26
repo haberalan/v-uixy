@@ -61,6 +61,7 @@ export function useFocusScope(
   options: UseFocusScopeOptions,
 ): UseFocusScopeReturn {
   let isActive = false;
+  let isDisposed = false;
   let previouslyFocused: HTMLElement | null = null;
   let activeContainer: HTMLElement | null = null;
   let listeningOn: HTMLElement | null = null;
@@ -191,6 +192,7 @@ export function useFocusScope(
     if (!el) return;
 
     if (isActive) {
+      activeContainer = el;
       listenOn(el);
       return;
     }
@@ -198,7 +200,10 @@ export function useFocusScope(
     await nextTick();
 
     const stillWanted =
-      !isActive && Boolean(toValue(options.enabled)) && container.value === el;
+      !isDisposed &&
+      !isActive &&
+      Boolean(toValue(options.enabled)) &&
+      container.value === el;
 
     if (stillWanted) activate(el);
   };
@@ -210,6 +215,7 @@ export function useFocusScope(
   });
 
   onScopeDispose(() => {
+    isDisposed = true;
     deactivate();
     stopListening();
   });

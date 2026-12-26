@@ -290,7 +290,10 @@ export function useTimeSegments(
     typing.value = null;
 
     if (segment.value === null) {
-      setSegment(type, direction > 0 ? segment.min : segment.max);
+      setSegment(
+        type,
+        direction > 0 ? segment.min : (segment.options.at(-1) ?? segment.max),
+      );
       return;
     }
 
@@ -330,13 +333,20 @@ export function useTimeSegments(
     if (isFinished) options.onSegmentComplete?.(type);
   };
 
+  const clearSegment = (type: MtTimeSegmentType) => {
+    if (type === "dayPeriod" && parts.value.hour !== null) return;
+
+    typing.value = null;
+    setSegment(type, null);
+  };
+
   const deleteBackward = (type: MtTimeSegmentType) => {
     const segment = getSegment(type);
 
     if (!segment) return;
 
     if (type === "dayPeriod") {
-      setSegment(type, null);
+      clearSegment(type);
       return;
     }
 
@@ -419,8 +429,7 @@ export function useTimeSegments(
         break;
       case "Delete":
         if (!clearable) return;
-        typing.value = null;
-        setSegment(type, null);
+        clearSegment(type);
         break;
       default:
         if (event.key.length !== 1 || !handleCharacter(type, event.key)) {
@@ -441,8 +450,7 @@ export function useTimeSegments(
     if (event.inputType === "deleteContentBackward") {
       deleteBackward(type);
     } else if (event.inputType.startsWith("delete")) {
-      typing.value = null;
-      setSegment(type, null);
+      clearSegment(type);
     } else if (event.data) {
       for (const character of event.data) handleCharacter(type, character);
     }

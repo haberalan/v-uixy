@@ -24,7 +24,7 @@ export interface MtFieldContext {
   required: ComputedRef<boolean>;
   disabled: ComputedRef<boolean>;
   size: ComputedRef<MtSize>;
-  setControlId: (id: string | undefined) => void;
+  setControlId: (owner: string, id: string | undefined) => void;
 }
 
 export interface CreateFieldContextOptions {
@@ -77,10 +77,11 @@ export function createFieldContext(
   options: CreateFieldContextOptions = {},
 ): MtFieldContext {
   const baseId = useId();
-  const controlId = ref<string>();
+  const controls = ref<{ owner: string; id: string }[]>([]);
 
   const id = computed(
-    () => controlId.value ?? toValue(options.id) ?? `${baseId}-control`,
+    () =>
+      controls.value.at(-1)?.id ?? toValue(options.id) ?? `${baseId}-control`,
   );
   const labelId = computed(() => `${baseId}-label`);
   const descriptionId = computed(() => `${baseId}-description`);
@@ -104,8 +105,12 @@ export function createFieldContext(
     required: computed(() => Boolean(toValue(options.required))),
     disabled: computed(() => Boolean(toValue(options.disabled))),
     size: computed(() => toValue(options.size) ?? "md"),
-    setControlId: (value) => {
-      controlId.value = value;
+    setControlId: (owner, value) => {
+      const others = controls.value.filter(
+        (control) => control.owner !== owner,
+      );
+
+      controls.value = value ? [...others, { owner, id: value }] : others;
     },
   };
 }
@@ -127,10 +132,10 @@ export function useFormField(
   const explicitId = computed(() => toValue(options.id) || undefined);
 
   if (field) {
-    watch(explicitId, (value) => field.setControlId(value), {
+    watch(explicitId, (value) => field.setControlId(ownId, value), {
       immediate: true,
     });
-    onScopeDispose(() => field.setControlId(undefined));
+    onScopeDispose(() => field.setControlId(ownId, undefined));
   }
 
   const id = computed(() => explicitId.value ?? field?.id.value ?? ownId);

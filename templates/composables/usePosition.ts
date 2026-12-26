@@ -212,19 +212,29 @@ export function usePosition({
 
   let resizeObserver: ResizeObserver | null = null;
 
+  const onScroll = (event: Event) => {
+    const isInsidePanel =
+      event.target instanceof Node && refElement.value?.contains(event.target);
+
+    if (!isInsidePanel) updatePosition();
+  };
+
   const stopTracking = () => {
     resizeObserver?.disconnect();
     resizeObserver = null;
     window.removeEventListener("resize", updatePosition);
-    window.removeEventListener("scroll", updatePosition, true);
+    window.removeEventListener("scroll", onScroll, true);
   };
 
   const startTracking = () => {
-    resizeObserver = new ResizeObserver(updatePosition);
-    if (target.value) resizeObserver.observe(target.value);
-    if (refElement.value) resizeObserver.observe(refElement.value);
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(updatePosition);
+      if (target.value) resizeObserver.observe(target.value);
+      if (refElement.value) resizeObserver.observe(refElement.value);
+    }
+
     window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("scroll", onScroll, true);
   };
 
   const sync = () => {

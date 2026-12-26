@@ -183,6 +183,8 @@ export function useListbox<T>(
     event: KeyboardEvent,
     keydownOptions: UseListboxKeydownOptions = {},
   ): boolean => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return false;
+
     const { homeEnd = true, typeahead: withTypeahead = false } = keydownOptions;
 
     const actions: Record<string, () => void> = {
