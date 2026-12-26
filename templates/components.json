@@ -74,9 +74,9 @@
     },
     {
       "name": "ColorPicker",
-      "related-components": ["Card"],
+      "related-components": ["IconButton", "Label"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Combobox",
@@ -131,9 +131,14 @@
     },
     {
       "name": "FileUpload",
-      "related-components": ["Icon", "Button", "IconButton"],
-      "packages": ["motion-v"],
-      "composables": []
+      "related-components": ["Icon", "Button", "IconButton", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages"
+      ]
     },
     {
       "name": "Icon",

@@ -1,4 +1,15 @@
 import MtColorPicker from "./ColorPicker.component.vue";
-import type { MtColorPickerProps } from "./ColorPicker.types";
+import type {
+  MtColorFormat,
+  MtColorPickerExposed,
+  MtColorPickerProps,
+} from "./ColorPicker.types";
+import type { MtColorPickerMessages } from "./ColorPicker.messages";
 
-export { MtColorPicker, type MtColorPickerProps };
+export {
+  MtColorPicker,
+  type MtColorFormat,
+  type MtColorPickerExposed,
+  type MtColorPickerMessages,
+  type MtColorPickerProps,
+};
