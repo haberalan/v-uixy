@@ -352,9 +352,17 @@
     },
     {
       "name": "Table",
-      "related-components": ["Card", "Checkbox", "Icon", "Skeleton", "Popover"],
+      "related-components": [
+        "Button",
+        "Checkbox",
+        "Icon",
+        "Pagination",
+        "Popover",
+        "Select",
+        "Skeleton"
+      ],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs", "useLocale", "useMessages"]
     },
     {
       "name": "TableOfContents",

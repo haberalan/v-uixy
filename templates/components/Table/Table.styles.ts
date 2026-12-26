@@ -1,22 +1,53 @@
 import styles from "~/utils/styles";
 
-export const scrollAreaStyles = styles("scrollbar w-full overflow-x-auto", {
-  scrollY: {
-    true: "overflow-y-auto",
-    false: "",
+export const tableRootStyles = styles("flex w-full flex-col text-foreground", {
+  variant: {
+    card: "gap-1 rounded-2 border border-border bg-background p-1",
+    plain: "gap-2",
   },
 });
+
+export const toolbarStyles = styles("flex flex-wrap items-center gap-2", {
+  variant: {
+    card: "p-1",
+    plain: "",
+  },
+});
+
+export const toolbarContentStyles = styles(
+  "flex min-w-0 flex-1 flex-wrap items-center gap-2",
+);
+
+export const columnToggleListStyles = styles("flex min-w-40 flex-col gap-2");
+
+export const frameStyles = styles(
+  "isolate w-full overflow-clip rounded-2 border border-border bg-surface",
+);
+
+export const scrollAreaStyles = styles(
+  "scrollbar w-full focus-ring-inset rounded-2",
+  {
+    scrollX: {
+      true: "overflow-x-auto",
+      false: "overflow-x-clip",
+    },
+    scrollY: {
+      true: "overflow-y-auto",
+      false: "",
+    },
+  },
+);
 
 export const tableStyles = styles(
   "w-full caption-bottom border-separate border-spacing-0 text-xs",
 );
 
 export const captionStyles = styles(
-  "px-4 py-3 text-left text-xs text-gray-600 dark:text-gray-500",
+  "px-4 py-3 text-left text-xs text-muted-foreground",
 );
 
 export const thStyles = styles(
-  "whitespace-nowrap border-b border-gray-300 bg-white align-middle text-xs font-500 text-gray-600 dark:border-gray-900 dark:bg-gray-1000 dark:text-gray-500",
+  "whitespace-nowrap border-b border-border bg-surface align-middle text-xs font-500 text-muted-foreground",
   {
     align: {
       left: "text-left",
@@ -28,7 +59,7 @@ export const thStyles = styles(
       comfortable: "h-10 px-4",
     },
     sticky: {
-      true: "sticky top-0 z-10",
+      true: "sticky top-[var(--matcha-table-sticky-top,0px)] z-10",
       false: "",
     },
   },
@@ -45,40 +76,53 @@ export const thLabelStyles = styles("flex min-w-0 flex-1 items-center gap-1", {
 });
 
 export const sortButtonStyles = styles(
-  "inline-flex cursor-pointer select-none items-center gap-1 transition-colors hover:text-black dark:hover:text-white",
+  "-mx-1 inline-flex cursor-pointer select-none items-center gap-1 rounded-1 px-1 py-0.5 font-500 transition-colors focus-ring hover:text-foreground motion-reduce:transition-none",
 );
 
-export const sortIconStyles = styles(
-  "h-3.5 w-3.5 shrink-0 text-gray-500 dark:text-gray-600",
-  {
-    active: {
-      true: "text-black dark:text-white",
-      false: "",
-    },
+export const sortIconStyles = styles("size-3.5 shrink-0", {
+  active: {
+    true: "text-foreground",
+    false: "text-muted-foreground",
   },
-);
+});
 
 export const filterTriggerStyles = styles(
-  "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-1 transition-colors hover:bg-gray-200 dark:hover:bg-gray-800",
+  "relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-1 transition-colors focus-ring hover:bg-accent hover:text-accent-foreground motion-reduce:transition-none",
   {
     active: {
-      true: "text-black dark:text-white",
-      false: "text-gray-500 dark:text-gray-600",
+      true: "text-foreground",
+      false: "text-muted-foreground",
     },
   },
+);
+
+export const filterIndicatorStyles = styles(
+  "absolute top-0.5 right-0.5 size-1.5 rounded-full bg-foreground",
 );
 
 export const filterPanelStyles = styles("flex w-56 flex-col gap-2 p-2");
 
-export const rowStyles = styles("transition-colors", {
-  selected: {
-    true: "bg-gray-100 dark:bg-gray-900",
-    false: "hover:bg-gray-100 dark:hover:bg-gray-900",
+export const filterActionsStyles = styles("grid grid-cols-2 gap-2");
+
+export const tbodyStyles = styles("", {
+  refreshing: {
+    true: "opacity-50 transition-opacity motion-reduce:transition-none",
+    false: "",
   },
 });
 
+export const rowStyles = styles(
+  "transition-colors motion-reduce:transition-none",
+  {
+    selected: {
+      true: "bg-muted",
+      false: "hover:bg-muted/60",
+    },
+  },
+);
+
 export const tdStyles = styles(
-  "border-b border-gray-300 align-middle text-gray-900 dark:border-gray-900 dark:text-gray-100",
+  "border-b border-border align-middle text-foreground",
   {
     align: {
       left: "text-left",
@@ -89,6 +133,10 @@ export const tdStyles = styles(
       compact: "px-3 py-2",
       comfortable: "px-4 py-3",
     },
+    rowHeader: {
+      true: "font-500",
+      false: "font-400",
+    },
     last: {
       true: "border-b-0",
       false: "",
@@ -96,8 +144,10 @@ export const tdStyles = styles(
   },
 );
 
+export const selectionCellStyles = styles("w-11");
+
 export const footerCellStyles = styles(
-  "border-t border-gray-300 bg-gray-100 align-middle font-500 text-gray-800 dark:border-gray-900 dark:bg-gray-900 dark:text-gray-300",
+  "border-t border-border bg-muted align-middle font-500 text-foreground",
   {
     align: {
       left: "text-left",
@@ -112,29 +162,27 @@ export const footerCellStyles = styles(
 );
 
 export const emptyStyles = styles(
-  "flex flex-col items-center justify-center gap-2 py-16 text-xs text-gray-500 dark:text-gray-500",
+  "flex flex-col items-center justify-center gap-2 py-16 text-xs text-muted-foreground",
 );
 
-export const paginationBarStyles = styles(
-  "flex flex-wrap items-center justify-between gap-3 px-2 pt-1 pb-0 text-xs",
-);
-
-export const paginationInfoStyles = styles(
-  "text-xs text-gray-600 dark:text-gray-500",
-);
-
-export const paginationControlsStyles = styles("flex items-center gap-1");
-
-export const paginationButtonStyles = styles(
-  "flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-1 px-1.5 text-xs transition-colors hover:bg-gray-200 disabled:pointer-events-none disabled:cursor-default disabled:text-gray-400 dark:hover:bg-gray-800 dark:disabled:text-gray-700",
+export const footerStyles = styles(
+  "flex flex-wrap items-center justify-between gap-3 text-xs",
   {
-    active: {
-      true: "bg-gray-800 text-gray-100 hover:bg-gray-700 dark:bg-gray-300 dark:text-black dark:hover:bg-gray-200",
-      false: "text-gray-800 dark:text-gray-300",
+    variant: {
+      card: "px-2 pb-0.5",
+      plain: "",
     },
   },
 );
 
-export const paginationEllipsisStyles = styles(
-  "flex h-6 min-w-6 items-center justify-center text-gray-500 dark:text-gray-600",
+export const footerInfoStyles = styles(
+  "flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground",
+);
+
+export const footerControlsStyles = styles(
+  "flex flex-wrap items-center gap-x-4 gap-y-2",
+);
+
+export const pageSizeStyles = styles(
+  "flex items-center gap-2 text-muted-foreground",
 );
