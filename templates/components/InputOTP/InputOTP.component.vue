@@ -175,8 +175,18 @@
 
   const cells = ref<string[]>(toCells(sanitize(model.value)));
 
+  let verifyRequest = 0;
+
+  const cancelVerify = () => {
+    verifyRequest += 1;
+    verifying.value = false;
+  };
+
   watch(model, (code) => {
-    if (code !== cells.value.join("")) cells.value = toCells(sanitize(code));
+    if (code === cells.value.join("")) return;
+
+    cancelVerify();
+    cells.value = toCells(sanitize(code));
   });
 
   watch(length, () => {
@@ -184,7 +194,7 @@
   });
 
   const showsError = computed(() => {
-    if (props.disabled) return false;
+    if (disabled.value) return false;
 
     return rejected.value || (props.status === "error" && !!props.errorText);
   });
@@ -197,7 +207,7 @@
 
   const messageStatus = computed(() => {
     if (showsError.value) return "error";
-    if (props.status === "valid" && !props.disabled) return "valid";
+    if (props.status === "valid" && !disabled.value) return "valid";
 
     return "default";
   });
@@ -270,15 +280,28 @@
   const verify = async (code: string) => {
     if (!props.verify) return;
 
+    verifyRequest += 1;
     verifying.value = true;
+
+    const request = verifyRequest;
 
     let accepted = false;
 
     try {
       accepted = await props.verify(code);
-    } finally {
+    } catch (error) {
+      if (request !== verifyRequest) return;
+
+      if (import.meta.dev) console.error("[MtInputOTP] verify failed", error);
+
       verifying.value = false;
+      emits("verifyError", error);
+      return;
     }
+
+    if (request !== verifyRequest) return;
+
+    verifying.value = false;
 
     if (accepted) return;
 
@@ -407,6 +430,7 @@
   };
 
   const clear = () => {
+    cancelVerify();
     cells.value = toCells("");
     model.value = "";
     rejected.value = false;
@@ -415,6 +439,8 @@
   onMounted(() => {
     if (props.autoFocus) focusCell(0);
   });
+
+  onBeforeUnmount(cancelVerify);
 
   defineExpose({ focus, clear, el: groupRef });
 </script>

@@ -190,7 +190,7 @@
   const isDragging = computed(() => dragDepth.value > 0);
 
   const showsError = computed(() => {
-    if (props.disabled) return false;
+    if (disabled.value) return false;
 
     return (
       lastError.value !== null ||
@@ -206,7 +206,7 @@
 
   const messageStatus = computed(() => {
     if (showsError.value) return "error";
-    if (props.status === "valid" && !props.disabled) return "valid";
+    if (props.status === "valid" && !disabled.value) return "valid";
 
     return "default";
   });

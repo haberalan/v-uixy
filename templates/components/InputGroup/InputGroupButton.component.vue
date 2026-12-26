@@ -2,7 +2,7 @@
   <button
     v-bind="attrs"
     :type="props.type ?? 'button'"
-    :disabled="props.disabled"
+    :disabled="disabled"
     :aria-label="iconOnly ? props.label : undefined"
     :class="
       inputGroupButtonStyles(
@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-  import { useForwardedAttrs } from "~/composables";
+  import { useFieldContext, useForwardedAttrs } from "~/composables";
   import { MtIcon } from "../Icon";
   import { useInputGroupContext } from "./InputGroup.context";
   import type {
@@ -42,6 +42,12 @@
   const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
   const group = useInputGroupContext();
+
+  const field = useFieldContext();
+
+  const disabled = computed(
+    () => props.disabled || Boolean(field?.disabled.value),
+  );
 
   const size = computed(() => group?.size.value ?? "md");
 

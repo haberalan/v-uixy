@@ -86,7 +86,7 @@
   const counterId = useId();
 
   const showsError = computed(
-    () => props.status === "error" && !props.disabled && !!props.errorText,
+    () => props.status === "error" && !disabled.value && !!props.errorText,
   );
 
   const message = computed(() =>
@@ -95,7 +95,7 @@
 
   const messageStatus = computed(() => {
     if (showsError.value) return "error";
-    if (props.status === "valid" && !props.disabled) return "valid";
+    if (props.status === "valid" && !disabled.value) return "valid";
 
     return "default";
   });
@@ -189,9 +189,11 @@
       parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
     const padding =
       parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const lineHeight =
+      parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
     const contentHeight = el.scrollHeight + borders;
     const maxHeight = props.maxRows
-      ? props.maxRows * parseFloat(style.lineHeight) + padding + borders
+      ? props.maxRows * lineHeight + padding + borders
       : Infinity;
 
     el.style.height = `${Math.min(contentHeight, maxHeight)}px`;
@@ -199,8 +201,24 @@
   };
 
   watch(
-    [model, () => props.autoresize, () => props.maxRows, () => props.rows],
+    [
+      model,
+      size,
+      () => props.autoresize,
+      () => props.maxRows,
+      () => props.rows,
+    ],
     () => nextTick(resize),
+  );
+
+  watch(
+    () => props.autoresize,
+    (autoresize) => {
+      if (autoresize || !textareaRef.value) return;
+
+      textareaRef.value.style.height = "";
+      textareaRef.value.style.overflowY = "";
+    },
   );
 
   const focus = () => textareaRef.value?.focus({ preventScroll: true });

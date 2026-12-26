@@ -20,6 +20,7 @@ export interface MtInputOTPProps {
 
 export interface MtInputOTPEmits {
   (event: "complete", code: string): void;
+  (event: "verifyError", error: unknown): void;
 }
 
 export interface MtInputOTPSlots {

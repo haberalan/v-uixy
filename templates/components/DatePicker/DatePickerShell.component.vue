@@ -195,7 +195,7 @@
     useTriggerElement();
 
   const showsError = computed(
-    () => props.status === "error" && !props.disabled && !!props.errorText,
+    () => props.status === "error" && !disabled.value && !!props.errorText,
   );
 
   const message = computed(() =>
@@ -204,7 +204,7 @@
 
   const messageStatus = computed(() => {
     if (showsError.value) return "error";
-    if (props.status === "valid" && !props.disabled) return "valid";
+    if (props.status === "valid" && !disabled.value) return "valid";
 
     return "default";
   });

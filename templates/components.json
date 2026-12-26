@@ -76,7 +76,7 @@
       "name": "ColorPicker",
       "related-components": ["IconButton", "Label"],
       "packages": [],
-      "composables": ["useForwardedAttrs", "useMessages"]
+      "composables": ["useFormField", "useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Combobox",

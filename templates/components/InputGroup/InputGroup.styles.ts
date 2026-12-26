@@ -3,7 +3,7 @@ import styles from "~/utils/styles";
 export const inputGroupStyles = styles([
   "group/input-group flex min-w-0 items-center",
   "has-[[data-slot=control][data-status=valid]:enabled:not([aria-invalid=true])]:border-success",
-  "has-[[data-slot=control][aria-invalid=true]]:border-destructive",
+  "has-[[data-slot=control][aria-invalid=true]:enabled]:border-destructive",
   "has-[[data-slot=control]:disabled]:cursor-not-allowed has-[[data-slot=control]:disabled]:bg-muted has-[[data-slot=control]:disabled]:text-muted-foreground",
   "has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:items-stretch",
   "has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:items-stretch",

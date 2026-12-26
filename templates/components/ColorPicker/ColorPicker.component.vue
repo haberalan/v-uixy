@@ -2,28 +2,31 @@
   <div
     ref="root"
     v-bind="attrs"
+    :id="id"
     role="group"
-    :aria-labelledby="props.label ? labelId : undefined"
+    :aria-labelledby="labelledBy"
+    :aria-describedby="describedBy"
+    :aria-disabled="disabled || undefined"
     :class="colorPickerStyles(rootClass)"
     :style="rootStyle"
-    :data-disabled="props.disabled || undefined"
+    :data-disabled="disabled || undefined"
   >
-    <mt-label v-if="props.label" :id="labelId" :disabled="props.disabled">
+    <mt-label v-if="props.label" :id="labelId" :disabled="disabled">
       {{ props.label }}
     </mt-label>
 
     <div
       ref="area"
       role="slider"
-      :tabindex="props.disabled ? -1 : 0"
+      :tabindex="disabled ? -1 : 0"
       :aria-label="t.area"
       :aria-roledescription="t.areaRoleDescription"
       :aria-valuenow="Math.round(saturation)"
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuetext="areaValueText"
-      :aria-disabled="props.disabled || undefined"
-      :class="colorPickerAreaStyles({ disabled: props.disabled })"
+      :aria-disabled="disabled || undefined"
+      :class="colorPickerAreaStyles({ disabled })"
       :style="areaStyle"
       @pointerdown="onAreaPointerDown"
       @pointermove="onAreaPointerMove"
@@ -40,7 +43,7 @@
         max="360"
         step="1"
         :value="Math.round(hue)"
-        :disabled="props.disabled"
+        :disabled="disabled"
         :aria-label="t.hue"
         :aria-valuetext="hueValueText"
         :class="colorPickerSliderStyles()"
@@ -54,7 +57,7 @@
         max="100"
         step="1"
         :value="Math.round(alpha * 100)"
-        :disabled="props.disabled"
+        :disabled="disabled"
         :aria-label="t.alpha"
         :aria-valuetext="`${Math.round(alpha * 100)}%`"
         :class="colorPickerSliderStyles()"
@@ -66,14 +69,14 @@
     <div :class="colorPickerFooterStyles()">
       <div
         aria-hidden="true"
-        :class="colorPickerSwatchPreviewStyles({ disabled: props.disabled })"
+        :class="colorPickerSwatchPreviewStyles({ disabled })"
         :style="{ background: layeredBackground(cssColor) }"
       />
       <input
         type="text"
         :value="formattedValue"
         :aria-label="t.value"
-        :disabled="props.disabled"
+        :disabled="disabled"
         spellcheck="false"
         autocomplete="off"
         :class="colorPickerInputStyles({ format: props.format })"
@@ -86,7 +89,7 @@
         size="md"
         variant="ghost"
         :label="t.eyeDropper"
-        :disabled="props.disabled"
+        :disabled="disabled"
         @click="pickFromScreen"
       />
     </div>
@@ -103,7 +106,7 @@
         type="button"
         :aria-label="swatch"
         :aria-pressed="isCurrentSwatch(swatch)"
-        :disabled="props.disabled"
+        :disabled="disabled"
         :class="colorPickerSwatchStyles({ selected: isCurrentSwatch(swatch) })"
         :style="{ background: layeredBackground(swatch) }"
         @click="applySwatch(swatch)"
@@ -115,13 +118,19 @@
       type="hidden"
       :name="props.name"
       :value="formattedValue"
-      :disabled="props.disabled"
+      :disabled="disabled"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { formatMessage, useForwardedAttrs, useMessages } from "~/composables";
+  import {
+    formatMessage,
+    provideFieldContext,
+    useFormField,
+    useForwardedAttrs,
+    useMessages,
+  } from "~/composables";
   import { MtIconButton } from "../IconButton";
   import { MtLabel } from "../Label";
   import type { MtColorPickerProps } from "./ColorPicker.types";
@@ -174,6 +183,25 @@
   const areaRef = useTemplateRef<HTMLElement>("area");
 
   const labelId = useId();
+
+  const {
+    id,
+    describedBy,
+    disabled,
+    labelId: fieldLabelId,
+  } = useFormField({
+    id: () => attrs.value.id as string | undefined,
+    disabled: () => props.disabled,
+    describedBy: () => attrs.value["aria-describedby"] as string | undefined,
+  });
+
+  provideFieldContext(null);
+
+  const labelledBy = computed(
+    () =>
+      (props.label ? labelId : fieldLabelId.value) ??
+      (attrs.value["aria-labelledby"] as string | undefined),
+  );
 
   const t = useMessages("colorPicker", COLOR_PICKER_MESSAGES);
 
@@ -280,7 +308,7 @@
   };
 
   const onAreaPointerDown = (event: PointerEvent) => {
-    if (props.disabled || event.button !== 0) return;
+    if (disabled.value || event.button !== 0) return;
 
     event.preventDefault();
     areaRef.value?.focus();
@@ -298,7 +326,7 @@
   };
 
   const onAreaKeydown = (event: KeyboardEvent) => {
-    if (props.disabled) return;
+    if (disabled.value) return;
 
     const step = event.shiftKey ? 10 : 1;
     let nextSaturation = Math.round(saturation.value);
