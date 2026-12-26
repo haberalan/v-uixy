@@ -70,7 +70,7 @@
       "name": "Checkbox",
       "related-components": ["Icon"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "ColorPicker",

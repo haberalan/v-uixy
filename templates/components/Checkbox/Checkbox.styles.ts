@@ -1,31 +1,50 @@
 import styles from "~/utils/styles";
 
-export const checkboxStyles = styles("flex items-center gap-2");
-
-export const inputStyles = styles(
-  "size-4 cursor-pointer appearance-none rounded-1 border border-black transition-all duration-150 ease-in-out checked:bg-black hover:bg-gray-300 checked:hover:bg-gray-800 disabled:pointer-events-none disabled:border-gray-500 disabled:bg-gray-300 checked:disabled:bg-gray-500 dark:border-gray-100 dark:checked:bg-gray-100 dark:hover:bg-gray-800 dark:checked:hover:bg-gray-200 dark:disabled:border-gray-600 dark:disabled:bg-gray-900 dark:checked:disabled:bg-gray-600",
+export const checkboxStyles = styles(
+  "inline-flex items-center gap-2 text-foreground",
   {
-    indeterminate: {
-      true: "bg-black hover:bg-gray-800 disabled:bg-gray-300 dark:bg-gray-100 dark:hover:bg-gray-200 dark:disabled:bg-gray-900",
+    disabled: {
+      true: "cursor-not-allowed opacity-50",
       false: "",
     },
   },
 );
 
-export const iconStyles = styles("h-3 w-3", {
-  disabled: {
-    true: "text-gray-500",
-    false: "",
+export const controlStyles = styles(
+  "relative inline-flex shrink-0 items-center justify-center",
+);
+
+export const inputStyles = styles(
+  "focus-ring cursor-pointer appearance-none rounded-1 border border-foreground bg-transparent transition-colors duration-150 ease-in-out hover:bg-accent checked:bg-foreground checked:hover:bg-primary indeterminate:bg-foreground indeterminate:hover:bg-primary disabled:pointer-events-none motion-reduce:transition-none",
+  {
+    size: {
+      sm: "size-3.5",
+      md: "size-4",
+      lg: "size-5",
+    },
+    invalid: {
+      true: "border-destructive",
+      false: "",
+    },
   },
-  checked: {
-    true: "dark:text-black text-white",
-    false: "text-transparent",
+);
+
+export const indicatorStyles = styles(
+  "pointer-events-none absolute inset-0 flex items-center justify-center",
+);
+
+export const iconStyles = styles("text-background", {
+  size: {
+    sm: "size-2.5",
+    md: "size-3",
+    lg: "size-4",
   },
 });
 
-export const labelStyles = styles("text-xs", {
-  disabled: {
-    true: "text-gray-500 dark:text-gray-600",
-    false: "",
+export const labelStyles = styles("", {
+  size: {
+    sm: "text-xs",
+    md: "text-sm",
+    lg: "text-md",
   },
 });
