@@ -1,35 +1,26 @@
 import styles from "~/utils/styles";
 
 export const segmentedTrackStyles = styles(
-  "relative inline-flex items-center gap-1 rounded-1 bg-gray-200 p-0.5 dark:bg-gray-900",
+  "relative isolate inline-flex items-center gap-1 rounded-1 bg-muted p-0.5",
   {
     fullWidth: {
       true: "flex w-full",
-      false: "",
-    },
-    disabled: {
-      true: "pointer-events-none opacity-50",
-      false: "",
+      false: "w-fit",
     },
   },
 );
 
 export const segmentStyles = styles(
-  "relative flex items-center justify-center rounded-1 font-500 cursor-pointer select-none transition-colors duration-150 ease-in-out outline-offset-1 outline-gray-300 dark:outline-gray-800",
+  "focus-ring relative flex cursor-pointer items-center justify-center rounded-1 font-500 select-none transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
   {
     size: {
-      sm: "px-2.5 py-1 text-xs",
-      md: "px-3 py-1 text-sm",
-      lg: "px-4 py-1.5 text-sm",
+      sm: "h-6 px-2.5 text-xs",
+      md: "h-7 px-3 text-sm",
+      lg: "h-9 px-4 text-sm",
     },
     selected: {
-      true: "text-black dark:text-white",
-      false:
-        "text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-gray-100",
-    },
-    disabled: {
-      true: "cursor-not-allowed text-gray-400 hover:text-gray-400 dark:text-gray-700 dark:hover:text-gray-700",
-      false: "",
+      true: "text-foreground",
+      false: "text-foreground/60 hover:text-foreground",
     },
     fullWidth: {
       true: "flex-1",
@@ -39,7 +30,7 @@ export const segmentStyles = styles(
 );
 
 export const segmentPillStyles = styles(
-  "absolute inset-0 rounded-1 bg-white shadow-xs dark:bg-gray-700",
+  "absolute inset-0 rounded-1 bg-surface shadow-xs dark:bg-foreground/20",
 );
 
 export const segmentContentStyles = styles(

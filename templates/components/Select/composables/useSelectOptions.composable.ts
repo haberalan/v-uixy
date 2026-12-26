@@ -79,7 +79,6 @@ export const useSelectOptions = (options: UseSelectOptionsOptions) => {
       autoExpanded: new Set(),
     };
 
-    // A parent that matches keeps all its children; a match deeper down keeps and expands its ancestors.
     const visit = (
       option: MtSelectOptionType,
       ancestorMatches: boolean,

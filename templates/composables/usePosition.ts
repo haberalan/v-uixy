@@ -65,7 +65,6 @@ export function usePosition({
     return "bottom";
   };
 
-  // Keeps the panel from shrinking while it is open, e.g. when a search hides the widest option.
   let widestWidth = 0;
 
   const updatePosition = () => {
@@ -100,9 +99,7 @@ export function usePosition({
     const available = side.value === "top" ? above : below;
     const visibleHeight = fitHeight ? Math.min(height, available) : height;
     const top =
-      side.value === "top"
-        ? rect.top - gap - visibleHeight
-        : rect.bottom + gap;
+      side.value === "top" ? rect.top - gap - visibleHeight : rect.bottom + gap;
 
     const left =
       align === "start" ? rect.left : rect.left + rect.width / 2 - width / 2;

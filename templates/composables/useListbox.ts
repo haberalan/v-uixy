@@ -159,7 +159,6 @@ export function useListbox<T>(
       typeaheadBuffer = "";
     }, TYPEAHEAD_RESET_MS);
 
-    // APG: typing the same letter repeatedly cycles through the items starting with it.
     const isRepeated = [...typeaheadBuffer].every(
       (char) => char === typeaheadBuffer[0],
     );
@@ -229,7 +228,6 @@ export function useListbox<T>(
 
     const optionRect = option.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
-    // Rects shrink while an opening panel is scaled, scrollTop does not.
     const scale = containerRect.height / container.offsetHeight || 1;
 
     if (optionRect.top < containerRect.top) {

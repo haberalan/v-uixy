@@ -153,7 +153,6 @@ export function useFocusScope(
   const restore = (target: HTMLElement) => {
     focusElement(target);
 
-    // A trigger behind a closing modal can still be inert for one frame.
     if (document.activeElement !== target) {
       requestAnimationFrame(() => focusElement(target));
     }

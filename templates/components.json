@@ -267,9 +267,9 @@
     },
     {
       "name": "SegmentedControl",
-      "related-components": ["Icon"],
+      "related-components": ["Icon", "ToggleGroup"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Select",
@@ -373,9 +373,20 @@
     },
     {
       "name": "Toggle",
-      "related-components": ["Icon"],
+      "related-components": ["Icon", "ToggleGroup"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "ToggleGroup",
+      "related-components": ["Toggle"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useRovingFocus"
+      ]
     },
     {
       "name": "Tooltip",

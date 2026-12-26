@@ -12,3 +12,4 @@ export * from "./useMessages";
 export * from "./useNumberFormat";
 export * from "./useOverlayLayer";
 export * from "./usePosition";
+export * from "./useRovingFocus";

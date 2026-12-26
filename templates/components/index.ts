@@ -54,4 +54,5 @@ export * from "./Theme";
 export * from "./TimePicker";
 export * from "./Toast";
 export * from "./Toggle";
+export * from "./ToggleGroup";
 export * from "./Tooltip";

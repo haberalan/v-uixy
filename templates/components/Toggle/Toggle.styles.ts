@@ -1,20 +1,30 @@
 import styles from "~/utils/styles";
 
 export const toggleStyles = styles(
-  "border flex items-center justify-center gap-2 min-w-[32px] w-fit px-1 py-1 rounded-1 transition-all ease-in-out duration-150",
+  "focus-ring inline-flex w-fit shrink-0 cursor-pointer items-center justify-center gap-1 rounded-1 border transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
   {
     variant: {
-      primary: "border-transparent",
-      secondary: "border-gray-300 dark:border-gray-900",
+      default: "border-transparent",
+      outline: "border-border",
     },
-    toggled: {
-      true: "bg-gray-200 dark:bg-gray-900 text-black dark:text-gray-300",
-      false:
-        "hover:bg-gray-200 dark:hover:bg-gray-900 text-gray-600 hover:text-black dark:hover:text-gray-300",
+    size: {
+      sm: "h-7 min-w-7 px-1 text-xs",
+      md: "h-8 min-w-8 px-1 text-sm",
+      lg: "h-10 min-w-10 px-2 text-sm",
     },
-    disabled: {
-      true: "pointer-events-none text-gray-400 border-gray-200 dark:text-gray-800 dark:border-gray-800",
-      false: "cursor-pointer",
+    pressed: {
+      true: "bg-muted text-foreground",
+      false: "text-muted-foreground hover:bg-muted hover:text-foreground",
     },
-  }
+  },
 );
+
+export const toggleLabelStyles = styles("px-1");
+
+export const toggleIconStyles = styles("shrink-0", {
+  size: {
+    sm: "size-4",
+    md: "size-6",
+    lg: "size-6",
+  },
+});
