@@ -109,6 +109,12 @@
       "composables": ["useForwardedAttrs"]
     },
     {
+      "name": "Field",
+      "related-components": ["Label"],
+      "packages": ["motion-v"],
+      "composables": ["useFormField", "useForwardedAttrs"]
+    },
+    {
       "name": "FileUpload",
       "related-components": ["Icon", "Button", "IconButton"],
       "packages": ["motion-v"],
@@ -149,6 +155,12 @@
       "related-components": [],
       "packages": [],
       "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "Label",
+      "related-components": [],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Link",
