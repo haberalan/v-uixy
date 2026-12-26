@@ -19,6 +19,7 @@ export * from "./DateRangePicker";
 export * from "./Empty";
 export * from "./Field";
 export * from "./FileUpload";
+export * from "./HoverCard";
 export * from "./Icon";
 export * from "./IconButton";
 export * from "./Input";

@@ -1,4 +1,5 @@
 export * from "./useConfig";
+export * from "./useDelayedOpen";
 export * from "./useDismissableLayer";
 export * from "./useFilter";
 export * from "./useFocusScope";
@@ -9,7 +10,9 @@ export * from "./useInputValidation";
 export * from "./useListbox";
 export * from "./useLocale";
 export * from "./useMessages";
+export * from "./useNestedOverlays";
 export * from "./useNumberFormat";
 export * from "./useOverlayLayer";
 export * from "./usePosition";
 export * from "./useRovingFocus";
+export * from "./useTriggerElement";

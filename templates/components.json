@@ -141,6 +141,19 @@
       ]
     },
     {
+      "name": "HoverCard",
+      "related-components": [],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDelayedOpen",
+        "useDismissableLayer",
+        "useForwardedAttrs",
+        "usePosition",
+        "useTriggerElement"
+      ]
+    },
+    {
       "name": "Icon",
       "related-components": [],
       "packages": [],
@@ -238,8 +251,16 @@
     {
       "name": "Popover",
       "related-components": [],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFocusScope",
+        "useForwardedAttrs",
+        "useNestedOverlays",
+        "usePosition",
+        "useTriggerElement"
+      ]
     },
     {
       "name": "Progress",
@@ -397,7 +418,14 @@
       "name": "Tooltip",
       "related-components": [],
       "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "composables": [
+        "useConfig",
+        "useDelayedOpen",
+        "useDismissableLayer",
+        "useForwardedAttrs",
+        "usePosition",
+        "useTriggerElement"
+      ]
     }
   ]
 }

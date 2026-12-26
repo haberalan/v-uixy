@@ -1,98 +1,218 @@
 <template>
-  <slot name="trigger" @click="handleOpen" />
+  <slot name="trigger" :props="triggerProps" :open="isOpen" :close="close" />
   <teleport to="body">
-    <animate-presence>
-      <motion.div
-        v-if="active"
+    <transition
+      v-bind="popoverTransition"
+      :css="!shouldReduceMotion"
+      @before-leave="markClosed"
+    >
+      <div
+        v-if="isOpen"
+        :id="contentId"
+        ref="contentRef"
+        role="dialog"
+        tabindex="-1"
         data-matcha-overlay
-        :initial="{ opacity: 0 }"
-        :animate="{ opacity: 1 }"
-        :exit="{ opacity: 0 }"
-        :transition="{ duration: 0.15, ease: 'easeInOut' }"
-        :style="styles"
+        data-state="open"
+        :data-side="side"
+        :data-align="props.align"
+        :aria-label="props.label"
+        :aria-labelledby="props.label ? undefined : triggerElement?.id"
+        :class="popoverStyles(rootClass)"
+        :style="[rootStyle, positionStyles]"
+        v-bind="attrs"
+        @keydown="onContentKeydown"
+        @click="onContentClick"
       >
-        <div ref="refElement">
-          <motion.div
-            :initial="{ y: 4, scale: 0.8 }"
-            :animate="{ y: 0, scale: 1 }"
-            :exit="{ opacity: 0, scale: 0.8 }"
-            :transition="{ duration: 0.15, ease: 'easeInOut' }"
-          >
-            <slot :close="handleLeave" />
-          </motion.div>
-        </div>
-      </motion.div>
-    </animate-presence>
+        <slot :close="close" />
+      </div>
+    </transition>
   </teleport>
 </template>
 
 <script setup lang="ts">
-  import { AnimatePresence, motion } from "motion-v";
-  import { usePosition } from "~/composables";
-  import { onWatcherCleanup } from "vue";
-  import type { MtPopoverProps } from "./Popover.types";
+  import {
+    getOverlaysAbove,
+    getTabbables,
+    useDismissableLayer,
+    useFocusScope,
+    useForwardedAttrs,
+    usePosition,
+    useShouldReduceMotion,
+    useTriggerElement,
+  } from "~/composables";
+  import type {
+    MtPopoverProps,
+    MtPopoverSlots,
+    MtPopoverTriggerProps,
+  } from "./Popover.types";
+  import { popoverStyles, popoverTransition } from "./Popover.styles";
 
-  const props = defineProps<MtPopoverProps>();
-
-  const POPOVER_GROUP_EVENT = "matcha:popover-group-open";
-  const instanceId = useId();
-
-  const { active, handleOpen, handleLeave, styles, refElement } = usePosition({
-    direction: props.direction ?? "bottom",
-    align: props.align ?? "center",
+  const props = withDefaults(defineProps<MtPopoverProps>(), {
+    side: "bottom",
+    align: "center",
+    sideOffset: 6,
   });
 
-  const handleClickOutside = (e: MouseEvent) => {
-    if (
-      refElement.value &&
-      (!refElement.value.contains(e.target as Node) || props.closeOnClick)
-    )
-      handleLeave();
+  defineSlots<MtPopoverSlots>();
+
+  const open = defineModel<boolean>("open", { default: false });
+
+  defineOptions({
+    inheritAttrs: false,
+  });
+
+  const GROUP_EVENT = "matcha:popover-group-open";
+
+  interface GroupEventDetail {
+    id: string;
+    group: string;
+  }
+
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const shouldReduceMotion = useShouldReduceMotion();
+
+  const instanceId = useId();
+  const triggerId = useId();
+  const contentId = useId();
+
+  const { element: triggerElement, setElement: setTriggerElement } =
+    useTriggerElement();
+
+  const isOpen = computed(() => open.value);
+
+  let restoreFocusOnClose = true;
+
+  const {
+    styles: positionStyles,
+    refElement: contentRef,
+    side,
+    zIndex,
+    isTop,
+    isPositioned,
+  } = usePosition({
+    trigger: triggerElement,
+    open: isOpen,
+    direction: () => props.side,
+    align: () => props.align,
+    gap: () => props.sideOffset,
+  });
+
+  useFocusScope(contentRef, {
+    enabled: () => isOpen.value && isPositioned.value,
+    trap: () => props.trapFocus,
+    restoreFocus: () => restoreFocusOnClose,
+  });
+
+  const setOpen = (value: boolean, restoreFocus = true) => {
+    restoreFocusOnClose = restoreFocus;
+    open.value = value;
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") handleLeave();
+  const close = () => setOpen(false);
+
+  const toggle = (event: MouseEvent) => {
+    if (!triggerElement.value && event.currentTarget instanceof HTMLElement) {
+      triggerElement.value = event.currentTarget;
+    }
+
+    setOpen(!open.value);
   };
 
-  watch(
-    () => active.value,
-    (isActive, prevVal) => {
-      if (prevVal) return;
+  useDismissableLayer({
+    enabled: isOpen,
+    isTop,
+    elements: () => [
+      triggerElement.value,
+      contentRef.value,
+      ...getOverlaysAbove(zIndex.value, contentRef.value),
+    ],
+    onEscape: close,
+    onPointerDownOutside: () => setOpen(false, false),
+  });
 
-      if (isActive && props.group) {
-        window.dispatchEvent(
-          new CustomEvent(POPOVER_GROUP_EVENT, { detail: { id: instanceId } }),
-        );
-      }
+  const focusAfterTrigger = () => {
+    const trigger = triggerElement.value;
+    const content = contentRef.value;
 
-      requestAnimationFrame(() => {
-        window.addEventListener("click", handleClickOutside);
-        window.addEventListener("keydown", handleKeyDown);
-      });
+    if (!trigger) return;
 
-      onWatcherCleanup(() => {
-        window.removeEventListener("click", handleClickOutside);
-        window.removeEventListener("keydown", handleKeyDown);
-      });
-    },
-  );
+    const pageTabbables = getTabbables(document.body).filter(
+      (el) => !content?.contains(el),
+    );
+    const next = pageTabbables[pageTabbables.indexOf(trigger) + 1];
 
-  const handleGroupOpen = (e: Event) => {
-    const event = e as CustomEvent<{ id: string }>;
-    if (event.detail.id !== instanceId) handleLeave();
+    (next ?? trigger).focus();
+  };
+
+  const onContentKeydown = (event: KeyboardEvent) => {
+    const content = contentRef.value;
+
+    if (event.key !== "Tab" || props.trapFocus || !content) return;
+
+    const tabbables = getTabbables(content);
+    const active = document.activeElement;
+
+    const isLeavingForward =
+      !event.shiftKey &&
+      (tabbables.length === 0 || active === tabbables.at(-1));
+
+    const isLeavingBackward =
+      event.shiftKey &&
+      (tabbables.length === 0 || active === tabbables[0] || active === content);
+
+    if (isLeavingForward) {
+      event.preventDefault();
+      setOpen(false, false);
+      focusAfterTrigger();
+    } else if (isLeavingBackward) {
+      event.preventDefault();
+      close();
+    }
+  };
+
+  const onContentClick = () => {
+    if (props.closeOnClick) close();
+  };
+
+  const markClosed = (el: Element) => {
+    (el as HTMLElement).dataset.state = "closed";
+  };
+
+  const triggerProps = computed<MtPopoverTriggerProps>(() => ({
+    ref: setTriggerElement,
+    id: triggerId,
+    "aria-haspopup": "dialog",
+    "aria-expanded": isOpen.value,
+    "aria-controls": isOpen.value ? contentId : undefined,
+    "data-state": isOpen.value ? "open" : "closed",
+    onClick: toggle,
+  }));
+
+  watch(isOpen, (value) => {
+    if (!value || !props.group) return;
+
+    const detail: GroupEventDetail = { id: instanceId, group: props.group };
+
+    window.dispatchEvent(new CustomEvent(GROUP_EVENT, { detail }));
+  });
+
+  const onGroupOpen = (event: Event) => {
+    const { id, group } = (event as CustomEvent<GroupEventDetail>).detail;
+
+    if (props.group && group === props.group && id !== instanceId) {
+      setOpen(false, false);
+    }
   };
 
   onMounted(() => {
-    if (props.group) {
-      window.addEventListener(POPOVER_GROUP_EVENT, handleGroupOpen);
-    }
+    window.addEventListener(GROUP_EVENT, onGroupOpen);
+
+    if (props.defaultOpen) open.value = true;
   });
 
-  onUnmounted(() => {
-    window.removeEventListener("click", handleClickOutside);
-    window.removeEventListener("keydown", handleKeyDown);
-    if (props.group) {
-      window.removeEventListener(POPOVER_GROUP_EVENT, handleGroupOpen);
-    }
+  onBeforeUnmount(() => {
+    window.removeEventListener(GROUP_EVENT, onGroupOpen);
   });
 </script>
