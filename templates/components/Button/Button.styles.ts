@@ -1,17 +1,20 @@
 import styles from "~/utils/styles";
 
 export const buttonStyles = styles(
-  "relative cursor-pointer font-500 transition-all duration-200 ease-in-out hover:shadow-xs flex items-center justify-center gap-2 disabled:pointer-events-none border border-transparent",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border border-transparent font-500 transition-all duration-200 ease-in-out focus-ring motion-reduce:transition-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[loading]:pointer-events-none",
   {
     variant: {
-      primary:
-        "bg-gray-800 hover:bg-gray-700 dark:hover:bg-gray-200 dark:bg-gray-300 text-gray-100 dark:text-black dark:disabled:bg-gray-400 dark:disabled:text-gray-500 disabled:text-gray-600",
+      default:
+        "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-xs",
       secondary:
-        "bg-gray-300 hover:bg-gray-200 dark:bg-gray-900 dark:hover:bg-gray-700 dark:text-gray-100 text-black dark:disabled:bg-gray-600 dark:disabled:text-gray-700 disabled:text-gray-500",
-      tertiary:
-        "bg-transparent border-solid border-gray-300 dark:border-gray-800 hover:bg-gray-200 dark:hover:bg-gray-800 text-black dark:text-gray-100 dark:disabled:border-gray-900 dark:disabled:text-gray-500 dark:disabled:bg-gray-800 disabled:bg-gray-300 disabled:text-gray-500 disabled:border-gray-400",
-      quaternary:
-        "dark:hover:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-800 disabled:text-gray-700",
+        "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground hover:shadow-xs",
+      outline:
+        "border-border bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+      ghost:
+        "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
+      link: "bg-transparent text-foreground underline-offset-4 hover:underline",
+      destructive:
+        "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:shadow-xs",
     },
     size: {
       sm: "h-7 px-4 text-button-sm",
@@ -25,16 +28,22 @@ export const buttonStyles = styles(
   },
 );
 
-export const iconStyles = styles("h-5 w-5 shrink-0", {
+export const contentStyles = styles(
+  "inline-flex items-center justify-center gap-2",
+);
+
+export const spinnerStyles = styles(
+  "absolute inset-0 flex items-center justify-center",
+);
+
+export const iconStyles = styles("", {
+  size: {
+    sm: "size-4",
+    md: "size-5",
+    lg: "size-5",
+  },
   position: {
     left: "-ml-2",
-    right: "order-1 -mr-2",
-  },
-});
-
-export const linkStyles = styles("", {
-  disabled: {
-    true: "pointer-events-none",
-    false: "",
+    right: "-mr-2",
   },
 });

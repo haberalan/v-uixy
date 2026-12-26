@@ -1,12 +1,12 @@
 import styles from "~/utils/styles";
 
 export const loaderStyles = styles(
-  "inline-block border-solid border-current border-b-transparent rounded-full animate-spin",
+  "inline-block shrink-0 animate-spin rounded-full border-solid border-current border-b-transparent motion-reduce:animate-[spin_1.5s_linear_infinite]",
   {
     size: {
-      sm: "border-2 h-4 w-4",
-      md: "border-4 h-8 w-8",
-      lg: "border-8 h-12 w-12",
+      sm: "size-4 border-2",
+      md: "size-8 border-4",
+      lg: "size-12 border-8",
     },
-  }
+  },
 );

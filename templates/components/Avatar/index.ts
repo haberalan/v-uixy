@@ -1,4 +1,15 @@
 import MtAvatar from "./Avatar.component.vue";
-import { type MtAvatarProps } from "./Avatar.types";
+import {
+  type MtAvatarFallbackSlotProps,
+  type MtAvatarProps,
+  type MtAvatarSlots,
+  type MtAvatarStatus,
+} from "./Avatar.types";
 
-export { MtAvatar, type MtAvatarProps };
+export {
+  MtAvatar,
+  type MtAvatarFallbackSlotProps,
+  type MtAvatarProps,
+  type MtAvatarSlots,
+  type MtAvatarStatus,
+};

@@ -1,5 +1,5 @@
 import styles from "~/utils/styles";
 
 export const skeletonStyles = styles(
-  "animate-pulse bg-gray-300 dark:bg-gray-900"
+  "animate-pulse rounded-1 bg-secondary motion-reduce:animate-none",
 );

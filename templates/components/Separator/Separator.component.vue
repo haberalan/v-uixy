@@ -1,22 +1,32 @@
 <template>
   <div
-    role="none"
-    :class="separatorStyles({ variant: props.variant }, $attrs.class as string)"
-    v-bind="filteredAttrs"
+    v-bind="attrs"
+    :role="props.decorative ? 'none' : 'separator'"
+    :aria-orientation="ariaOrientation"
+    :data-orientation="props.orientation"
+    :class="separatorStyles({ orientation: props.orientation }, rootClass)"
+    :style="rootStyle"
   />
 </template>
 
 <script setup lang="ts">
+  import { useForwardedAttrs } from "~/composables";
   import { separatorStyles } from "./Separator.styles";
-  import { type MtSeparatorProps } from "./Separator.types";
+  import type { MtSeparatorProps } from "./Separator.types";
 
-  const props = defineProps<MtSeparatorProps>();
-
-  const attrs = useAttrs();
-
-  const filteredAttrs = computed(() => {
-    const { class: _, ...rest } = attrs;
-
-    return rest;
+  const props = withDefaults(defineProps<MtSeparatorProps>(), {
+    orientation: "horizontal",
   });
+
+  defineOptions({
+    inheritAttrs: false,
+  });
+
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const ariaOrientation = computed(() =>
+    !props.decorative && props.orientation === "vertical"
+      ? "vertical"
+      : undefined,
+  );
 </script>

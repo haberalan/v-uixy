@@ -1,9 +1,23 @@
 <template>
-  <component v-if="iconComponent" :is="iconComponent" />
+  <component
+    :is="iconComponent"
+    v-bind="attrs"
+    :class="iconStyles({ size: props.size }, rootClass)"
+    :style="rootStyle"
+    :role="props.label ? 'img' : undefined"
+    :aria-label="props.label"
+    :aria-hidden="props.label ? undefined : 'true'"
+    focusable="false"
+  />
 </template>
 
 <script lang="ts">
-  import { defineAsyncComponent, h, type Component } from "vue";
+  import {
+    defineAsyncComponent,
+    h,
+    type Component,
+    type FunctionalComponent,
+  } from "vue";
   import { ICONS, type IconName } from "~/types/icons";
 
   type IconLoader = () => Promise<Component>;
@@ -24,22 +38,37 @@
     ]),
   );
 
-  const IconPlaceholder: Component = (_props, { attrs }) =>
-    h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", ...attrs });
+  const IconPlaceholder: FunctionalComponent = (_props, { attrs }) =>
+    h("svg", { viewBox: "0 0 24 24", ...attrs });
+
+  IconPlaceholder.props = ["error"];
 
   const asyncIconCache = new Map<string, Component>();
 
-  function getIconComponent(fileName: string): Component | null {
+  function getIconComponent(name: IconName): Component {
+    const fileName = ICONS[name];
     const cachedIcon = asyncIconCache.get(fileName);
     if (cachedIcon) return cachedIcon;
 
     const loader = loadersByFileName.get(fileName);
-    if (!loader) return null;
+
+    if (!loader) {
+      if (import.meta.dev) console.warn(`[MtIcon] unknown icon "${name}"`);
+      return IconPlaceholder;
+    }
 
     const asyncIcon = defineAsyncComponent({
       loader,
       loadingComponent: IconPlaceholder,
+      errorComponent: IconPlaceholder,
       delay: 0,
+      onError(_error, retry, fail, attempts) {
+        if (attempts <= 1) {
+          retry();
+        } else {
+          fail();
+        }
+      },
     });
 
     asyncIconCache.set(fileName, asyncIcon);
@@ -57,10 +86,19 @@
 </script>
 
 <script lang="ts" setup>
-  import { computed } from "vue";
+  import { useForwardedAttrs } from "~/composables";
   import type { MtIconProps } from "./Icon.types";
+  import { iconStyles } from "./Icon.styles";
 
-  const props = defineProps<MtIconProps>();
+  const props = withDefaults(defineProps<MtIconProps>(), {
+    size: "md",
+  });
 
-  const iconComponent = computed(() => getIconComponent(ICONS[props.name]));
+  defineOptions({
+    inheritAttrs: false,
+  });
+
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const iconComponent = computed(() => getIconComponent(props.name));
 </script>

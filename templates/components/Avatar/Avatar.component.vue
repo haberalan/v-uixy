@@ -1,57 +1,91 @@
 <template>
-  <div :class="avatarWrapperStyles({ variant }, $attrs.class as string)">
-    <p
-      v-if="show !== undefined && !show"
-      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs font-700"
+  <span
+    v-bind="attrs"
+    :role="status === 'loaded' ? undefined : 'img'"
+    :aria-label="status === 'loaded' ? undefined : props.alt"
+    :data-status="status"
+    :class="avatarStyles({ size: props.size, shape: props.shape }, rootClass)"
+    :style="rootStyle"
+  >
+    <span
+      v-if="status !== 'loaded'"
+      aria-hidden="true"
+      :class="avatarFallbackStyles()"
     >
-      {{ props.alt }}
-    </p>
+      <slot name="fallback" :initials="initials" :status="status">
+        {{ initials }}
+      </slot>
+    </span>
     <img
-      v-else-if="show !== undefined && show"
-      class="size-full"
-      :onError="handleError"
-      :class="avatarImageStyles({ show, variant })"
+      v-if="props.src && status !== 'error'"
+      ref="imageRef"
       :src="props.src"
       :alt="props.alt"
-      v-bind="filteredAttrs"
+      :loading="props.loading"
+      :class="avatarImageStyles({ loaded: status === 'loaded' })"
+      @load="status = 'loaded'"
+      @error="status = 'error'"
     />
-    <mt-skeleton
-      v-else
-      class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs font-700"
-    />
-  </div>
+  </span>
 </template>
 
 <script setup lang="ts">
-  import { MtSkeleton } from "../Skeleton";
-  import type { MtAvatarProps } from "./Avatar.types";
-  import { avatarWrapperStyles, avatarImageStyles } from "./Avatar.styles";
+  import { useForwardedAttrs } from "~/composables";
+  import {
+    avatarFallbackStyles,
+    avatarImageStyles,
+    avatarStyles,
+  } from "./Avatar.styles";
+  import type {
+    MtAvatarProps,
+    MtAvatarSlots,
+    MtAvatarStatus,
+  } from "./Avatar.types";
 
-  const props = defineProps<MtAvatarProps>();
+  const props = withDefaults(defineProps<MtAvatarProps>(), {
+    size: "md",
+    shape: "circle",
+  });
+
+  defineSlots<MtAvatarSlots>();
 
   defineOptions({
     inheritAttrs: false,
   });
 
-  const attrs = useAttrs();
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
-  const filteredAttrs = computed(() => {
-    const { class: _, ...rest } = attrs;
+  const imageRef = ref<HTMLImageElement>();
 
-    return rest;
-  });
+  const status = ref<MtAvatarStatus>(props.src ? "loading" : "error");
 
-  const show = ref<boolean>();
+  const initials = computed(() =>
+    props.alt
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word.charAt(0))
+      .slice(0, 2)
+      .join("")
+      .toUpperCase(),
+  );
 
-  const handleError = () => {
-    show.value = false;
+  const syncWithImage = () => {
+    const image = imageRef.value;
+
+    if (!image || !image.complete) return;
+
+    status.value = image.naturalWidth > 0 ? "loaded" : "error";
   };
 
   watch(
     () => props.src,
-    (src) => {
-      show.value = !!src;
+    async (src) => {
+      status.value = src ? "loading" : "error";
+
+      await nextTick();
+      syncWithImage();
     },
-    { immediate: true },
   );
+
+  onMounted(syncWithImage);
 </script>

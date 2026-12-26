@@ -1,34 +1,40 @@
 <template>
-  <mt-link v-if="props.link" v-bind="props.link">
-    <div :class="cardStyles($attrs.class as string)" v-bind="filteredAttrs">
-      <slot />
-    </div>
-  </mt-link>
-  <div
-    v-else
-    :class="cardStyles($attrs.class as string)"
-    v-bind="filteredAttrs"
+  <component
+    :is="props.link ? MtLink : props.as"
+    v-bind="bindings"
+    :class="cardStyles({ interactive: isInteractive }, rootClass)"
+    :style="rootStyle"
   >
     <slot />
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
+  import { useForwardedAttrs } from "~/composables";
   import { MtLink } from "../Link";
-  import { type MtCardProps } from "./Card.types";
   import { cardStyles } from "./Card.styles";
+  import type { MtCardProps, MtCardSlots } from "./Card.types";
 
-  const props = defineProps<MtCardProps>();
+  const props = withDefaults(defineProps<MtCardProps>(), {
+    as: "div",
+  });
+
+  defineSlots<MtCardSlots>();
 
   defineOptions({
     inheritAttrs: false,
   });
 
-  const attrs = useAttrs();
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
-  const filteredAttrs = computed(() => {
-    const { class: _, ...rest } = attrs;
+  const isInteractive = computed(
+    () => Boolean(props.link) || props.as === "button" || props.as === "a",
+  );
 
-    return rest;
+  const bindings = computed(() => {
+    if (props.link) return { raw: true, ...props.link, ...attrs.value };
+    if (props.as === "button") return { type: "button", ...attrs.value };
+
+    return attrs.value;
   });
 </script>

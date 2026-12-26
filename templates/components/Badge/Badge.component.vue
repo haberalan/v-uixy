@@ -1,91 +1,104 @@
 <template>
-  <mt-link
-    v-if="props.link"
-    data-badge
+  <component
+    :is="tag"
+    v-bind="rootBindings"
     :class="
-      linkStyles({
-        shape: props.shape,
-        disabled: !!props.disabled,
-      })
+      badgeStyles(
+        { variant, size: props.size, rounded: isRounded, interactive },
+        rootClass,
+      )
     "
-    :tabindex="props.disabled ? -1 : 0"
-    v-bind="{ ...props.link, ...filteredAttrs }"
+    :style="rootStyle"
+    :data-disabled="props.disabled || undefined"
+    data-badge
   >
-    <div
-      :class="
-        badgeStyles(
-          {
-            variant: props.variant,
-            size: props.size,
-            shape: props.shape,
-            clickable: !!props.link,
-          },
-          $attrs.class as string
-        )
-      "
-    >
-      <mt-icon
-        v-if="props.icon"
-        :name="props.icon"
-        :class="
-          iconStyles({
-            size: props.size,
-            position: props.iconPosition ?? 'left',
-          })
-        "
-      />
-      <slot />
-    </div>
-  </mt-link>
-  <template v-else>
-    <div
-      :tabindex="props.disabled || !$attrs.onClick ? -1 : 0"
-      :class="
-        badgeStyles(
-          {
-            variant: props.variant,
-            size: props.size,
-            shape: props.shape,
-            clickable: !!$attrs.onClick,
-          },
-          $attrs.class as string
-        )
-      "
-      data-badge
-      v-bind="filteredAttrs"
-    >
-      <mt-icon
-        v-if="props.icon"
-        :name="props.icon"
-        :class="
-          iconStyles({
-            size: props.size,
-            position: props.iconPosition ?? 'left',
-          })
-        "
-      />
-      <slot />
-    </div>
-  </template>
+    <mt-icon
+      v-if="props.icon"
+      :name="props.icon"
+      :class="iconStyles({ size: props.size, position: props.iconPosition })"
+    />
+    <slot />
+  </component>
 </template>
 
 <script setup lang="ts">
+  import { useForwardedAttrs } from "~/composables";
   import { MtLink } from "../Link";
   import { MtIcon } from "../Icon";
-  import type { MtBadgeProps } from "./Badge.types";
-  import { badgeStyles, linkStyles, iconStyles } from "./Badge.styles";
+  import type {
+    MtBadgeLegacyVariant,
+    MtBadgeProps,
+    MtBadgeSlots,
+    MtBadgeVariant,
+  } from "./Badge.types";
+  import { badgeStyles, iconStyles } from "./Badge.styles";
 
-  const props = defineProps<MtBadgeProps>();
+  const BADGE_VARIANTS: Record<
+    MtBadgeVariant | MtBadgeLegacyVariant,
+    MtBadgeVariant
+  > = {
+    default: "default",
+    secondary: "secondary",
+    outline: "outline",
+    destructive: "destructive",
+    success: "success",
+    warning: "warning",
+    primary: "default",
+    tertiary: "outline",
+  };
+
+  const props = withDefaults(defineProps<MtBadgeProps>(), {
+    variant: "default",
+    size: "md",
+    iconPosition: "left",
+  });
+
+  defineSlots<MtBadgeSlots>();
 
   defineOptions({
     inheritAttrs: false,
   });
 
-  const attrs = useAttrs();
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
-  const filteredAttrs = computed(() => {
-    const { class: _, ...rest } = attrs;
+  const variant = computed(() => BADGE_VARIANTS[props.variant]);
 
-    return rest;
+  const isRounded = computed(() => {
+    if (props.shape) return props.shape === "rounded";
+
+    return props.rounded;
+  });
+
+  const isClickable = computed(() => Boolean(attrs.value.onClick));
+
+  const tag = computed(() => {
+    if (props.link) return MtLink;
+    if (isClickable.value) return "button";
+
+    return "span";
+  });
+
+  const interactive = computed(
+    () => (Boolean(props.link) || isClickable.value) && !props.disabled,
+  );
+
+  const rootBindings = computed(() => {
+    if (props.link) {
+      return {
+        ...attrs.value,
+        ...props.link,
+        raw: true,
+        disabled: props.disabled,
+      };
+    }
+
+    if (isClickable.value) {
+      return { ...attrs.value, type: "button", disabled: props.disabled };
+    }
+
+    return {
+      ...attrs.value,
+      "aria-disabled": props.disabled || undefined,
+    };
   });
 </script>

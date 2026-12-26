@@ -1,27 +1,28 @@
 import styles from "~/utils/styles";
 
-export const avatarWrapperStyles = styles(
-  "relative flex w-fit items-center justify-center overflow-hidden bg-gray-200 text-black dark:bg-gray-900 dark:text-gray-100",
+export const avatarStyles = styles(
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-muted font-600 text-foreground",
   {
-    variant: {
-      rounded: "rounded-full",
-      squared: "rounded-2",
-      default: "",
+    size: {
+      sm: "size-6 text-[10px]",
+      md: "size-8 text-xs",
+      lg: "size-12 text-base",
+    },
+    shape: {
+      circle: "rounded-full",
+      square: "rounded-2",
     },
   },
 );
 
 export const avatarImageStyles = styles(
-  "flex aspect-square object-cover items-center overflow-hidden text-center text-[0]",
+  "absolute inset-0 size-full object-cover transition-opacity duration-150 motion-reduce:transition-none",
   {
-    show: {
-      true: "",
+    loaded: {
+      true: "opacity-100",
       false: "opacity-0",
-    },
-    variant: {
-      rounded: "rounded-full",
-      squared: "rounded-2",
-      default: "",
     },
   },
 );
+
+export const avatarFallbackStyles = styles("leading-none");

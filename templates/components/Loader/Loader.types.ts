@@ -1,3 +1,7 @@
+import type { MtSize } from "~/types/field";
+
 export interface MtLoaderProps {
-  size: "sm" | "md" | "lg";
+  size?: MtSize;
+  label?: string;
+  decorative?: boolean;
 }

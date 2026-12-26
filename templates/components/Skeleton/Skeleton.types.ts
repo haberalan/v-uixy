@@ -1,1 +1,1 @@
-export interface MtSkeletonProps {}
+export type MtSkeletonProps = Record<string, never>;
