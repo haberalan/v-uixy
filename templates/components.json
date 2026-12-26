@@ -73,6 +73,12 @@
       "composables": []
     },
     {
+      "name": "ConfigProvider",
+      "related-components": [],
+      "packages": ["motion-v"],
+      "composables": ["useConfig"]
+    },
+    {
       "name": "DatePicker",
       "related-components": ["Icon", "Button", "Calendar"],
       "packages": ["motion-v"],
