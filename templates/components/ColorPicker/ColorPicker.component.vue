@@ -1,287 +1,439 @@
 <template>
-  <mt-card class="p-2 flex flex-col gap-4">
+  <div
+    ref="root"
+    v-bind="attrs"
+    :id="id"
+    role="group"
+    :aria-labelledby="labelledBy"
+    :aria-describedby="describedBy"
+    :aria-disabled="disabled || undefined"
+    :class="colorPickerStyles(rootClass)"
+    :style="rootStyle"
+    :data-disabled="disabled || undefined"
+  >
+    <mt-label v-if="props.label" :id="labelId" :disabled="disabled">
+      {{ props.label }}
+    </mt-label>
+
     <div
-      ref="svRef"
-      class="relative cursor-crosshair overflow-hidden rounded-1 min-w-64 h-48"
-      :style="svBackgroundStyle"
-      @mousedown="onSvMouseDown"
-      @touchstart.prevent="onSvTouchStart"
+      ref="area"
+      role="slider"
+      :tabindex="disabled ? -1 : 0"
+      :aria-label="t.area"
+      :aria-roledescription="t.areaRoleDescription"
+      :aria-valuenow="Math.round(saturation)"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      :aria-valuetext="areaValueText"
+      :aria-disabled="disabled || undefined"
+      :class="colorPickerAreaStyles({ disabled })"
+      :style="areaStyle"
+      @pointerdown="onAreaPointerDown"
+      @pointermove="onAreaPointerMove"
+      @lostpointercapture="stopDragging"
+      @keydown="onAreaKeydown"
     >
-      <div
-        class="pointer-events-none absolute -mt-2 -ml-2 size-4 rounded-full border-2 shadow-sm transition-colors border-white"
-        :style="svHandleStyle"
-      />
+      <div :class="colorPickerThumbStyles()" :style="thumbStyle" />
     </div>
-    <div class="flex flex-col gap-4">
+
+    <div dir="ltr" :class="colorPickerSlidersStyles()">
       <input
         type="range"
         min="0"
         max="360"
         step="1"
-        v-model.number="hue"
-        :disabled="props.disabled"
-        class="h-2.5 w-full appearance-none rounded-full outline-none slider-color-picker border border-gray-300 dark:border-gray-900"
-        :style="hueSliderStyle"
+        :value="Math.round(hue)"
+        :disabled="disabled"
+        :aria-label="t.hue"
+        :aria-valuetext="hueValueText"
+        :class="colorPickerSliderStyles()"
+        :style="{ background: HUE_GRADIENT }"
+        @input="onHueInput"
       />
       <input
+        v-if="props.withAlpha"
         type="range"
         min="0"
         max="100"
         step="1"
-        v-model.number="alpha"
-        :disabled="props.disabled"
-        class="h-2.5 w-full appearance-none rounded-full outline-none slider-color-picker border border-gray-300 dark:border-gray-900"
-        :style="alphaSliderStyle"
+        :value="Math.round(alpha * 100)"
+        :disabled="disabled"
+        :aria-label="t.alpha"
+        :aria-valuetext="`${Math.round(alpha * 100)}%`"
+        :class="colorPickerSliderStyles()"
+        :style="alphaTrackStyle"
+        @input="onAlphaInput"
       />
     </div>
-    <div class="flex gap-2 items-center mt-2 justify-between">
-      <mt-card class="p-1">
-        <div
-          class="w-12 h-4 rounded-1 shadow-sm"
-          :style="{ backgroundColor: model }"
-        ></div>
-      </mt-card>
-      <p class="text-xs font-500">{{ model }}</p>
+
+    <div :class="colorPickerFooterStyles()">
+      <div
+        aria-hidden="true"
+        :class="colorPickerSwatchPreviewStyles({ disabled })"
+        :style="{ background: layeredBackground(cssColor) }"
+      />
+      <input
+        type="text"
+        :value="formattedValue"
+        :aria-label="t.value"
+        :disabled="disabled"
+        spellcheck="false"
+        autocomplete="off"
+        :class="colorPickerInputStyles({ format: props.format })"
+        @change="onValueChange"
+        @keydown.enter="onValueChange"
+      />
+      <mt-icon-button
+        v-if="showEyeDropper"
+        icon="drop"
+        size="md"
+        variant="ghost"
+        :label="t.eyeDropper"
+        :disabled="disabled"
+        @click="pickFromScreen"
+      />
     </div>
-  </mt-card>
+
+    <div
+      v-if="props.swatches?.length"
+      role="group"
+      :aria-label="t.swatches"
+      :class="colorPickerSwatchesStyles()"
+    >
+      <button
+        v-for="(swatch, index) in props.swatches"
+        :key="`${index}-${swatch}`"
+        type="button"
+        :aria-label="swatch"
+        :aria-pressed="isCurrentSwatch(swatch)"
+        :disabled="disabled"
+        :class="colorPickerSwatchStyles({ selected: isCurrentSwatch(swatch) })"
+        :style="{ background: layeredBackground(swatch) }"
+        @click="applySwatch(swatch)"
+      />
+    </div>
+
+    <input
+      v-if="props.name"
+      type="hidden"
+      :name="props.name"
+      :value="formattedValue"
+      :disabled="disabled"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
+  import {
+    formatMessage,
+    provideFieldContext,
+    useFormField,
+    useForwardedAttrs,
+    useMessages,
+  } from "~/composables";
+  import { MtIconButton } from "../IconButton";
+  import { MtLabel } from "../Label";
   import type { MtColorPickerProps } from "./ColorPicker.types";
-  import { MtCard } from "../Card";
+  import { COLOR_PICKER_MESSAGES } from "./ColorPicker.messages";
+  import {
+    CHECKERBOARD_BACKGROUND,
+    colorPickerAreaStyles,
+    colorPickerFooterStyles,
+    colorPickerInputStyles,
+    colorPickerSliderStyles,
+    colorPickerSlidersStyles,
+    colorPickerStyles,
+    colorPickerSwatchPreviewStyles,
+    colorPickerSwatchStyles,
+    colorPickerSwatchesStyles,
+    colorPickerThumbStyles,
+  } from "./ColorPicker.styles";
+  import {
+    formatColor,
+    hsvToRgb,
+    isSameColor,
+    parseColor,
+    rgbToHsv,
+    type MtRgba,
+  } from "./ColorPicker.utils";
 
-  const props = defineProps<MtColorPickerProps>();
+  interface EyeDropperInstance {
+    open: () => Promise<{ sRGBHex: string }>;
+  }
 
-  const model = defineModel<string>({ default: "#ff0000" });
+  type EyeDropperConstructor = new () => EyeDropperInstance;
 
-  const hue = ref(0);
-  const sat = ref(100);
-  const val = ref(100);
-  const alpha = ref(100);
+  const props = withDefaults(defineProps<MtColorPickerProps>(), {
+    defaultValue: "#ff0000",
+    format: "hex",
+  });
 
-  const clamp = (n: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, n));
+  const model = defineModel<string>();
 
-  const componentToHex = (c: number) => c.toString(16).padStart(2, "0");
+  defineOptions({
+    inheritAttrs: false,
+  });
 
-  const rgbToHex = (r: number, g: number, b: number) =>
-    `#${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}`;
+  const HUE_GRADIENT =
+    "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)";
 
-  const rgbToHex8 = (r: number, g: number, b: number, a: number) =>
-    `#${componentToHex(r)}${componentToHex(g)}${componentToHex(
-      b,
-    )}${componentToHex(clamp(a, 0, 255))}`;
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
 
-  const hexToRgbA = (
-    hex?: string,
-  ): {
-    r: number;
-    g: number;
-    b: number;
-    a: number;
-    hasAlpha: boolean;
-  } | null => {
-    if (!hex) return null;
-    const cleaned = hex.trim().replace(/^#/, "");
-    if (cleaned.length === 6) {
-      const r = parseInt(cleaned.slice(0, 2), 16);
-      const g = parseInt(cleaned.slice(2, 4), 16);
-      const b = parseInt(cleaned.slice(4, 6), 16);
-      return { r, g, b, a: 255, hasAlpha: false } as const;
-    }
-    if (cleaned.length === 8) {
-      const r = parseInt(cleaned.slice(0, 2), 16);
-      const g = parseInt(cleaned.slice(2, 4), 16);
-      const b = parseInt(cleaned.slice(4, 6), 16);
-      const a = parseInt(cleaned.slice(6, 8), 16);
-      return { r, g, b, a, hasAlpha: true } as const;
-    }
-    return null;
-  };
+  const rootRef = useTemplateRef<HTMLElement>("root");
+  const areaRef = useTemplateRef<HTMLElement>("area");
 
-  const hsvToRgb = (h: number, s: number, v: number) => {
-    const c = v * s;
-    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-    const m = v - c;
+  const labelId = useId();
 
-    let r1 = 0,
-      g1 = 0,
-      b1 = 0;
+  const {
+    id,
+    describedBy,
+    disabled,
+    labelId: fieldLabelId,
+  } = useFormField({
+    id: () => attrs.value.id as string | undefined,
+    disabled: () => props.disabled,
+    describedBy: () => attrs.value["aria-describedby"] as string | undefined,
+  });
 
-    if (h >= 0 && h < 60) {
-      r1 = c;
-      g1 = x;
-      b1 = 0;
-    } else if (h < 120) {
-      r1 = x;
-      g1 = c;
-      b1 = 0;
-    } else if (h < 180) {
-      r1 = 0;
-      g1 = c;
-      b1 = x;
-    } else if (h < 240) {
-      r1 = 0;
-      g1 = x;
-      b1 = c;
-    } else if (h < 300) {
-      r1 = x;
-      g1 = 0;
-      b1 = c;
-    } else {
-      r1 = c;
-      g1 = 0;
-      b1 = x;
-    }
-    return {
-      r: Math.round((r1 + m) * 255),
-      g: Math.round((g1 + m) * 255),
-      b: Math.round((b1 + m) * 255),
-    };
-  };
+  provideFieldContext(null);
 
-  const rgbToHsv = (r: number, g: number, b: number) => {
-    r /= 255;
-    g /= 255;
-    b /= 255;
-    const max = Math.max(r, g, b),
-      min = Math.min(r, g, b);
-    const d = max - min;
-    let h = 0;
-    if (d === 0) h = 0;
-    else if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-    h = Math.round(h * 60);
-    if (h < 0) h += 360;
-    const s = max === 0 ? 0 : d / max;
-    const v = max;
-    return { h, s, v };
-  };
-
-  const svRef = ref<HTMLElement | null>(null);
-
-  const rgb = computed(() =>
-    hsvToRgb(hue.value, sat.value / 100, val.value / 100),
+  const labelledBy = computed(
+    () =>
+      (props.label ? labelId : fieldLabelId.value) ??
+      (attrs.value["aria-labelledby"] as string | undefined),
   );
 
-  const updatingFromModel = ref(false);
+  const t = useMessages("colorPicker", COLOR_PICKER_MESSAGES);
 
-  watch([hue, sat, val, alpha], () => {
-    if (updatingFromModel.value) return;
-    const a = Math.round((alpha.value / 100) * 255);
-    if (a === 255) {
-      model.value = rgbToHex(rgb.value.r, rgb.value.g, rgb.value.b);
-    } else {
-      model.value = rgbToHex8(rgb.value.r, rgb.value.g, rgb.value.b, a);
-    }
-  });
+  const hue = ref(0);
+  const saturation = ref(100);
+  const brightness = ref(100);
+  const alpha = ref(1);
 
-  const applyModel = (value?: string) => {
-    const parsed = hexToRgbA(value ?? model.value ?? "#ff0000");
-    if (!parsed) return;
-    const hsv = rgbToHsv(parsed.r, parsed.g, parsed.b);
-    updatingFromModel.value = true;
-    hue.value = hsv.h;
-    sat.value = Math.round(hsv.s * 100);
-    val.value = Math.round(hsv.v * 100);
-    alpha.value = clamp(Math.round((parsed.a / 255) * 100), 0, 100);
+  let lastEmitted: string | undefined;
 
-    let normalized: string;
-    if (!parsed.hasAlpha || parsed.a === 255) {
-      normalized = rgbToHex(parsed.r, parsed.g, parsed.b);
-    } else {
-      normalized = rgbToHex8(parsed.r, parsed.g, parsed.b, parsed.a);
-    }
-    if (model.value !== normalized) model.value = normalized;
-    updatingFromModel.value = false;
+  const clamp = (value: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, value));
+
+  const color = computed<MtRgba>(() => ({
+    ...hsvToRgb({ h: hue.value, s: saturation.value, v: brightness.value }),
+    a: props.withAlpha ? alpha.value : 1,
+  }));
+
+  const formattedValue = computed(() =>
+    formatColor(color.value, props.format, props.withAlpha),
+  );
+
+  const cssColor = computed(() => formatColor(color.value, "rgb", true));
+
+  const applyColor = (next: MtRgba) => {
+    const hsv = rgbToHsv(next);
+
+    if (hsv.v > 0 && hsv.s > 0) hue.value = hsv.h;
+    if (hsv.v > 0) saturation.value = hsv.s;
+
+    brightness.value = hsv.v;
+    alpha.value = next.a;
   };
 
-  onMounted(() => applyModel());
-  watch(model, (v) => applyModel(v));
+  watch(
+    model,
+    (value) => {
+      if (value !== undefined && value === lastEmitted) return;
 
-  const svBackgroundStyle = computed(() => ({
-    background: `linear-gradient(to top, black, transparent), linear-gradient(to right, white, hsl(${hue.value}, 100%, 50%))`,
+      lastEmitted = undefined;
+
+      const parsed = parseColor(value ?? props.defaultValue);
+
+      if (parsed) applyColor(parsed);
+    },
+    { immediate: true },
+  );
+
+  const emitValue = () => {
+    const value = formattedValue.value;
+
+    if (value === model.value) return;
+
+    lastEmitted = value;
+    model.value = value;
+  };
+
+  const layeredBackground = (value: string) =>
+    `linear-gradient(${value}, ${value}), ${CHECKERBOARD_BACKGROUND}`;
+
+  const areaStyle = computed(() => ({
+    background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hue.value} 100% 50%))`,
   }));
 
-  const svHandleStyle = computed(() => ({
-    left: `${sat.value}%`,
-    top: `${100 - val.value}%`,
+  const thumbStyle = computed(() => ({
+    left: `${saturation.value}%`,
+    top: `${100 - brightness.value}%`,
+    backgroundColor: formatColor(color.value, "rgb", false),
   }));
 
-  const hueSliderStyle = computed(() => ({
-    background:
-      "linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)",
-  }));
+  const alphaTrackStyle = computed(() => {
+    const opaque = formatColor(color.value, "rgb", false);
+    const transparent = formatColor({ ...color.value, a: 0 }, "rgb", true);
 
-  const alphaSliderStyle = computed(() => {
-    const { r, g, b } = rgb.value;
     return {
-      background: `linear-gradient(to right, rgba(${r}, ${g}, ${b}, 0), rgba(${r}, ${g}, ${b}, 1))`,
-    } as Record<string, string>;
+      background: `linear-gradient(to right, ${transparent}, ${opaque}), ${CHECKERBOARD_BACKGROUND}`,
+    };
   });
 
-  const updateSvFromEvent = (e: MouseEvent) => {
-    if (!svRef.value) return;
-    const rect = svRef.value.getBoundingClientRect();
-    const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 0, 100);
-    const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 0, 100);
-    sat.value = Math.round(x);
-    val.value = Math.round(100 - y);
+  const areaValueText = computed(() =>
+    formatMessage(t.value.areaValue, {
+      saturation: Math.round(saturation.value),
+      brightness: Math.round(brightness.value),
+    }),
+  );
+
+  const hueValueText = computed(() =>
+    formatMessage(t.value.hueValue, { hue: Math.round(hue.value) }),
+  );
+
+  let isDragging = false;
+
+  const updateFromPointer = (event: PointerEvent) => {
+    const rect = areaRef.value?.getBoundingClientRect();
+
+    if (!rect) return;
+
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+
+    saturation.value = clamp(x * 100, 0, 100);
+    brightness.value = clamp(100 - y * 100, 0, 100);
+    emitValue();
   };
 
-  const updateSvFromTouch = (e: TouchEvent) => {
-    if (!svRef.value) return;
-    const t = e.touches?.[0] ?? e.changedTouches?.[0];
-    if (!t) return;
-    const rect = svRef.value.getBoundingClientRect();
-    const x = clamp(((t.clientX - rect.left) / rect.width) * 100, 0, 100);
-    const y = clamp(((t.clientY - rect.top) / rect.height) * 100, 0, 100);
-    sat.value = Math.round(x);
-    val.value = Math.round(100 - y);
+  const onAreaPointerDown = (event: PointerEvent) => {
+    if (disabled.value || event.button !== 0) return;
+
+    event.preventDefault();
+    areaRef.value?.focus();
+    areaRef.value?.setPointerCapture(event.pointerId);
+    isDragging = true;
+    updateFromPointer(event);
   };
 
-  let dragging = false;
-
-  const onSvMouseDown = (e: MouseEvent) => {
-    if (props.disabled) return;
-
-    dragging = true;
-
-    updateSvFromEvent(e);
-
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
+  const onAreaPointerMove = (event: PointerEvent) => {
+    if (isDragging) updateFromPointer(event);
   };
 
-  const onMouseMove = (e: MouseEvent) => {
-    if (!dragging) return;
-
-    updateSvFromEvent(e);
+  const stopDragging = () => {
+    isDragging = false;
   };
 
-  const onMouseUp = () => {
-    dragging = false;
+  const onAreaKeydown = (event: KeyboardEvent) => {
+    if (disabled.value) return;
 
-    window.removeEventListener("mousemove", onMouseMove);
-    window.removeEventListener("mouseup", onMouseUp);
+    const step = event.shiftKey ? 10 : 1;
+    let nextSaturation = Math.round(saturation.value);
+    let nextBrightness = Math.round(brightness.value);
+
+    switch (event.key) {
+      case "ArrowLeft":
+        nextSaturation -= step;
+        break;
+      case "ArrowRight":
+        nextSaturation += step;
+        break;
+      case "ArrowUp":
+        nextBrightness += step;
+        break;
+      case "ArrowDown":
+        nextBrightness -= step;
+        break;
+      case "PageUp":
+        nextBrightness += 10;
+        break;
+      case "PageDown":
+        nextBrightness -= 10;
+        break;
+      case "Home":
+        nextSaturation = 0;
+        break;
+      case "End":
+        nextSaturation = 100;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    saturation.value = clamp(nextSaturation, 0, 100);
+    brightness.value = clamp(nextBrightness, 0, 100);
+    emitValue();
   };
 
-  const onSvTouchStart = (e: TouchEvent) => {
-    if (props.disabled) return;
-
-    updateSvFromTouch(e);
-
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd);
+  const onHueInput = (event: Event) => {
+    hue.value = Number((event.target as HTMLInputElement).value);
+    emitValue();
   };
 
-  const onTouchMove = (e: TouchEvent) => {
-    updateSvFromTouch(e);
+  const onAlphaInput = (event: Event) => {
+    alpha.value = Number((event.target as HTMLInputElement).value) / 100;
+    emitValue();
   };
 
-  const onTouchEnd = () => {
-    window.removeEventListener("touchmove", onTouchMove);
-    window.removeEventListener("touchend", onTouchEnd);
+  const onValueChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const parsed = parseColor(input.value);
+
+    if (parsed) {
+      applyColor(parsed);
+      emitValue();
+    }
+
+    input.value = formattedValue.value;
   };
+
+  const isCurrentSwatch = (swatch: string) => {
+    const parsed = parseColor(swatch);
+
+    return !!parsed && isSameColor(parsed, color.value);
+  };
+
+  const applySwatch = (swatch: string) => {
+    const parsed = parseColor(swatch);
+
+    if (!parsed) return;
+
+    applyColor(parsed);
+    emitValue();
+  };
+
+  const supportsEyeDropper = ref(false);
+
+  const showEyeDropper = computed(
+    () => props.withEyeDropper && supportsEyeDropper.value,
+  );
+
+  onMounted(() => {
+    supportsEyeDropper.value = "EyeDropper" in window;
+  });
+
+  const pickFromScreen = async () => {
+    const EyeDropper = (window as { EyeDropper?: EyeDropperConstructor })
+      .EyeDropper;
+
+    if (!EyeDropper) return;
+
+    try {
+      const result = await new EyeDropper().open();
+      const parsed = parseColor(result.sRGBHex);
+
+      if (!parsed || disabled.value) return;
+
+      applyColor({ ...parsed, a: alpha.value });
+      emitValue();
+    } catch {
+      return;
+    }
+  };
+
+  const focus = () => areaRef.value?.focus();
+
+  defineExpose({ focus, el: rootRef });
 </script>

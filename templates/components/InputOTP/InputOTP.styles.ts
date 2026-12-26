@@ -1,19 +1,33 @@
 import styles from "~/utils/styles";
 
-export const inputOTPStyles = styles(
-  "peer w-10 relative shadow-sm focus-visible:z-10 text-center h-12 transition-colors ease-in-out duration-150 border border-gray-300 dark:border-gray-900 p-0 text-sm placeholder:text-gray-500 dark:placeholder:text-gray-700 dark:outline-gray-800 font-500 text-lg outline-offset-1 outline-gray-300",
+export const inputOTPRootStyles = styles("flex flex-col gap-1");
+
+export const inputOTPGroupStyles = styles("flex items-center gap-1");
+
+export const inputOTPCellStyles = styles(
+  "relative h-12 w-10 p-0 text-center text-lg font-500 shadow-sm placeholder:text-muted-foreground focus-visible:z-10",
   {
-    status: {
-      default:
-        "bg-white dark:bg-gray-1000 focus-visible:border-gray-500 dark:focus-visible:border-gray-600",
-      disabled: "bg-gray-200 text-gray-400 dark:bg-gray-900 dark:text-gray-700",
+    busy: {
+      true: "text-muted-foreground",
+      false: "",
     },
-    place: {
-      left: "rounded-l-1",
-      leftEdge: "rounded-l-3",
-      right: "rounded-r-1",
-      rightEdge: "rounded-r-3",
-      center: "",
+    start: {
+      outer: "rounded-l-3",
+      inner: "rounded-l-1",
+      none: "rounded-l-none border-l-0",
     },
-  }
+    end: {
+      outer: "rounded-r-3",
+      inner: "rounded-r-1",
+      none: "rounded-r-none border-r-input",
+    },
+  },
+);
+
+export const inputOTPSeparatorStyles = styles(
+  "flex items-center text-foreground",
+);
+
+export const inputOTPSeparatorLineStyles = styles(
+  "h-0.5 w-1 rounded-1 bg-foreground",
 );

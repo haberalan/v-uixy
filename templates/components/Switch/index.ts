@@ -1,4 +1,4 @@
 import MtSwitch from "./Switch.component.vue";
-import { type MtSwitchProps } from "./Switch.types";
+import type { MtSwitchProps, MtSwitchSlots } from "./Switch.types";
 
-export { MtSwitch, type MtSwitchProps };
+export { MtSwitch, type MtSwitchProps, type MtSwitchSlots };

@@ -1,44 +1,109 @@
 <template>
-  <label class="flex items-center gap-2">
-    <div class="relative flex items-center justify-center">
+  <label
+    :class="switchStyles({ disabled }, rootClass)"
+    :style="rootStyle"
+    :data-state="state"
+    :data-disabled="disabled || undefined"
+  >
+    <span :class="controlStyles()">
       <input
+        ref="inputRef"
+        v-bind="attrs"
+        :id="id"
         type="checkbox"
-        :disabled="props.disabled"
-        v-model="model"
-        class="box-content h-4 w-8 cursor-pointer appearance-none rounded-full border-2 border-gray-300 bg-gray-300 transition-all duration-200 ease-in-out checked:border-black checked:bg-black disabled:cursor-default disabled:border-gray-500 disabled:bg-gray-500 dark:border-gray-900 dark:bg-gray-900 dark:checked:border-gray-100 dark:checked:bg-gray-100 dark:disabled:border-gray-700 dark:disabled:bg-gray-700"
+        role="switch"
+        :name="props.name"
+        :value="props.value"
+        :checked="model"
+        :required="required"
+        :disabled="disabled"
+        :aria-describedby="describedBy"
+        :aria-invalid="invalid || undefined"
+        :data-state="state"
+        :class="trackStyles({ size, invalid })"
+        @change="onChange"
       />
-      <animate-presence :initial="false">
-        <motion.div
-          :animate="{
-            left: model ? 'auto' : 0,
-            right: model ? 0 : 'auto',
-          }"
-          :transition="{ duration: 0.1, ease: 'easeInOut' }"
-          :class="switchStyles(
-              {
-                disabled: !!props.disabled,
-                checked: !!model,
-              },
-              $attrs.class as string,
-            )"
-        ></motion.div>
-      </animate-presence>
-    </div>
-    <p
-      v-if="$slots.default"
-      :class="labelStyles({ disabled: !!props.disabled })"
-    >
-      <slot />
-    </p>
+      <motion.span
+        :initial="false"
+        :animate="{ x: model ? thumbTravel[size] : 0 }"
+        :transition="getTransition(0.15)"
+        :class="thumbStyles({ size, checked: model })"
+      />
+    </span>
+    <span v-if="hasLabel" :class="labelStyles({ size })">
+      <slot>{{ props.label }}</slot>
+    </span>
   </label>
 </template>
 
 <script setup lang="ts">
-  import { AnimatePresence, motion } from "motion-v";
-  import type { MtSwitchProps } from "./Switch.types";
-  import { switchStyles, labelStyles } from "./Switch.styles";
+  import { motion } from "motion-v";
+  import {
+    useFormField,
+    useForwardedAttrs,
+    useShouldReduceMotion,
+  } from "~/composables";
+  import type { MtSwitchProps, MtSwitchSlots } from "./Switch.types";
+  import {
+    controlStyles,
+    labelStyles,
+    switchStyles,
+    thumbStyles,
+    thumbTravel,
+    trackStyles,
+  } from "./Switch.styles";
 
   const props = defineProps<MtSwitchProps>();
 
-  const model = defineModel<boolean>();
+  const slots = defineSlots<MtSwitchSlots>();
+
+  defineOptions({
+    inheritAttrs: false,
+  });
+
+  const model = defineModel<boolean>({ default: false });
+
+  const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const {
+    id,
+    describedBy,
+    invalid,
+    required,
+    disabled,
+    size: fieldSize,
+  } = useFormField({
+    id: () => props.id,
+    invalid: () => props.invalid,
+    required: () => props.required,
+    disabled: () => props.disabled,
+    describedBy: () => attrs.value["aria-describedby"] as string | undefined,
+  });
+
+  const size = computed(() => props.size ?? fieldSize.value ?? "md");
+
+  const shouldReduceMotion = useShouldReduceMotion();
+
+  const getTransition = (duration: number) => ({
+    duration: shouldReduceMotion.value ? 0 : duration,
+    ease: "easeInOut" as const,
+  });
+
+  const inputRef = ref<HTMLInputElement | null>(null);
+
+  const state = computed(() => (model.value ? "checked" : "unchecked"));
+
+  const hasLabel = computed(() => Boolean(props.label || slots.default));
+
+  const onChange = (event: Event) => {
+    model.value = (event.target as HTMLInputElement).checked;
+
+    nextTick(() => {
+      if (inputRef.value) inputRef.value.checked = model.value;
+    });
+  };
+
+  const focus = () => inputRef.value?.focus();
+
+  defineExpose({ focus, el: inputRef });
 </script>

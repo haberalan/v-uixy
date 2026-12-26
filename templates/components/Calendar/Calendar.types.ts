@@ -1,15 +1,26 @@
-export interface MtCalendarProps {
-  year?: number;
-  month?: number;
-  startOfWeek?: "Sunday" | "Monday";
+import type { CalendarDate, DateValue } from "@internationalized/date";
+import type { MtWeekday, MtWeekdayFormat } from "~/composables";
+
+export interface MtCalendarBaseProps {
+  locale?: string;
+  weekStartsOn?: MtWeekday;
+  weekdayFormat?: MtWeekdayFormat;
+  numberOfMonths?: number;
+  fixedWeeks?: boolean;
+  minValue?: DateValue;
+  maxValue?: DateValue;
+  isDateDisabled?: (date: CalendarDate) => boolean;
   disabled?: boolean;
-  isDateDisabled?: (date: Date) => boolean;
-  rangeStart?: Date | null;
-  rangeEnd?: Date | null;
-  rangeHover?: Date | null;
+  timeZone?: string;
+  previousMonthLabel?: string;
+  nextMonthLabel?: string;
 }
 
-export interface MtCalendarEmits {
-  (event: "dayHover", date: Date): void;
-  (event: "dayLeave"): void;
+export interface MtCalendarProps extends MtCalendarBaseProps {
+  defaultValue?: DateValue | null;
+}
+
+export interface MtCalendarExposed {
+  focus: () => void;
+  el: HTMLElement | null;
 }

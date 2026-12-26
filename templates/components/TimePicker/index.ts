@@ -1,4 +1,13 @@
 import MtTimePicker from "./TimePicker.component.vue";
-import { type MtTimePickerProps } from "./TimePicker.types";
+import type {
+  MtTimePickerExposed,
+  MtTimePickerProps,
+} from "./TimePicker.types";
+import type { MtTimePickerMessages } from "./TimePicker.messages";
 
-export { MtTimePicker, type MtTimePickerProps };
+export {
+  MtTimePicker,
+  type MtTimePickerExposed,
+  type MtTimePickerMessages,
+  type MtTimePickerProps,
+};

@@ -1,4 +1,17 @@
 import MtRadio from "./Radio.component.vue";
-import { type MtRadioProps } from "./Radio.types";
+import {
+  MATCHA_RADIO_GROUP_KEY,
+  type MtRadioGroupContext,
+  type MtRadioProps,
+  type MtRadioSlots,
+  type MtRadioValue,
+} from "./Radio.types";
 
-export { MtRadio, type MtRadioProps };
+export {
+  MtRadio,
+  MATCHA_RADIO_GROUP_KEY,
+  type MtRadioGroupContext,
+  type MtRadioProps,
+  type MtRadioSlots,
+  type MtRadioValue,
+};

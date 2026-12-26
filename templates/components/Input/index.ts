@@ -1,4 +1,17 @@
 import MtInput from "./Input.component.vue";
-import { type MtInputProps, type MtInputEmits } from "./Input.types";
+import type {
+  MtInputProps,
+  MtInputEmits,
+  MtInputSlots,
+  MtInputExposed,
+  MtInputValue,
+} from "./Input.types";
 
-export { MtInput, type MtInputProps, type MtInputEmits };
+export {
+  MtInput,
+  type MtInputProps,
+  type MtInputEmits,
+  type MtInputSlots,
+  type MtInputExposed,
+  type MtInputValue,
+};

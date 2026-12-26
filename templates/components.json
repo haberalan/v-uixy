@@ -8,7 +8,7 @@
     },
     {
       "name": "Alert",
-      "related-components": ["Button", "Icon", "Card"],
+      "related-components": ["Button", "Icon", "IconButton", "Card"],
       "packages": ["motion-v", "uuid"],
       "composables": []
     },
@@ -51,8 +51,8 @@
     {
       "name": "Calendar",
       "related-components": ["IconButton"],
-      "packages": [],
-      "composables": []
+      "packages": ["@internationalized/date"],
+      "composables": ["useCalendar", "useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Card",
@@ -70,13 +70,28 @@
       "name": "Checkbox",
       "related-components": ["Icon"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "ColorPicker",
-      "related-components": ["Card"],
+      "related-components": ["IconButton", "Label"],
       "packages": [],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs", "useMessages"]
+    },
+    {
+      "name": "Combobox",
+      "related-components": ["Badge", "Field", "Icon", "Label", "Select"],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFilter",
+        "useFormField",
+        "useForwardedAttrs",
+        "useListbox",
+        "useMessages",
+        "usePosition"
+      ]
     },
     {
       "name": "Command",
@@ -92,15 +107,34 @@
     },
     {
       "name": "DatePicker",
-      "related-components": ["Icon", "Button", "Calendar"],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "related-components": ["Button", "Calendar", "Field", "Icon", "Label"],
+      "packages": ["@internationalized/date", "motion-v"],
+      "composables": [
+        "useCalendar",
+        "useConfig",
+        "useDismissableLayer",
+        "useFocusScope",
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useNestedOverlays",
+        "usePosition",
+        "useTimeSegments",
+        "useTriggerElement"
+      ]
     },
     {
       "name": "DateRangePicker",
-      "related-components": ["Icon", "Button", "Calendar", "DatePicker"],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "related-components": ["DatePicker", "RangeCalendar"],
+      "packages": ["@internationalized/date"],
+      "composables": [
+        "useCalendar",
+        "useLocale",
+        "useMessages",
+        "usePosition",
+        "useTimeSegments"
+      ]
     },
     {
       "name": "Empty",
@@ -109,10 +143,34 @@
       "composables": ["useForwardedAttrs"]
     },
     {
-      "name": "FileUpload",
-      "related-components": ["Icon", "Button", "IconButton"],
+      "name": "Field",
+      "related-components": ["Label"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
+    },
+    {
+      "name": "FileUpload",
+      "related-components": ["Icon", "Button", "IconButton", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages"
+      ]
+    },
+    {
+      "name": "HoverCard",
+      "related-components": [],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDelayedOpen",
+        "useDismissableLayer",
+        "useForwardedAttrs",
+        "usePosition",
+        "useTriggerElement"
+      ]
     },
     {
       "name": "Icon",
@@ -122,21 +180,32 @@
     },
     {
       "name": "IconButton",
-      "related-components": ["Button", "Icon"],
+      "related-components": ["Button", "Icon", "Link"],
       "packages": [],
       "composables": []
     },
     {
       "name": "Input",
-      "related-components": ["Icon"],
-      "packages": ["motion-v"],
-      "composables": ["useInputValidation"]
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useInputValidation"]
+    },
+    {
+      "name": "InputGroup",
+      "related-components": ["Icon", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "InputOTP",
-      "related-components": [],
+      "related-components": ["Label", "Field"],
       "packages": [],
-      "composables": []
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useMessages",
+        "useInputValidation"
+      ]
     },
     {
       "name": "Item",
@@ -149,6 +218,12 @@
       "related-components": [],
       "packages": [],
       "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "Label",
+      "related-components": [],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Link",
@@ -169,6 +244,30 @@
       "composables": ["useOverlayLayer", "useGpuAcceleration"]
     },
     {
+      "name": "NativeSelect",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useInputValidation"]
+    },
+    {
+      "name": "NumberField",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useNumberFormat"
+      ]
+    },
+    {
+      "name": "Pagination",
+      "related-components": ["Icon"],
+      "packages": [],
+      "composables": ["useForwardedAttrs", "useLocale", "useMessages"]
+    },
+    {
       "name": "PieChart",
       "related-components": [],
       "packages": [],
@@ -177,8 +276,16 @@
     {
       "name": "Popover",
       "related-components": [],
-      "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFocusScope",
+        "useForwardedAttrs",
+        "useNestedOverlays",
+        "usePosition",
+        "useTriggerElement"
+      ]
     },
     {
       "name": "Progress",
@@ -193,9 +300,21 @@
     },
     {
       "name": "Radio",
-      "related-components": [],
+      "related-components": ["RadioGroup"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "RadioGroup",
+      "related-components": ["Radio"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs"]
+    },
+    {
+      "name": "RangeCalendar",
+      "related-components": ["Calendar"],
+      "packages": ["@internationalized/date"],
+      "composables": ["useCalendar", "useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Scale",
@@ -205,15 +324,26 @@
     },
     {
       "name": "SegmentedControl",
-      "related-components": ["Icon"],
+      "related-components": ["Icon", "ToggleGroup"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Select",
-      "related-components": ["Badge", "Icon", "Input"],
-      "packages": ["motion-v"],
-      "composables": ["useInputValidation", "useOverlayLayer"]
+      "related-components": ["Badge", "Field", "Icon", "Input", "Label"],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useDismissableLayer",
+        "useFilter",
+        "useFocusScope",
+        "useFormField",
+        "useForwardedAttrs",
+        "useListbox",
+        "useLocale",
+        "useMessages",
+        "usePosition"
+      ]
     },
     {
       "name": "Separator",
@@ -237,19 +367,27 @@
       "name": "Slider",
       "related-components": [],
       "packages": [],
-      "composables": []
+      "composables": ["useFormField", "useForwardedAttrs", "useLocale"]
     },
     {
       "name": "Switch",
       "related-components": [],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Table",
-      "related-components": ["Card", "Checkbox", "Icon", "Skeleton", "Popover"],
+      "related-components": [
+        "Button",
+        "Checkbox",
+        "Icon",
+        "Pagination",
+        "Popover",
+        "Select",
+        "Skeleton"
+      ],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs", "useLocale", "useMessages"]
     },
     {
       "name": "TableOfContents",
@@ -264,10 +402,21 @@
       "composables": []
     },
     {
+      "name": "TagsInput",
+      "related-components": ["Icon", "Label", "Field"],
+      "packages": [],
+      "composables": ["useFormField", "useForwardedAttrs", "useMessages"]
+    },
+    {
       "name": "Textarea",
-      "related-components": [],
-      "packages": ["motion-v"],
-      "composables": []
+      "related-components": ["Label", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useMessages",
+        "useInputValidation"
+      ]
     },
     {
       "name": "Theme",
@@ -277,9 +426,15 @@
     },
     {
       "name": "TimePicker",
-      "related-components": ["Icon"],
-      "packages": [],
-      "composables": []
+      "related-components": ["Field", "Icon", "Label"],
+      "packages": ["@internationalized/date"],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages",
+        "useTimeSegments"
+      ]
     },
     {
       "name": "Toast",
@@ -289,15 +444,33 @@
     },
     {
       "name": "Toggle",
-      "related-components": ["Icon"],
+      "related-components": ["Icon", "ToggleGroup"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "ToggleGroup",
+      "related-components": ["Toggle"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useLocale",
+        "useRovingFocus"
+      ]
     },
     {
       "name": "Tooltip",
       "related-components": [],
       "packages": ["motion-v"],
-      "composables": ["usePosition", "useOverlayLayer"]
+      "composables": [
+        "useConfig",
+        "useDelayedOpen",
+        "useDismissableLayer",
+        "useForwardedAttrs",
+        "usePosition",
+        "useTriggerElement"
+      ]
     }
   ]
 }

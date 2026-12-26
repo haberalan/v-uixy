@@ -1,16 +1,25 @@
-import type { MtFieldSize } from "~/types/field";
+import type { MtFieldStatus, MtSize } from "~/types/field";
 
 export interface MtTextareaProps {
-  status?: "valid" | "error" | "default";
+  size?: MtSize;
+  status?: MtFieldStatus;
   label?: string;
   placeholder?: string;
-  disabled?: boolean;
   helperText?: string;
   errorText?: string;
   alignText?: "left" | "center" | "right";
-  autoFocus?: boolean;
-  noResize?: boolean;
   rows?: number;
   maxLength?: number;
-  size?: MtFieldSize;
+  showCount?: boolean;
+  autoresize?: boolean;
+  maxRows?: number;
+  noResize?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  autoFocus?: boolean;
+}
+
+export interface MtTextareaExposed {
+  focus: () => void;
+  el: HTMLTextAreaElement | undefined;
 }
