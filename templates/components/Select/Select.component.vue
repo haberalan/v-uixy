@@ -809,7 +809,7 @@
 
     if (key === "Backspace" && canRemoveLast) {
       event.preventDefault();
-      if (fromSearch && event.repeat) return;
+      if (event.repeat) return;
 
       selection.removeLast();
     }
@@ -837,7 +837,7 @@
 
     if ((key === "Backspace" || key === "Delete") && isMultiple.value) {
       event.preventDefault();
-      selection.removeLast();
+      if (!event.repeat) selection.removeLast();
       return;
     }
 
@@ -887,6 +887,9 @@
   };
 
   const onRowPointerMove = (index: number) => {
+    const row = navRows.value[index];
+
+    if (!row || isRowSkipped(row)) return;
     if (listbox.activeIndex.value !== index) listbox.setActiveIndex(index);
   };
 
@@ -908,7 +911,13 @@
 
   onMounted(() => {
     if (props.autoFocus) focusTrigger();
-    if (props.defaultOpen) openWith(highlightSelected);
+
+    if (props.defaultOpen) {
+      openWith(highlightSelected);
+    } else if (open.value) {
+      prepareOpen();
+      highlightSelected();
+    }
   });
 
   defineExpose({

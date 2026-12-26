@@ -72,9 +72,14 @@
   const previewBounds = computed(() => {
     if (!start.value) return null;
 
-    const other = end.value ?? highlighted.value ?? start.value;
+    const bounds = order(
+      start.value,
+      end.value ?? highlighted.value ?? start.value,
+    ) as [CalendarDate, CalendarDate];
 
-    return order(start.value, other);
+    if (end.value || isValidRange(...bounds)) return bounds;
+
+    return [start.value, start.value];
   });
 
   const isWithin = (date: CalendarDate, bounds: CalendarDate[] | null) =>

@@ -33,7 +33,7 @@ export const fieldControlStyles = styles(
     focus: {
       self: "focus-ring",
       within:
-        "has-[[data-slot=control]:focus-visible]:outline-2 has-[[data-slot=control]:focus-visible]:outline-offset-2 has-[[data-slot=control]:focus-visible]:outline-ring",
+        "has-[[data-slot=control]:focus-visible]:outline-2 has-[[data-slot=control]:focus-visible]:outline-offset-1 has-[[data-slot=control]:focus-visible]:outline-ring",
     },
   },
 );

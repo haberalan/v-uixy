@@ -86,6 +86,10 @@
     warn("MtToggle needs a label, slot content or an aria-label.");
   }
 
+  if (groupItem.group && props.value === undefined) {
+    warn("MtToggle needs a value inside MtToggleGroup.");
+  }
+
   const onClick = () => {
     if (groupItem.inGroup.value) {
       groupItem.toggle();

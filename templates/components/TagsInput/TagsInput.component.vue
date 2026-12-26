@@ -205,7 +205,7 @@
 
   const addTags = (candidates: string[]) => {
     const next = model.value.slice();
-    let feedback = "";
+    const feedback = new Set<string>();
 
     for (const candidate of candidates) {
       const tag = candidate.trim();
@@ -213,14 +213,14 @@
       if (!tag) continue;
 
       if (props.max !== undefined && next.length >= props.max) {
-        feedback = formatMessage(t.value.limit, { max: props.max });
+        feedback.add(formatMessage(t.value.limit, { max: props.max }));
         emits("invalid", tag, "max");
       } else if (!props.allowDuplicates && next.includes(tag)) {
-        feedback = formatMessage(t.value.duplicate, { tag });
+        feedback.add(formatMessage(t.value.duplicate, { tag }));
         emits("invalid", tag, "duplicate");
       } else {
         next.push(tag);
-        feedback = formatMessage(t.value.added, { tag });
+        feedback.add(formatMessage(t.value.added, { tag }));
         emits("add", tag);
       }
     }
@@ -228,7 +228,7 @@
     const addedCount = next.length - model.value.length;
 
     if (addedCount > 0) model.value = next;
-    if (feedback) announce(feedback);
+    if (feedback.size) announce([...feedback].join(". "));
 
     return addedCount;
   };

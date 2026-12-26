@@ -18,12 +18,20 @@ interface NumberSymbols {
   digits: string[];
 }
 
-const readSymbols = (locale: string): NumberSymbols => {
-  const parts = new Intl.NumberFormat(locale).formatToParts(-12345.6);
+const readSymbols = (
+  locale: string,
+  numberingSystem: string | undefined,
+): NumberSymbols => {
+  const parts = new Intl.NumberFormat(locale, {
+    numberingSystem,
+  }).formatToParts(-12345.6);
   const findPart = (type: Intl.NumberFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
-  const digits = new Intl.NumberFormat(locale, { useGrouping: false })
+  const digits = new Intl.NumberFormat(locale, {
+    numberingSystem,
+    useGrouping: false,
+  })
     .format(9876543210)
     .split("")
     .reverse();
@@ -44,7 +52,9 @@ export function useNumberFormat(
     () => new Intl.NumberFormat(toValue(locale), toValue(options)),
   );
 
-  const symbols = computed(() => readSymbols(toValue(locale)));
+  const symbols = computed(() =>
+    readSymbols(toValue(locale), toValue(options)?.numberingSystem),
+  );
 
   const format = (value: number | null | undefined) =>
     value === null || value === undefined ? "" : formatter.value.format(value);

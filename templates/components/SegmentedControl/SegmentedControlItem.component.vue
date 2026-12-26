@@ -21,7 +21,7 @@
         :initial="{ opacity: 0 }"
         :animate="{ opacity: 1 }"
         :exit="{ opacity: 0 }"
-        :transition="{ duration: 0.2, ease: 'easeInOut' }"
+        :transition="getTransition(0.2)"
         :class="segmentPillStyles()"
       />
     </animate-presence>
@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
   import { motion, AnimatePresence } from "motion-v";
+  import { useShouldReduceMotion } from "~/composables";
   import { MtIcon } from "../Icon";
   import { useToggleGroupItem } from "../ToggleGroup";
   import type { MtSegmentedControlItemProps } from "./SegmentedControl.types";
@@ -51,6 +52,13 @@
   } from "./SegmentedControl.styles";
 
   const props = defineProps<MtSegmentedControlItemProps>();
+
+  const shouldReduceMotion = useShouldReduceMotion();
+
+  const getTransition = (duration: number) => ({
+    duration: shouldReduceMotion.value ? 0 : duration,
+    ease: "easeInOut" as const,
+  });
 
   const { pressed, disabled, itemAttrs, toggle } = useToggleGroupItem({
     value: () => props.option.value,

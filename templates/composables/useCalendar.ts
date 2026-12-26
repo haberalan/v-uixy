@@ -354,7 +354,7 @@ export function useCalendar(options: UseCalendarOptions): UseCalendarReturn {
 
     return formatters.value.heading
       .formatRange(first, last)
-      .replace(/\u2009/g, " ");
+      .replace(/[\u2009\u202f]/g, " ");
   });
 
   const canGoPrevious = computed(

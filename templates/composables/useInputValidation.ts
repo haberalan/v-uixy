@@ -125,5 +125,3 @@ export function useInputValidation<T extends HTMLElement = HTMLInputElement>({
     bindings,
   };
 }
-
-export default useInputValidation;

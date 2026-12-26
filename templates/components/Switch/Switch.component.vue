@@ -26,7 +26,7 @@
       <motion.span
         :initial="false"
         :animate="{ x: model ? thumbTravel[size] : 0 }"
-        :transition="{ duration: 0.15, ease: 'easeInOut' }"
+        :transition="getTransition(0.15)"
         :class="thumbStyles({ size, checked: model })"
       />
     </span>
@@ -38,7 +38,11 @@
 
 <script setup lang="ts">
   import { motion } from "motion-v";
-  import { useFormField, useForwardedAttrs } from "~/composables";
+  import {
+    useFormField,
+    useForwardedAttrs,
+    useShouldReduceMotion,
+  } from "~/composables";
   import type { MtSwitchProps, MtSwitchSlots } from "./Switch.types";
   import {
     controlStyles,
@@ -77,6 +81,13 @@
   });
 
   const size = computed(() => props.size ?? fieldSize.value ?? "md");
+
+  const shouldReduceMotion = useShouldReduceMotion();
+
+  const getTransition = (duration: number) => ({
+    duration: shouldReduceMotion.value ? 0 : duration,
+    ease: "easeInOut" as const,
+  });
 
   const inputRef = ref<HTMLInputElement | null>(null);
 

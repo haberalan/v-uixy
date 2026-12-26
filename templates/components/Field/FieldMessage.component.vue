@@ -6,7 +6,7 @@
       :initial="{ height: 0, opacity: 0 }"
       :animate="{ height: 'auto', opacity: 1 }"
       :exit="{ height: 0, opacity: 0 }"
-      :transition="{ duration: 0.15, ease: 'easeInOut' }"
+      :transition="getTransition(0.15)"
     >
       <animate-presence mode="wait" :initial="false">
         <motion.div
@@ -14,7 +14,7 @@
           :initial="{ opacity: 0, y: -4 }"
           :animate="{ opacity: 1, y: 0 }"
           :exit="{ opacity: 0, y: 4 }"
-          :transition="{ duration: 0.12, ease: 'easeInOut' }"
+          :transition="getTransition(0.12)"
         >
           <p
             v-bind="attrs"
@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
   import { AnimatePresence, motion } from "motion-v";
-  import { useForwardedAttrs } from "~/composables";
+  import { useForwardedAttrs, useShouldReduceMotion } from "~/composables";
   import type {
     MtFieldMessageProps,
     MtFieldMessageSlots,
@@ -49,6 +49,13 @@
   });
 
   const { rootClass, rootStyle, attrs } = useForwardedAttrs();
+
+  const shouldReduceMotion = useShouldReduceMotion();
+
+  const getTransition = (duration: number) => ({
+    duration: shouldReduceMotion.value ? 0 : duration,
+    ease: "easeInOut" as const,
+  });
 
   const status = computed(() => props.status ?? "default");
 

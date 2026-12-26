@@ -32,11 +32,11 @@ export const calendarCellStyles = styles("p-0 text-center", {
     false: "",
   },
   rangeStart: {
-    true: "rounded-l-1",
+    true: "rounded-s-1",
     false: "",
   },
   rangeEnd: {
-    true: "rounded-r-1",
+    true: "rounded-e-1",
     false: "",
   },
 });

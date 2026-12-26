@@ -96,7 +96,7 @@
                   :size="selectionCheckboxSize"
                   class="flex"
                   :disabled="!pageRows.length"
-                  :aria-label="t.selectAll"
+                  :aria-label="activePageSize ? t.selectPage : t.selectAll"
                   @update:model-value="
                     (checked) => setPageSelected(checked === true)
                   "

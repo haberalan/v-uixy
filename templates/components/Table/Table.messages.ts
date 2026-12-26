@@ -4,6 +4,7 @@ export const TABLE_MESSAGES = {
   loading: "Loading",
   selectionColumn: "Selection",
   selectAll: "Select all rows",
+  selectPage: "Select all rows on this page",
   selectRow: "Select row {row}",
   filter: "Filter {column}",
   filterActive: "Filter {column} (active)",

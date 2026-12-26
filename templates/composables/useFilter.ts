@@ -11,9 +11,9 @@ const LETTERS_WITHOUT_DECOMPOSITION: Record<string, string> = {
 
 export const normalizeForSearch = (text: string, locale?: string): string =>
   text
+    .toLocaleLowerCase(locale)
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
-    .toLocaleLowerCase(locale)
     .replace(
       /[łđøßæœ]/g,
       (letter) => LETTERS_WITHOUT_DECOMPOSITION[letter] ?? letter,

@@ -131,6 +131,7 @@ export function useFocusScope(
 
     if (target) {
       focusElement(target);
+      if (!el.contains(document.activeElement)) focusFirst();
       return;
     }
 

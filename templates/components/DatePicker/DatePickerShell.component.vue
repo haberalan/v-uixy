@@ -80,6 +80,7 @@
       type="hidden"
       :name="input.name"
       :value="input.value"
+      :disabled
     />
 
     <teleport to="body">

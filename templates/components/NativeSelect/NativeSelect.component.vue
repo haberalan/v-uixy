@@ -30,7 +30,7 @@
         >
           {{ props.placeholder }}
         </option>
-        <template v-for="item in props.options" :key="item.label">
+        <template v-for="item in props.options" :key="itemKey(item)">
           <optgroup
             v-if="isGroup(item)"
             :label="item.label"
@@ -175,6 +175,9 @@
   const isGroup = (
     item: MtNativeSelectOption | MtNativeSelectOptionGroup,
   ): item is MtNativeSelectOptionGroup => "options" in item;
+
+  const itemKey = (item: MtNativeSelectOption | MtNativeSelectOptionGroup) =>
+    isGroup(item) ? `group:${item.label}` : `option:${item.value}`;
 
   const focus = () => selectRef.value?.focus({ preventScroll: true });
 

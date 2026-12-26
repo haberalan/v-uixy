@@ -191,6 +191,10 @@
 
   watch(length, () => {
     cells.value = toCells(cells.value.join(""));
+
+    const code = cells.value.join("");
+
+    if (code !== model.value) model.value = code;
   });
 
   const showsError = computed(() => {

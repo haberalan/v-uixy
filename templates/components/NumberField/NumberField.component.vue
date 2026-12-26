@@ -195,20 +195,22 @@
 
   const editable = computed(() => !disabled.value && !props.readonly);
 
+  const steppedValue = computed(() => currentValue());
+
   const canDecrement = computed(
     () =>
       editable.value &&
       (props.min === undefined ||
-        model.value === null ||
-        model.value > props.min),
+        steppedValue.value === null ||
+        steppedValue.value > props.min),
   );
 
   const canIncrement = computed(
     () =>
       editable.value &&
       (props.max === undefined ||
-        model.value === null ||
-        model.value < props.max),
+        steppedValue.value === null ||
+        steppedValue.value < props.max),
   );
 
   const clamp = (value: number) => {
@@ -274,6 +276,8 @@
   };
 
   const onKeydown = (event: KeyboardEvent) => {
+    if (event.isComposing) return;
+
     switch (event.key) {
       case "ArrowUp":
         event.preventDefault();

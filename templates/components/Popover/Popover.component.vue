@@ -158,6 +158,7 @@
     const content = contentRef.value;
 
     if (event.key !== "Tab" || props.trapFocus || !content) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     const tabbables = getTabbables(content);
     const active = document.activeElement;

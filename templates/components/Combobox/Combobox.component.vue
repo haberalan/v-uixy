@@ -716,6 +716,9 @@
   };
 
   const onRowPointerMove = (index: number) => {
+    const row = rows.value[index];
+
+    if (!row || isRowDisabled(row)) return;
     if (listbox.activeIndex.value !== index) listbox.setActiveIndex(index);
   };
 

@@ -70,7 +70,7 @@
       "name": "Checkbox",
       "related-components": ["Icon"],
       "packages": ["motion-v"],
-      "composables": ["useFormField", "useForwardedAttrs"]
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "ColorPicker",
@@ -110,6 +110,7 @@
       "related-components": ["Button", "Calendar", "Field", "Icon", "Label"],
       "packages": ["@internationalized/date", "motion-v"],
       "composables": [
+        "useCalendar",
         "useConfig",
         "useDismissableLayer",
         "useFocusScope",
@@ -127,7 +128,13 @@
       "name": "DateRangePicker",
       "related-components": ["DatePicker", "RangeCalendar"],
       "packages": ["@internationalized/date"],
-      "composables": ["useLocale", "useMessages"]
+      "composables": [
+        "useCalendar",
+        "useLocale",
+        "useMessages",
+        "usePosition",
+        "useTimeSegments"
+      ]
     },
     {
       "name": "Empty",
@@ -139,7 +146,7 @@
       "name": "Field",
       "related-components": ["Label"],
       "packages": ["motion-v"],
-      "composables": ["useFormField", "useForwardedAttrs"]
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "FileUpload",
@@ -173,7 +180,7 @@
     },
     {
       "name": "IconButton",
-      "related-components": ["Button", "Icon"],
+      "related-components": ["Button", "Icon", "Link"],
       "packages": [],
       "composables": []
     },
@@ -319,7 +326,7 @@
       "name": "SegmentedControl",
       "related-components": ["Icon", "ToggleGroup"],
       "packages": ["motion-v"],
-      "composables": ["useFormField", "useForwardedAttrs"]
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Select",
@@ -366,7 +373,7 @@
       "name": "Switch",
       "related-components": [],
       "packages": ["motion-v"],
-      "composables": ["useFormField", "useForwardedAttrs"]
+      "composables": ["useConfig", "useFormField", "useForwardedAttrs"]
     },
     {
       "name": "Table",

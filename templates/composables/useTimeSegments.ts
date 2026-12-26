@@ -366,18 +366,19 @@ export function useTimeSegments(
   };
 
   const setDayPeriodFromLetter = (letter: string) => {
-    const [am, pm] = dayPeriodLabels.value.map((label) =>
-      label.toLocaleLowerCase(locale.value),
-    );
     const typed = letter.toLocaleLowerCase(locale.value);
+    const matches = [0, 1].filter((period) =>
+      dayPeriodLabels.value[period]
+        ?.toLocaleLowerCase(locale.value)
+        .startsWith(typed),
+    );
+    const [first] = matches;
 
-    if (am?.startsWith(typed)) {
-      setSegment("dayPeriod", 0);
-    } else if (pm?.startsWith(typed)) {
-      setSegment("dayPeriod", 1);
-    } else {
-      return false;
-    }
+    if (first === undefined) return false;
+
+    const other = matches.find((period) => period !== parts.value.dayPeriod);
+
+    setSegment("dayPeriod", other ?? first);
 
     options.onSegmentComplete?.("dayPeriod");
 

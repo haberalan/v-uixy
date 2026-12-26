@@ -101,8 +101,8 @@
       :class="colorPickerSwatchesStyles()"
     >
       <button
-        v-for="swatch in props.swatches"
-        :key="swatch"
+        v-for="(swatch, index) in props.swatches"
+        :key="`${index}-${swatch}`"
         type="button"
         :aria-label="swatch"
         :aria-pressed="isCurrentSwatch(swatch)"

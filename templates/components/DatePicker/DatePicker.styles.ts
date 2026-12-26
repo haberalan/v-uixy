@@ -19,7 +19,7 @@ export const datePickerBoxStyles = styles("flex items-center", {
 });
 
 export const datePickerTriggerStyles = styles(
-  "flex cursor-pointer items-center gap-2 text-left select-none disabled:cursor-not-allowed",
+  "flex cursor-pointer items-center gap-2 text-start select-none disabled:cursor-not-allowed",
 );
 
 export const datePickerValueStyles = styles("flex-1 truncate", {
@@ -32,7 +32,7 @@ export const datePickerValueStyles = styles("flex-1 truncate", {
 export const datePickerIconStyles = styles("shrink-0 text-muted-foreground");
 
 export const datePickerClearStyles = styles(
-  "focus-ring mr-2 flex shrink-0 cursor-pointer items-center justify-center rounded-1 p-1 text-muted-foreground transition-colors duration-150 ease-in-out hover:text-foreground",
+  "focus-ring me-2 flex shrink-0 cursor-pointer items-center justify-center rounded-1 p-1 text-muted-foreground transition-colors duration-150 ease-in-out hover:text-foreground",
 );
 
 export const datePickerPanelStyles = styles(
@@ -48,7 +48,7 @@ export const datePickerCalendarStyles = styles(
 );
 
 export const datePickerTimeStyles = styles(
-  "flex shrink-0 flex-col items-center justify-center gap-2 border-t border-border p-3 sm:border-t-0 sm:border-l",
+  "flex shrink-0 flex-col items-center justify-center gap-2 border-t border-border p-3 sm:border-t-0 sm:border-s",
 );
 
 export const datePickerSectionLabelStyles = styles(

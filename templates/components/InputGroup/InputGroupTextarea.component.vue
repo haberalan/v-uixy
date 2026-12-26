@@ -10,7 +10,12 @@
     :disabled
     :required
     :placeholder="props.placeholder"
-    :class="fieldInputStyles({ size }, inputGroupTextareaStyles(rootClass))"
+    :class="
+      fieldInputStyles(
+        { size },
+        inputGroupControlStyles(inputGroupTextareaStyles(rootClass)),
+      )
+    "
     :style="rootStyle"
   />
 </template>
@@ -20,7 +25,10 @@
   import { fieldInputStyles } from "../Field/Field.styles";
   import { useInputGroupContext } from "./InputGroup.context";
   import type { MtInputGroupTextareaProps } from "./InputGroup.types";
-  import { inputGroupTextareaStyles } from "./InputGroup.styles";
+  import {
+    inputGroupControlStyles,
+    inputGroupTextareaStyles,
+  } from "./InputGroup.styles";
 
   const props = defineProps<MtInputGroupTextareaProps>();
 

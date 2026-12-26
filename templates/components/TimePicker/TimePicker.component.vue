@@ -93,6 +93,7 @@
       type="hidden"
       :name="props.name"
       :value="hiddenValue"
+      :disabled
     />
   </div>
 </template>

@@ -319,9 +319,11 @@ export function useListSelection(
     return deselectable.value ? min : Math.max(min, 1);
   });
 
-  const max = computed(() =>
-    isMultiple.value ? toValue(options.max) : undefined,
-  );
+  const max = computed(() => {
+    const value = isMultiple.value ? toValue(options.max) : undefined;
+
+    return value === undefined ? undefined : Math.max(value, 0);
+  });
 
   const hasMax = computed(() => typeof max.value === "number");
 

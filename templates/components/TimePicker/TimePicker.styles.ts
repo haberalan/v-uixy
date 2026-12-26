@@ -28,7 +28,7 @@ export const timePickerSegmentStyles = styles(
       false: "",
     },
     dayPeriod: {
-      true: "ml-1 min-w-[2.5ch]",
+      true: "ms-1 min-w-[2.5ch]",
       false: "min-w-[2.5ch]",
     },
   },

@@ -3,7 +3,7 @@
     v-bind="attrs"
     :type="props.type ?? 'button'"
     :disabled="disabled"
-    :aria-label="iconOnly ? props.label : undefined"
+    :aria-label="ariaLabel"
     :class="
       inputGroupButtonStyles(
         {
@@ -52,6 +52,22 @@
   const size = computed(() => group?.size.value ?? "md");
 
   const iconOnly = computed(() => Boolean(props.icon) && !slots.default);
+
+  const ariaLabel = computed(
+    () =>
+      (iconOnly.value ? props.label : undefined) ??
+      (attrs.value["aria-label"] as string | undefined),
+  );
+
+  onMounted(() => {
+    const hasName = ariaLabel.value || attrs.value["aria-labelledby"];
+
+    if (import.meta.dev && iconOnly.value && !hasName) {
+      console.warn(
+        "[MtInputGroupButton] an icon button needs an accessible name: pass label.",
+      );
+    }
+  });
 
   const iconSize = computed(() => (size.value === "lg" ? "md" : "sm"));
 </script>
