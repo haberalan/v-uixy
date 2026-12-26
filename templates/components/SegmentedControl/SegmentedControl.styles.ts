@@ -15,7 +15,7 @@ export const segmentedTrackStyles = styles(
 );
 
 export const segmentStyles = styles(
-  "relative flex items-center justify-center rounded-1 font-500 cursor-pointer select-none transition-colors duration-150 ease-in-out outline-offset-2 outline-gray-300",
+  "relative flex items-center justify-center rounded-1 font-500 cursor-pointer select-none transition-colors duration-150 ease-in-out outline-offset-1 outline-gray-300 dark:outline-gray-800",
   {
     size: {
       sm: "px-2.5 py-1 text-xs",

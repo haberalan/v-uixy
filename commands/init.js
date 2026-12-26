@@ -32,22 +32,25 @@ const NUXT_CONFIG = "nuxt.config.ts";
 
 const REQUIRED_NUXT_SETTINGS = [
   "motion-v/nuxt",
+  "@nuxt/fonts",
+  "families",
   "@tailwindcss/vite",
   "vite-svg-loader",
   "assets/css/main.css",
   "build:manifest",
 ];
 
-const dependencies = ["motion-v"];
+const dependencies = ["motion-v", "@nuxt/fonts"];
 
 const devDependencies = [
   "tailwindcss",
   "postcss",
   "autoprefixer",
   "vite-svg-loader",
-  "tailwind-merge",
+  "tailwind-merge@^3",
   "@tailwindcss/vite",
   "typescript",
+  "@types/node",
 ];
 
 async function npmInstall(packages, { dev }) {
@@ -155,6 +158,9 @@ export default async function init(options = {}) {
 
   if (!options.withoutPackages) {
     await installPackages();
+  } else {
+    const packages = [...dependencies, ...devDependencies].join(", ");
+    console.log(chalk.yellow(`\n! Skipped packages. Install these: ${packages}`));
   }
 
   const isConfigured = await setUpNuxtConfig();

@@ -6,75 +6,71 @@ type ConditionsType<T> = {
     : keyof T[K];
 };
 
+const joinBase = (base: string | string[]): string =>
+  Array.isArray(base) ? base.join(" ") : base;
+
+const merge = (classes: string, additional?: string): string =>
+  twMerge(additional ? `${classes} ${additional}` : classes);
+
 function styles(base: string | string[]): (additional?: string) => string;
 
 function styles<T extends Record<string, Record<string, string>>>(
   base: string | string[],
-  styleObj: T
+  styleObj: T,
 ): (conditions?: ConditionsType<T>, additional?: string) => string;
 
 /** Keys in `combinations` join conditions with "+", e.g. "variant.primary+size.sm". */
 function styles<T extends Record<string, Record<string, string>>>(
   base: string | string[],
   styleObj: T,
-  combinations: Record<string, string>
+  combinations: Record<string, string>,
 ): (conditions?: ConditionsType<T>, additional?: string) => string;
 
 function styles<T extends Record<string, Record<string, string>>>(
   base: string | string[],
   styleObj?: T,
-  combinations?: Record<string, string>
+  combinations?: Record<string, string>,
 ):
   | ((conditions?: ConditionsType<T>, additional?: string) => string)
   | ((additional?: string) => string) {
-  const baseClasses = Array.isArray(base) ? base.join(" ") : base;
+  const baseClasses = joinBase(base);
 
   if (styleObj === undefined) {
-    return (additional?: string) =>
-      twMerge(baseClasses + (additional ? ` ${additional}` : ""));
+    return (additional?: string) => merge(baseClasses, additional);
   }
 
   return (conditions?: ConditionsType<T>, additional?: string) => {
-    let result = baseClasses;
-    const combinationClasses: string[] = [];
+    const classes: string[] = [baseClasses];
 
     for (const [key, value] of Object.entries(conditions ?? {})) {
-      if (styleObj[key as keyof T] && value !== undefined) {
-        const formattedVal = value.toString();
-        result += ` ${
-          styleObj[key as keyof T][formattedVal as keyof T[keyof T]]
-        }`;
+      const variants = styleObj[key as keyof T];
+
+      if (variants && value !== undefined) {
+        const variantClasses = variants[String(value)];
+
+        if (variantClasses) classes.push(variantClasses);
       }
     }
 
     if (combinations && conditions) {
+      const activeConditions = conditions as Record<string, unknown>;
+
       for (const [combinationKey, combinationValue] of Object.entries(
-        combinations
+        combinations,
       )) {
-        const conditionPairs = combinationKey.split("+").map((condition) => {
-          const [conditionKey, conditionValue] = condition.split(".");
-          return { conditionKey, conditionValue };
-        });
+        const isCombinationSatisfied = combinationKey
+          .split("+")
+          .every((condition) => {
+            const [conditionKey = "", conditionValue] = condition.split(".");
 
-        const isCombinationSatisfied = conditionPairs.every(
-          ({ conditionKey, conditionValue }) =>
-            conditions[conditionKey] &&
-            conditions[conditionKey]?.toString() === conditionValue
-        );
+            return String(activeConditions[conditionKey]) === conditionValue;
+          });
 
-        if (isCombinationSatisfied) {
-          combinationClasses.push(combinationValue);
-        }
-      }
-
-      if (combinationClasses.length > 0) {
-        result += ` ${combinationClasses.join(" ")}`;
+        if (isCombinationSatisfied) classes.push(combinationValue);
       }
     }
 
-    result = result.trim();
-
-    return twMerge((result += additional ? ` ${additional}` : "").trim());
+    return merge(classes.join(" ").trim(), additional);
   };
 }
 

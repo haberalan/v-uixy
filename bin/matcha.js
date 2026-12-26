@@ -41,6 +41,7 @@ program.command("list").description("List available components").action(list);
 program
   .command("init")
   .description("Initialize Matcha in your project")
+  .option("--without-packages", "Skip installing npm packages")
   .action(init);
 
 program.parse(process.argv);

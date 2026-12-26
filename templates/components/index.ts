@@ -10,6 +10,7 @@ export * from "./Chart";
 export * from "./Checkbox";
 export * from "./ColorPicker";
 export * from "./Command";
+export * from "./ConfigProvider";
 export * from "./DatePicker";
 export * from "./DateRangePicker";
 export * from "./FileUpload";
