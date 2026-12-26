@@ -40,7 +40,7 @@ const REQUIRED_NUXT_SETTINGS = [
   "build:manifest",
 ];
 
-const dependencies = ["motion-v", "@nuxt/fonts"];
+const dependencies = ["motion-v@^2.15.0", "@nuxt/fonts"];
 
 const devDependencies = [
   "tailwindcss",
