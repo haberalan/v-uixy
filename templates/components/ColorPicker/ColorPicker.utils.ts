@@ -20,6 +20,17 @@ const HEX_PATTERN = /^#?([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 
 const FUNCTION_PATTERN = /^(rgba?|hsla?)\((.+)\)$/i;
 
+const TOKEN_PATTERN = /^([+-]?\d*\.?\d+(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/i;
+
+const DEGREES_PER_UNIT: Record<string, number> = {
+  deg: 1,
+  grad: 0.9,
+  rad: 180 / Math.PI,
+  turn: 360,
+};
+
+const HUE_UNITS = ["", ...Object.keys(DEGREES_PER_UNIT)];
+
 const parseHex = (value: string): MtRgba | null => {
   const match = HEX_PATTERN.exec(value);
 
@@ -42,47 +53,72 @@ const parseHex = (value: string): MtRgba | null => {
   };
 };
 
+interface ColorToken {
+  number: number;
+  unit: string;
+}
+
+const parseToken = (
+  value: string | undefined,
+  units: string[],
+): ColorToken | null => {
+  const match = TOKEN_PATTERN.exec(value ?? "");
+  const unit = match?.[2]?.toLowerCase() ?? "";
+
+  if (!match || !units.includes(unit)) return null;
+
+  return { number: Number(match[1]), unit };
+};
+
+const splitArguments = (value: string): string[] | null => {
+  if (value.includes(",")) {
+    const parts = value.split(",").map((part) => part.trim());
+
+    return parts.length === 3 || parts.length === 4 ? parts : null;
+  }
+
+  const [channels = "", ...alpha] = value.split("/");
+  const parts = channels.trim().split(/\s+/);
+
+  if (parts.length !== 3 || alpha.length > 1) return null;
+
+  return [...parts, ...alpha.map((part) => part.trim())];
+};
+
 const parseAlpha = (value: string | undefined) => {
   if (value === undefined) return 1;
 
-  const number = Number.parseFloat(value);
+  const token = parseToken(value, ["", "%"]);
 
-  if (Number.isNaN(number)) return null;
+  if (!token) return null;
 
-  return clamp(value.endsWith("%") ? number / 100 : number, 0, 1);
+  return clamp(token.unit === "%" ? token.number / 100 : token.number, 0, 1);
 };
 
 const parseFunction = (value: string): MtRgba | null => {
   const match = FUNCTION_PATTERN.exec(value);
+  const parts = match && splitArguments(match[2]!);
 
-  if (!match) return null;
+  if (!parts) return null;
 
-  const name = match[1]!.toLowerCase();
-  const parts = match[2]!
-    .replace("/", " ")
-    .split(/[\s,]+/)
-    .filter(Boolean);
+  const isHsl = match[1]!.toLowerCase().startsWith("hsl");
+  const first = parseToken(parts[0], isHsl ? HUE_UNITS : ["", "%"]);
+  const second = parseToken(parts[1], ["", "%"]);
+  const third = parseToken(parts[2], ["", "%"]);
+  const a = parseAlpha(parts[3]);
 
-  if (parts.length < 3 || parts.length > 4) return null;
+  if (!first || !second || !third || a === null) return null;
 
-  const alpha = parseAlpha(parts[3]);
-  const numbers = parts.slice(0, 3).map((part) => Number.parseFloat(part));
+  if (isHsl) {
+    const hue = first.number * (DEGREES_PER_UNIT[first.unit] ?? 1);
 
-  if (alpha === null || numbers.some(Number.isNaN)) return null;
-
-  if (name.startsWith("rgb")) {
-    const toChannel = (part: string, number: number) =>
-      clamp(part.endsWith("%") ? (number / 100) * 255 : number, 0, 255);
-
-    return {
-      r: toChannel(parts[0]!, numbers[0]!),
-      g: toChannel(parts[1]!, numbers[1]!),
-      b: toChannel(parts[2]!, numbers[2]!),
-      a: alpha,
-    };
+    return { ...hslToRgb(hue, second.number, third.number), a };
   }
 
-  return { ...hslToRgb(numbers[0]!, numbers[1]!, numbers[2]!), a: alpha };
+  const toChannel = ({ number, unit }: ColorToken) =>
+    clamp(unit === "%" ? (number / 100) * 255 : number, 0, 255);
+
+  return { r: toChannel(first), g: toChannel(second), b: toChannel(third), a };
 };
 
 const parseNamedColor = (value: string): MtRgba | null => {
@@ -214,8 +250,9 @@ export function formatColor(
   }
 
   const hex = `#${toHexPair(color.r)}${toHexPair(color.g)}${toHexPair(color.b)}`;
+  const alphaPair = withAlpha ? toHexPair(color.a * 255) : "ff";
 
-  return hasAlpha ? `${hex}${toHexPair(alpha * 255)}` : hex;
+  return alphaPair === "ff" ? hex : `${hex}${alphaPair}`;
 }
 
 export function isSameColor(a: MtRgba, b: MtRgba): boolean {

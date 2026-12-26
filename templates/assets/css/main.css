@@ -281,6 +281,14 @@
   &::-moz-range-track {
     @apply border-none bg-transparent;
   }
+
+  &:disabled::-webkit-slider-thumb {
+    @apply cursor-not-allowed;
+  }
+
+  &:disabled::-moz-range-thumb {
+    @apply cursor-not-allowed;
+  }
 }
 
 @utility disable-transitions {

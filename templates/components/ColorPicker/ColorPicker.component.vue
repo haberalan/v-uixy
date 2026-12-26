@@ -424,7 +424,7 @@
       const result = await new EyeDropper().open();
       const parsed = parseColor(result.sRGBHex);
 
-      if (!parsed) return;
+      if (!parsed || disabled.value) return;
 
       applyColor({ ...parsed, a: alpha.value });
       emitValue();

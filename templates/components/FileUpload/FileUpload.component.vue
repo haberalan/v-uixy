@@ -272,13 +272,14 @@
     if (!accept) return true;
 
     const name = file.name.toLowerCase();
-    const type = file.type.toLowerCase();
+    const type = file.type.toLowerCase().split(";")[0]!.trim();
 
     return accept
       .split(",")
       .map((token) => token.trim().toLowerCase())
       .filter(Boolean)
       .some((token) => {
+        if (token === "*/*") return true;
         if (token.startsWith(".")) return name.endsWith(token);
         if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
 
@@ -318,6 +319,10 @@
   watch(model, syncNativeFiles, { flush: "post" });
 
   onMounted(syncNativeFiles);
+
+  watch(disabled, (isDisabled) => {
+    if (isDisabled) dragDepth.value = 0;
+  });
 
   const open = () => {
     if (disabled.value) return;
@@ -383,8 +388,8 @@
     handleFiles(event.dataTransfer?.files ?? null);
   };
 
-  const onDragEnter = () => {
-    if (disabled.value) return;
+  const onDragEnter = (event: DragEvent) => {
+    if (disabled.value || !event.dataTransfer?.types.includes("Files")) return;
 
     dragDepth.value += 1;
   };
@@ -430,9 +435,11 @@
   };
 
   const clear = () => {
-    model.value = [];
     lastError.value = null;
 
+    if (!model.value.length) return;
+
+    model.value = [];
     emits("change", []);
   };
 

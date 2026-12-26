@@ -95,7 +95,10 @@
     shouldReduceMotion.value ? { duration: 0 } : tooltipTransition,
   );
 
-  const contentId = useId();
+  const ownContentId = useId();
+  const contentId = computed(
+    () => (attrs.value.id as string | undefined) ?? ownContentId,
+  );
 
   const { element: triggerElement, setElement: setTriggerElement } =
     useTriggerElement();
@@ -164,7 +167,7 @@
 
   const triggerProps = computed<MtTooltipTriggerProps>(() => ({
     ref: setTriggerElement,
-    "aria-describedby": isOpen.value ? contentId : undefined,
+    "aria-describedby": isOpen.value ? contentId.value : undefined,
     "data-state": isOpen.value ? "open" : "closed",
     onPointerenter,
     onPointerleave,
@@ -172,6 +175,13 @@
     onFocus,
     onBlur: hide,
   }));
+
+  watch(
+    () => props.disabled,
+    (isDisabled) => {
+      if (isDisabled) hide();
+    },
+  );
 
   watch(isOpen, (value) => {
     if (value) return;

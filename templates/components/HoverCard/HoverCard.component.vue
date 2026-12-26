@@ -121,14 +121,24 @@
   };
 
   const onFocus = (event: FocusEvent) => {
-    if (props.disabled) return;
+    const target = event.target;
+
+    if (props.disabled || !(target instanceof HTMLElement)) return;
+    if (!target.matches(":focus-visible")) return;
 
     rememberTrigger(event);
     scheduleShow();
   };
 
+  const isPointerInside = () =>
+    Boolean(
+      contentRef.value?.matches(":hover") ||
+      triggerElement.value?.matches(":hover"),
+    );
+
   const onFocusLeave = (event: FocusEvent) => {
     if (isInsideCard(event.relatedTarget)) return;
+    if (!event.relatedTarget && isPointerInside()) return;
 
     scheduleHide();
   };
@@ -145,6 +155,13 @@
     onFocus,
     onBlur: onFocusLeave,
   }));
+
+  watch(
+    () => props.disabled,
+    (isDisabled) => {
+      if (isDisabled) hide();
+    },
+  );
 
   onMounted(() => {
     if (props.defaultOpen) open.value = true;

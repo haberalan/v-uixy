@@ -75,7 +75,10 @@
 
   const instanceId = useId();
   const triggerId = useId();
-  const contentId = useId();
+  const ownContentId = useId();
+  const contentId = computed(
+    () => (attrs.value.id as string | undefined) ?? ownContentId,
+  );
 
   const { element: triggerElement, setElement: setTriggerElement } =
     useTriggerElement();
@@ -138,10 +141,15 @@
 
     if (!trigger) return;
 
-    const pageTabbables = getTabbables(document.body).filter(
-      (el) => !content?.contains(el),
-    );
-    const next = pageTabbables[pageTabbables.indexOf(trigger) + 1];
+    const next = getTabbables(document.body).find((el) => {
+      const position = trigger.compareDocumentPosition(el);
+
+      return (
+        Boolean(position & Node.DOCUMENT_POSITION_FOLLOWING) &&
+        !trigger.contains(el) &&
+        !content?.contains(el)
+      );
+    });
 
     (next ?? trigger).focus();
   };
@@ -185,13 +193,17 @@
     id: triggerId,
     "aria-haspopup": "dialog",
     "aria-expanded": isOpen.value,
-    "aria-controls": isOpen.value ? contentId : undefined,
+    "aria-controls": isOpen.value ? contentId.value : undefined,
     "data-state": isOpen.value ? "open" : "closed",
     onClick: toggle,
   }));
 
   watch(isOpen, (value) => {
-    if (!value || !props.group) return;
+    if (!value) return;
+
+    restoreFocusOnClose = true;
+
+    if (!props.group) return;
 
     const detail: GroupEventDetail = { id: instanceId, group: props.group };
 
