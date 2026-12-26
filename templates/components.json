@@ -140,9 +140,14 @@
     },
     {
       "name": "InputOTP",
-      "related-components": [],
+      "related-components": ["Label", "Field"],
       "packages": [],
-      "composables": []
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useMessages",
+        "useInputValidation"
+      ]
     },
     {
       "name": "Item",
@@ -277,9 +282,14 @@
     },
     {
       "name": "Textarea",
-      "related-components": [],
-      "packages": ["motion-v"],
-      "composables": []
+      "related-components": ["Label", "Field"],
+      "packages": [],
+      "composables": [
+        "useFormField",
+        "useForwardedAttrs",
+        "useMessages",
+        "useInputValidation"
+      ]
     },
     {
       "name": "Theme",
