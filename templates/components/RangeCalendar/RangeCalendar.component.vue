@@ -112,12 +112,14 @@
     Boolean(props.isDateDisabled?.(date)) || isOutsidePendingLimits(date);
 
   const spansDisabledDate = (first: CalendarDate, last: CalendarDate) => {
+    if (!props.isDateDisabled) return false;
+
     for (
       let date = first;
       date.compare(last) <= 0;
       date = date.add({ days: 1 })
     ) {
-      if (props.isDateDisabled?.(date)) return true;
+      if (props.isDateDisabled(date)) return true;
     }
 
     return false;
@@ -139,19 +141,37 @@
     return !spansDisabledDate(first, last);
   };
 
+  const withDay = (
+    value: DateValue | null | undefined,
+    { year, month, day }: CalendarDate,
+  ) => value?.set({ year, month, day });
+
+  let previousEnd: DateValue | null = null;
+
   const select = (date: CalendarDate) => {
     const anchor = start.value;
+    const currentStart = model.value?.start;
+
+    previousEnd = model.value?.end ?? (anchor ? previousEnd : null);
+
+    const pending = { start: withDay(currentStart, date) ?? date, end: null };
 
     if (!anchor || end.value) {
-      model.value = { start: date, end: null };
+      model.value = pending;
       return;
     }
 
-    const [first, last] = order(anchor, date);
+    const [first, last] = order(anchor, date) as [CalendarDate, CalendarDate];
 
-    model.value = isValidRange(first!, last!)
-      ? { start: first!, end: last! }
-      : { start: date, end: null };
+    if (isValidRange(first, last)) {
+      const nextStart = withDay(currentStart, first) ?? first;
+      const nextEnd = withDay(previousEnd ?? currentStart, last) ?? last;
+
+      model.value = {
+        start: nextStart,
+        end: nextEnd.compare(nextStart) < 0 ? nextStart : nextEnd,
+      };
+    } else model.value = pending;
 
     highlighted.value = null;
   };

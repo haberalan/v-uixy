@@ -354,7 +354,7 @@
     </div>
 
     <div
-      v-if="pageSize !== undefined"
+      v-if="activePageSize"
       :class="footerStyles({ variant: props.variant })"
     >
       <slot name="pagination" v-bind="paginationSlotProps">
@@ -369,9 +369,9 @@
             <label :for="pageSizeSelectId">{{ t.rowsPerPage }}</label>
             <mt-select
               :id="pageSizeSelectId"
-              :model-value="String(pageSize)"
+              :model-value="String(activePageSize)"
               :options="pageSizeSelectOptions"
-              :placeholder="numberFormat.format(pageSize)"
+              :placeholder="numberFormat.format(activePageSize)"
               :deselectable="false"
               size="sm"
               class="min-w-16"
@@ -381,7 +381,7 @@
           <mt-pagination
             :page="currentPage"
             :total="totalRows"
-            :items-per-page="pageSize"
+            :items-per-page="activePageSize"
             :label="paginationLabel"
             show-edges
             size="sm"
@@ -656,7 +656,9 @@
   }
 
   function resetFilterDraft(column: MtTableColumn<TRow>) {
-    setFilterDraft(column, filters.value[column.key]);
+    const value = filters.value[column.key];
+
+    setFilterDraft(column, Array.isArray(value) ? [...value] : value);
   }
 
   function applyFilter(column: MtTableColumn<TRow>, close: () => void) {
@@ -727,7 +729,14 @@
   }
 
   function isEmptyValue(value: unknown) {
-    return value === undefined || value === null || value === "";
+    if (value instanceof Date) return Number.isNaN(value.getTime());
+
+    return (
+      value === undefined ||
+      value === null ||
+      value === "" ||
+      Number.isNaN(value)
+    );
   }
 
   function compareValues(a: unknown, b: unknown) {
@@ -764,22 +773,26 @@
     props.manual ? (props.total ?? props.rows.length) : sortedRows.value.length,
   );
 
-  const pageCount = computed(() => {
-    if (!pageSize.value) return 1;
+  const activePageSize = computed(() =>
+    pageSize.value && pageSize.value > 0 ? pageSize.value : null,
+  );
 
-    return Math.max(1, Math.ceil(totalRows.value / pageSize.value));
+  const pageCount = computed(() => {
+    if (!activePageSize.value) return 1;
+
+    return Math.max(1, Math.ceil(totalRows.value / activePageSize.value));
   });
 
   const currentPage = computed(() =>
-    Math.min(Math.max(page.value, 1), pageCount.value),
+    Math.min(Math.max(page.value || 1, 1), pageCount.value),
   );
 
   const pageRows = computed(() => {
-    if (props.manual || !pageSize.value) return sortedRows.value;
+    if (props.manual || !activePageSize.value) return sortedRows.value;
 
-    const start = (currentPage.value - 1) * pageSize.value;
+    const start = (currentPage.value - 1) * activePageSize.value;
 
-    return sortedRows.value.slice(start, start + pageSize.value);
+    return sortedRows.value.slice(start, start + activePageSize.value);
   });
 
   function setPage(next: number) {
@@ -801,10 +814,10 @@
   const rangeText = computed(() => {
     const total = totalRows.value;
 
-    if (!total || !pageSize.value) return t.value.rangeEmpty;
+    if (!total || !activePageSize.value) return t.value.rangeEmpty;
 
-    const from = (currentPage.value - 1) * pageSize.value + 1;
-    const to = Math.min(currentPage.value * pageSize.value, total);
+    const from = (currentPage.value - 1) * activePageSize.value + 1;
+    const to = Math.min(currentPage.value * activePageSize.value, total);
 
     return formatMessage(t.value.range, {
       from: numberFormat.value.format(from),
@@ -816,7 +829,7 @@
   const paginationSlotProps = computed<MtTablePaginationSlotProps>(() => ({
     page: currentPage.value,
     pageCount: pageCount.value,
-    pageSize: pageSize.value ?? 0,
+    pageSize: activePageSize.value ?? 0,
     total: totalRows.value,
     setPage,
   }));
@@ -893,7 +906,7 @@
 
   const selectedText = computed(() =>
     formatMessage(t.value.selected, {
-      count: numberFormat.value.format(selectedRowKeys.value.length),
+      count: numberFormat.value.format(selectedKeySet.value.size),
       total: numberFormat.value.format(
         props.manual ? totalRows.value : props.rows.length,
       ),
@@ -916,7 +929,7 @@
   );
 
   const skeletonRowCount = computed(
-    () => props.loadingRows ?? Math.min(pageSize.value ?? 5, 10),
+    () => props.loadingRows ?? Math.min(activePageSize.value ?? 5, 10),
   );
 
   const emptyMessage = computed(() =>

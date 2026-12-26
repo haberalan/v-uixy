@@ -218,10 +218,13 @@
     if (!showsError.value) return props.helperText;
     if (props.errorText) return props.errorText;
 
-    return formatMessage(t.value.outOfRange, {
-      min: props.minValue ? formatTime(props.minValue) : "",
-      max: props.maxValue ? formatTime(props.maxValue) : "",
-    });
+    const min = props.minValue ? formatTime(props.minValue) : "";
+    const max = props.maxValue ? formatTime(props.maxValue) : "";
+
+    if (!max) return formatMessage(t.value.beforeMin, { min });
+    if (!min) return formatMessage(t.value.afterMax, { max });
+
+    return formatMessage(t.value.outOfRange, { min, max });
   });
 
   const messageStatus = computed(() => {

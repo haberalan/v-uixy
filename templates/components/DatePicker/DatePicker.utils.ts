@@ -37,6 +37,12 @@ export function buildDateValue(
   return options.timeZone ? toZoned(dateTime, options.timeZone) : dateTime;
 }
 
+export const toOptionTimeZone = (
+  value: DateValue,
+  { withTime, timeZone }: MtDateValueOptions,
+): DateValue | null =>
+  withTime && timeZone && "timeZone" in value ? toZoned(value, timeZone) : null;
+
 const compareToBound = (value: DateValue, bound: DateValue) =>
   "hour" in bound ? value.compare(bound) : toCalendarDate(value).compare(bound);
 
@@ -47,6 +53,7 @@ export function clampDateValue(
   options: MtDateValueOptions,
 ): DateValue {
   const rebuild = (bound: DateValue) =>
+    toOptionTimeZone(bound, options) ??
     buildDateValue(
       toCalendarDate(bound),
       getTimeOf(bound) ?? getTimeOf(value) ?? new Time(),
@@ -98,6 +105,12 @@ export function formatDateRange(
   locale: string,
   formatOptions: Intl.DateTimeFormatOptions,
 ): string {
+  if (getFormatTimeZone(start) !== getFormatTimeZone(end)) {
+    return [start, end]
+      .map((value) => formatDateValue(value, locale, formatOptions))
+      .join(" – ");
+  }
+
   const formatter = new DateFormatter(locale, {
     ...formatOptions,
     timeZone: getFormatTimeZone(start),

@@ -109,6 +109,7 @@
     getDefaultFormatOptions,
     getTimeOf,
     toIsoString,
+    toOptionTimeZone,
   } from "../DatePicker/DatePicker.utils";
   import type {
     MtDateRangePickerProps,
@@ -288,9 +289,17 @@
     }
   };
 
+  const toPickerZone = (value: DateValue | null) =>
+    value && (toOptionTimeZone(value, valueOptions.value) ?? value);
+
   const setRange = (value: MtDateRange) => {
+    const start = toPickerZone(value.start);
+    const end = toPickerZone(value.end);
+
     syncDraftTimes();
-    commit(toDay(value.start), toDay(value.end));
+    draftStartTime.value = getTimeOf(start) ?? draftStartTime.value;
+    draftEndTime.value = getTimeOf(end) ?? draftEndTime.value;
+    commit(toDay(start), toDay(end));
   };
 
   const clear = () => {

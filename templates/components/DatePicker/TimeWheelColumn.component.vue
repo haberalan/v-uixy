@@ -116,6 +116,16 @@
       ),
     );
 
+  const commitIndex = (index: number) => {
+    const value = props.segment.options[index];
+
+    if (value !== undefined && value !== props.segment.value) {
+      emit("select", value);
+    }
+
+    nextTick(() => scrollToIndex(currentIndex.value, true));
+  };
+
   const settle = () => {
     const el = containerRef.value;
 
@@ -125,9 +135,7 @@
 
     if (index === currentIndex.value) return;
 
-    const value = props.segment.options[index];
-
-    if (value !== undefined) emit("select", value);
+    commitIndex(index);
   };
 
   const onScroll = () => {
@@ -162,15 +170,7 @@
   };
 
   const selectIndex = (index: number) => {
-    if (props.disabled) return;
-
-    const value = props.segment.options[index];
-
-    if (value !== undefined && value !== props.segment.value) {
-      emit("select", value);
-    }
-
-    scrollToIndex(index, true);
+    if (!props.disabled) commitIndex(index);
   };
 
   onMounted(() => {
