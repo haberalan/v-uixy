@@ -1,53 +1,52 @@
 import styles from "~/utils/styles";
 
 export const badgeStyles = styles(
-  "transition-all duration-200 ease-in-out flex items-center gap-1",
+  "inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap border border-transparent transition-colors duration-200 ease-in-out motion-reduce:transition-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
   {
     variant: {
-      primary:
-        "bg-gray-800 hover:bg-gray-700 border border-transparent dark:hover:bg-gray-200 dark:bg-gray-300 text-gray-100 dark:text-black dark:disabled:bg-gray-400 dark:disabled:text-gray-500 disabled:text-gray-600",
-      secondary:
-        "bg-gray-300 hover:bg-gray-200 border border-transparent dark:bg-gray-900 dark:hover:bg-gray-700 dark:text-gray-100 text-black dark:disabled:bg-gray-600 dark:disabled:text-gray-700 disabled:text-gray-500",
-      tertiary:
-        "bg-transparent border border-solid border-gray-300 dark:border-gray-800 hover:bg-gray-200 dark:hover:bg-gray-800 text-black dark:text-gray-100 dark:disabled:border-gray-900 dark:disabled:text-gray-500 dark:disabled:bg-gray-800 disabled:bg-gray-300 disabled:text-gray-500 disabled:border-gray-400",
+      default: "bg-primary text-primary-foreground",
+      secondary: "bg-secondary text-secondary-foreground",
+      outline: "border-border bg-transparent text-foreground",
+      destructive: "bg-destructive text-destructive-foreground",
+      success: "bg-success text-success-foreground",
+      warning: "bg-warning text-warning-foreground",
     },
     size: {
       xs: "px-2 text-xs",
-      sm: "px-3 py-1 text-sm",
-      md: "px-4 py-1 text-sm",
+      sm: "px-2 py-0.5 text-xs",
+      md: "px-3 py-1 text-sm",
       lg: "px-4 py-1 text-md",
     },
-    shape: {
-      rounded: "rounded-full",
-      pill: "rounded-1",
+    rounded: {
+      true: "rounded-full",
+      false: "rounded-1",
     },
-    clickable: {
-      true: "cursor-pointer",
-      false: "pointer-events-none",
+    interactive: {
+      true: "cursor-pointer focus-ring",
+      false: "cursor-default",
     },
-  }
+  },
+  {
+    "variant.default+interactive.true": "hover:bg-primary/90",
+    "variant.secondary+interactive.true":
+      "hover:bg-accent hover:text-accent-foreground",
+    "variant.outline+interactive.true":
+      "hover:bg-accent hover:text-accent-foreground",
+    "variant.destructive+interactive.true": "hover:bg-destructive/90",
+    "variant.success+interactive.true": "hover:bg-success/90",
+    "variant.warning+interactive.true": "hover:bg-warning/90",
+  },
 );
 
-export const iconStyles = styles("shrink-0", {
+export const iconStyles = styles("", {
   size: {
-    xs: "w-3 h-3",
-    sm: "w-4 h-4",
-    md: "w-4 h-4",
-    lg: "w-4 h-4",
+    xs: "size-3",
+    sm: "size-3",
+    md: "size-4",
+    lg: "size-5",
   },
   position: {
     left: "",
     right: "order-1",
-  },
-});
-
-export const linkStyles = styles("", {
-  shape: {
-    rounded: "rounded-full",
-    pill: "rounded-1",
-  },
-  disabled: {
-    true: "pointer-events-none",
-    false: "",
   },
 });

@@ -1,4 +1,17 @@
 import MtButton from "./Button.component.vue";
-import { type MtButtonProps } from "./Button.types";
+import type {
+  MtButtonEmits,
+  MtButtonLegacyVariant,
+  MtButtonProps,
+  MtButtonSlots,
+  MtButtonVariant,
+} from "./Button.types";
 
-export { MtButton, type MtButtonProps };
+export {
+  MtButton,
+  type MtButtonEmits,
+  type MtButtonLegacyVariant,
+  type MtButtonProps,
+  type MtButtonSlots,
+  type MtButtonVariant,
+};

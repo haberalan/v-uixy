@@ -20,9 +20,9 @@
     },
     {
       "name": "Badge",
-      "related-components": ["Link, Icon"],
+      "related-components": ["Link", "Icon"],
       "packages": [],
-      "composables": []
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Breadcrumb",
@@ -32,9 +32,9 @@
     },
     {
       "name": "Button",
-      "related-components": ["Link, Loader, Icon"],
+      "related-components": ["Link", "Loader", "Icon"],
       "packages": ["motion-v"],
-      "composables": []
+      "composables": ["useForwardedAttrs", "useMessages"]
     },
     {
       "name": "Calendar",
@@ -104,8 +104,8 @@
     },
     {
       "name": "IconButton",
-      "related-components": ["Link", "Loader", "Icon"],
-      "packages": ["motion-v"],
+      "related-components": ["Button", "Icon"],
+      "packages": [],
       "composables": []
     },
     {
