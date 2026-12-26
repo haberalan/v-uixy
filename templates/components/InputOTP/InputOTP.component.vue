@@ -66,7 +66,13 @@
         </div>
       </template>
     </div>
-    <input v-if="props.name" type="hidden" :name="props.name" :value="model" />
+    <input
+      v-if="props.name"
+      type="hidden"
+      :name="props.name"
+      :value="model"
+      :disabled
+    />
     <mt-field-message
       :id="messageId"
       :status="messageStatus"

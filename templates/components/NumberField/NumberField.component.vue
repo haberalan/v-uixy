@@ -69,6 +69,7 @@
       type="hidden"
       :name="props.name"
       :value="model ?? ''"
+      :disabled
     />
     <mt-field-message
       :id="messageId"
