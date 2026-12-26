@@ -13,6 +13,12 @@
       "composables": []
     },
     {
+      "name": "AspectRatio",
+      "related-components": [],
+      "packages": [],
+      "composables": ["useForwardedAttrs"]
+    },
+    {
       "name": "Avatar",
       "related-components": [],
       "packages": [],
@@ -35,6 +41,12 @@
       "related-components": ["Link", "Loader", "Icon"],
       "packages": ["motion-v"],
       "composables": ["useForwardedAttrs", "useMessages"]
+    },
+    {
+      "name": "ButtonGroup",
+      "related-components": [],
+      "packages": [],
+      "composables": ["useForwardedAttrs"]
     },
     {
       "name": "Calendar",
@@ -91,6 +103,12 @@
       "composables": ["usePosition", "useOverlayLayer"]
     },
     {
+      "name": "Empty",
+      "related-components": ["Icon"],
+      "packages": [],
+      "composables": ["useForwardedAttrs"]
+    },
+    {
       "name": "FileUpload",
       "related-components": ["Icon", "Button", "IconButton"],
       "packages": ["motion-v"],
@@ -121,6 +139,18 @@
       "composables": []
     },
     {
+      "name": "Item",
+      "related-components": ["Icon", "Link"],
+      "packages": [],
+      "composables": ["useForwardedAttrs"]
+    },
+    {
+      "name": "Kbd",
+      "related-components": [],
+      "packages": [],
+      "composables": ["useForwardedAttrs"]
+    },
+    {
       "name": "Link",
       "related-components": [],
       "packages": [],
@@ -149,6 +179,17 @@
       "related-components": [],
       "packages": ["motion-v"],
       "composables": ["usePosition", "useOverlayLayer"]
+    },
+    {
+      "name": "Progress",
+      "related-components": [],
+      "packages": [],
+      "composables": [
+        "useConfig",
+        "useForwardedAttrs",
+        "useLocale",
+        "useMessages"
+      ]
     },
     {
       "name": "Radio",
