@@ -1,7 +1,7 @@
 import styles from "~/utils/styles";
 
 export const dropzoneStyles = styles(
-  "relative flex w-full flex-col items-center justify-center gap-2 rounded-2 border border-dashed px-6 py-8 text-center transition-colors duration-150 ease-in-out outline-offset-2 outline-gray-300",
+  "relative flex w-full flex-col items-center justify-center gap-2 rounded-2 border border-dashed px-6 py-8 text-center transition-colors duration-150 ease-in-out outline-offset-1 outline-gray-300 dark:outline-gray-800",
   {
     state: {
       default:

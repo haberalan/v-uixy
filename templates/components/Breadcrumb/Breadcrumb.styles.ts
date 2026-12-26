@@ -10,7 +10,7 @@ export const breadcrumbListStyles = styles("flex flex-wrap items-center", {
 export const breadcrumbItemStyles = styles("inline-flex items-center");
 
 export const breadcrumbLinkStyles = styles(
-  "inline-flex items-center gap-1.5 rounded-1 text-gray-600 hover:text-black dark:text-gray-500 dark:hover:text-white transition-colors duration-150 ease-in-out outline-offset-2 outline-gray-300",
+  "inline-flex items-center gap-1.5 rounded-1 text-gray-600 hover:text-black dark:text-gray-500 dark:hover:text-white transition-colors duration-150 ease-in-out outline-offset-1 outline-gray-300 dark:outline-gray-800",
 );
 
 export const breadcrumbCurrentStyles = styles(
@@ -22,7 +22,7 @@ export const breadcrumbSeparatorStyles = styles(
 );
 
 export const breadcrumbEllipsisStyles = styles(
-  "inline-flex items-center justify-center rounded-1 p-0.5 text-gray-500 hover:text-black dark:text-gray-600 dark:hover:text-white transition-colors duration-150 ease-in-out cursor-pointer outline-offset-2 outline-gray-300",
+  "inline-flex items-center justify-center rounded-1 p-0.5 text-gray-500 hover:text-black dark:text-gray-600 dark:hover:text-white transition-colors duration-150 ease-in-out cursor-pointer outline-offset-1 outline-gray-300 dark:outline-gray-800",
 );
 
 export const breadcrumbIconStyles = styles("shrink-0", {
